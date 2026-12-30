@@ -19,6 +19,13 @@ const Net = {
     if (p) { this.peer = p.peer; this.gone = 0; return p.presence; }
     if (this.peer) { this.gone ||= performance.now(); if (performance.now() - this.gone > 5000) this.lost(); } return null;
   },
+  /* why there is no partner yet, in plain words */
+  trouble() {
+    if (!this.room || performance.now() - this.t0 < 7000) return ''; const s = this.room.state?.();
+    if (s === 'blocked') return this.role === 'host' ? 'Your friend found the game, but one of your networks blocks the link. Both use the same Wi-Fi, or one of you tries another network, for example a phone hotspot.' : 'Game found, but one of your networks blocks the link. Both use the same Wi-Fi, or one of you tries another network, for example a phone hotspot.';
+    if (this.role === 'host') return '';
+    return s === 'missing' || !this.api?.direct ? `No game with this code yet. Your friend must have ${this.api?.direct ? 'this same website, not the claude.ai page,' : 'this same claude.ai page (not the GitHub page)'} open and keep it open. Still looking.` : 'Still looking. This can take a few seconds.';
+  },
   full() { return this.role === 'guest' && !this.peer && this.room?.peers().some(p => p.presence.role === 'host' && p.presence.to && p.presence.to !== this.mine()); },
   lost() { const f = this.onGone; this.close(); f?.(); },
   close() { this.off?.(); this.room?.leave?.().catch?.(() => {}); this.room = this.peer = this.role = this.off = this.onGone = null; this.gone = 0; }
@@ -32,21 +39,28 @@ const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? Math.min(
 function cleanBuild(b) { const o = { w: {}, s: {}, u: {} }; for (const k in WEAPONS) { if (num(b?.w?.[k], 0, 1)) o.w[k] = 1; const n = num(b?.u?.[k], 0, WEAPON_CAP); if (n) o.u[k] = Math.floor(n); } for (const k in STATS) { const n = num(b?.s?.[k], 0, CAP[k] || 999); if (n) o.s[k] = Math.floor(n); } return o; }
 function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 'u' && Object.hasOwn(WEAPONS, c.k) ? 'u' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; if (t === 'w') return { t, k: c.k, r: 0, n: 1 }; const r = Math.floor(num(c.r, 0, 3)), g = t && (t === 'u' ? PCT[r] : STAT_GAIN[c.k][r]); return g ? { t, k: c.k, r, n: Math.round(num(c.n, g[0], g[1], g[0])) } : null; }
 
+/* Servers that help two browsers find each other. RELAY is for networks that block direct links (many mobile and guest networks):
+   the free relays that PeerJS comes with no longer exist, so put the entry of an own TURN service here, for example
+   { urls: ['turn:…:80', 'turn:…:443?transport=tcp'], username: '…', credential: '…' } */
+const RELAY = [];
+const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...RELAY] };
 /* direct browser-to-browser link with the same calls as the claude.ai room */
 async function directLink() {
   if (!window.RTCPeerConnection) return null;
   await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
   return { direct: true, join: (name, role) => new Promise((ok, no) => {
-    const hostId = 'monster-schlacht-' + name, peer = role === 'host' ? new Peer(hostId) : new Peer(), others = new Map(); let mine = {}, open = false, left = false, retry = 0;
+    const hostId = 'monster-schlacht-' + name, peer = role === 'host' ? new Peer(hostId, { config: ICE }) : new Peer({ config: ICE }), others = new Map(); let mine = {}, open = false, left = false, retry = 0, attempt = null, state = 'search';
+    /* search: nothing found yet, missing: no game has this code, blocked: both sides found each other but the networks let no link through */
+    const judge = c => setTimeout(() => { if (!left && !c.open && !others.size && c.peerConnection?.remoteDescription) state = 'blocked'; }, 11000);
     const add = c => { c.on('open', () => { others.set(c.peer, { c, presence: {}, at: Date.now() }); c.send(mine); }); c.on('data', d => { const o = others.get(c.peer); if (o && d && typeof d === 'object' && !Array.isArray(d)) { o.presence = d; o.at = Date.now(); } }); const gone = () => { if (others.get(c.peer)?.c === c) others.delete(c.peer); }; c.on('close', gone); c.on('error', gone); };
-    const call = () => { if (!left && !others.size && !peer.destroyed && !peer.disconnected) add(peer.connect(hostId, { serialization: 'json', reliable: true })); };
-    const room = { presence: async o => { for (const k in o) if (o[k] === null) delete mine[k]; else mine[k] = o[k]; for (const q of others.values()) if (q.c.open && (q.c.dataChannel?.bufferedAmount || 0) < 20000) q.c.send(mine); },
+    const call = () => { if (left || others.size || peer.destroyed || peer.disconnected) return; if (attempt) { if (Date.now() - attempt.at < 14000) return; attempt.c.close(); } const c = peer.connect(hostId, { serialization: 'json', reliable: true }); if (!c) return; attempt = { c, at: Date.now() }; add(c); judge(c); };
+    const room = { state: () => others.size ? 'linked' : state, presence: async o => { for (const k in o) if (o[k] === null) delete mine[k]; else mine[k] = o[k]; for (const q of others.values()) if (q.c.open && (q.c.dataChannel?.bufferedAmount || 0) < 20000) q.c.send(mine); },
       peers: () => { for (const [k, q] of others) if (Date.now() - q.at > 20000) { q.c.close(); others.delete(k); } return [{ peer: peer.id, sameTab: true, presence: mine }, ...[...others].map(([k, q]) => ({ peer: k, sameTab: false, presence: q.presence }))]; },
       onPeers: () => () => {}, leave: async () => { left = true; clearInterval(retry); peer.destroy(); } };
     const wait = setTimeout(() => { if (!open) { peer.destroy(); no(Error('timeout')); } }, 12000);
-    peer.on('open', () => { if (open) return; open = true; clearTimeout(wait); if (role !== 'host') { call(); retry = setInterval(call, 4000); } ok(room); });
-    peer.on('connection', c => { if (role === 'host' && others.size < 4) add(c); else c.close(); });
+    peer.on('open', () => { if (open) return; open = true; clearTimeout(wait); if (role !== 'host') { call(); retry = setInterval(call, 2500); } ok(room); });
+    peer.on('connection', c => { if (role === 'host' && others.size < 4) { add(c); judge(c); } else c.close(); });
     peer.on('disconnected', () => { if (!left && !peer.destroyed) setTimeout(() => { if (!left && !peer.destroyed) peer.reconnect(); }, 2000); });
-    peer.on('error', e => { if (!open) { clearTimeout(wait); peer.destroy(); no(e); } });
+    peer.on('error', e => { if (e.type === 'peer-unavailable') { state = 'missing'; attempt = null; } if (!open) { clearTimeout(wait); peer.destroy(); no(e); } });
   }) };
 }
