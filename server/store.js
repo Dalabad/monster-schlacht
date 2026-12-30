@@ -12,7 +12,11 @@ const text = v => String(typeof v === 'string' ? v : '').replace(/[\u0000-\u001f
 const id = v => typeof v === 'string' && /^[a-z]{1,10}$/.test(v) ? v : '';
 const run = r => r && typeof r === 'object' && id(r.h) ? { at: int(r.at, 1e14), h: r.h, p: int(r.p, 1e7), k: int(r.k, 1e6), t: int(r.t, 1e5), hard: !!r.hard, won: !!r.won, m: id(r.m), mn: text(r.mn), bot: !!r.bot } : null;
 const runsOf = l => (Array.isArray(l) ? l.slice(0, 50) : []).map(run).filter(r => r && r.p).sort((a, b) => b.p - a.p).slice(0, 10);
-const settingsOf = o => ({ at: int(o.at, 1e14), hero: id(o.hero), best: int(o.best, 1e5), bestHard: int(o.bestHard, 1e5), hard: o.hard === true, slots: int(o.slots, 9), slotsOff: int(o.slotsOff, 255), acorns: int(o.acorns, 1e6), nick: text(o.nick), muted: o.muted === true, fx: part(o.fx, .7), wep: part(o.wep, .6), music: part(o.music, .5), follow: o.follow === true, hop: o.hop === true, fps: o.fps === true, gfx: int(o.gfx, 4), logs: o.logs !== false });
+const settingsOf = o => ({ at: int(o.at, 1e14), hero: id(o.hero), best: int(o.best, 1e5), bestHard: int(o.bestHard, 1e5), hard: o.hard === true, slots: int(o.slots, 9), slotsOff: int(o.slotsOff, 255), acorns: int(o.acorns, 1e6), nick: text(o.nick), muted: o.muted === true, fx: part(o.fx, .7), wep: part(o.wep, .6), music: part(o.music, .5), follow: o.follow === true, hop: o.hop === true, fps: o.fps === true, gfx: int(o.gfx, 4), logs: o.logs !== false, tot: totOf(o.tot) });
+
+// all runs of a player so far: counts per hero, weapon and monster
+const counts = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => id(k)).slice(0, 60).map(([k, v]) => [k, int(v, 1e9)]));
+const totOf = o => o && typeof o === 'object' ? { n: int(o.n, 1e9), won: int(o.won, 1e9), t: int(o.t, 1e12), k: int(o.k, 1e12), d: int(o.d, 1e12), h: counts(o.h), w: counts(o.w), f: counts(o.f) } : {};
 
 export function openStore(dir, logKey = '') {
   mkdirSync(dir, { recursive: true }); const db = new DatabaseSync(`${dir}/game.db`);

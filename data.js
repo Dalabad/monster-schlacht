@@ -1,11 +1,11 @@
 // Numbers and content. Balance lives here.
 const RUN_TIME = 480, SPEED = 9; // seconds until the boss, metres per second
-const HERO_STATS = { fox: { w: 'bow', hp: 85, sp: 1.14, jump: 11 }, bear: { w: 'axe', hp: 150, sp: .9, jump: 11 }, otter: { w: 'rock', hp: 105, sp: 1.02, jump: 11 }, owl: { w: 'storm', hp: 75, sp: 1, jump: 12 }, hare: { w: 'spore', hp: 95, sp: 1.08, jump: 13.5 }, coon: { w: 'cannon', hp: 110, sp: .98, jump: 11 } };
+const HERO_STATS = { fox: { w: 'bow', hp: 85, sp: 1.14, jump: 11 }, bear: { w: 'axe', hp: 150, sp: .9, jump: 11 }, otter: { w: 'rock', hp: 105, sp: 1.02, jump: 11 }, owl: { w: 'storm', hp: 85, sp: 1, jump: 12 }, hare: { w: 'spore', hp: 110, sp: 1.08, jump: 13.5 }, coon: { w: 'cannon', hp: 110, sp: .98, jump: 11 } };
 const HERO_TEXT = { fox: 'Fast and fragile', bear: 'Slow and very tough', otter: 'Not slowed by water', owl: 'Fragile, strong against crowds', hare: 'Jumps highest, heals friends', coon: 'Big explosions' };
 const WEAPONS = {
-  bow: { name: 'Acorn bow', text: 'Fast arrows at the nearest enemy', more: '+1 arrow', cd: .55, d: 10, v: 24, s: .16, c: '#ffd27a' },
-  axe: { name: 'Splitter axes', text: 'Two axes circle you and cut what they touch', more: '+1 axe', cd: .3, d: 9 },
-  cannon: { name: 'Chimney cannon', text: 'Cannonball flies straight and explodes on impact', more: '+1 cannonball', cd: 1.5, d: 26, r: 3, v: 30 },
+  bow: { name: 'Acorn bow', text: 'Fast arrows that go through 2 enemies', more: '+1 arrow', cd: .45, d: 14, v: 26, s: .2, pierce: 2, c: '#ffd27a' },
+  axe: { name: 'Splitter axes', text: 'Two axes circle you and cut what they touch', more: '+1 axe', cd: .3, d: 17 },
+  cannon: { name: 'Chimney cannon', text: 'Cannonball flies straight and explodes on impact', more: '+1 cannonball', cd: 1.75, d: 20, r: 2.2, v: 30 },
   spore: { name: 'Spore cloud', text: 'Cloud around you hurts enemies. A glowing line heals your partner', cd: .5, d: 5, r: 3.2, line: 32, heal: .6 },
   rock: { name: 'River rocks', text: 'Heavy rock that bounces on to 2 more enemies', more: '+1 rock', cd: .85, d: 16, v: 19, s: .3, toss: 24, pierce: 3, c: '#9a9eb3' },
   bubble: { name: 'Bubble harpoon', text: 'Goes through 6 enemies and slows them', more: '+1 harpoon', cd: 1, d: 10, v: 15, s: .34, pierce: 6, slow: 1, c: '#8feaff' },
