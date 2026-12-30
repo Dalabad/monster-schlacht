@@ -20,7 +20,7 @@ canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
 #xp{position:absolute;left:0;right:0;top:0;height:10px;background:#0b2530b0}#xp i{display:block;height:100%;width:0;background:#7dffe0}
 #top{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 0 #0008}
-#time{font-size:36px}#lvl{font-weight:700}
+#time{font-size:36px}#lvl{font-weight:700}#lvl small{display:block;font-size:14px;font-weight:600}
 #side{position:absolute;left:12px;top:20px;width:clamp(130px,24vw,230px);display:grid;gap:8px;justify-items:start}#bars{width:100%;display:grid;gap:8px}
 .bar small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-top:5px;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 #coins{background:#ffd24a;color:#3a2408;border-radius:10px;padding:4px 11px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -49,7 +49,7 @@ canvas{display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button{flex:1 1 150px;min-height:52px}
 #code{font:900 28px/1 "Londrina Solid",Impact,sans-serif;letter-spacing:.12em;width:150px;height:52px;text-align:center;text-transform:uppercase;border-radius:12px;border:2px solid var(--soft);background:#0b3443;color:var(--ink)}
 .big{font-size:44px;letter-spacing:.1em}
-#cards{place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 40%,#12405299,#081a22f2);padding:16px;text-align:center}
+#cards{place-content:safe center center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 40%,#12405299,#081a22f2);padding:16px;text-align:center}
 #cards h2,#end h2,#stop h2{font-size:clamp(34px,6vw,54px)}
 #pickrow{display:flex;gap:22px;align-items:center;justify-content:center;width:min(1120px,calc(100vw - 32px))}
 #deck{display:grid;grid-template-columns:repeat(3,minmax(0,200px));gap:14px;justify-content:center;flex:0 1 auto}#deck.four{grid-template-columns:repeat(4,minmax(0,184px))}
@@ -68,19 +68,25 @@ canvas{display:block}
 .fresh .cd{animation:deal .34s calc(var(--i)*70ms) backwards cubic-bezier(.2,1.2,.4,1)}
 @keyframes deal{from{opacity:0;transform:translateY(46px) rotate(-4deg) scale(.86)}}@keyframes sheen{from{transform:translateX(-60%)}60%,to{transform:translateX(60%)}}
 @media(prefers-reduced-motion:reduce){.fresh .cd,.r3 .card:after{animation:none}.card{transition:none}}
-#stats{flex:0 0 258px;background:#0b2530d9;border-radius:18px;padding:14px;text-align:left}#stats h3{font-size:24px;margin-bottom:8px}#stats dl{margin:0;display:grid;gap:2px}
-#stats dl div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:8px;padding:2px 8px 2px 4px;font-size:15px;color:#a9c4cb}#stats dt{display:flex;align-items:center;gap:7px}#stats img{width:24px;height:24px}#stats dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#stats .has{color:#fff}#stats .has dd{color:#8ff5dc}#stats .on{background:var(--rb);color:#fff}#stats .on dd{color:var(--r)}
+#stats{flex:0 0 262px;background:#0b2530d9;border-radius:18px;padding:14px;text-align:left}#stats.two{flex-basis:326px}
+.arms{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}.arms b{color:var(--p);font-size:15px}.arms span{display:flex;gap:4px}.arms img,.arms i{width:34px;height:34px;border-radius:8px;background:#ffffff14;border:1px solid #ffffff2e}.arms .add{border:2px solid #ff9d73;background:#7a3526}
+#stats table{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:15px;color:#a9c4cb;font-variant-numeric:tabular-nums}#stats th{font-weight:400;text-align:left;padding:0}#stats thead th{font-weight:700;font-size:14px}#stats thead th+th,#stats td{text-align:right;padding-left:8px;white-space:nowrap}
+#stats tbody th img{width:23px;height:23px;margin-right:7px;vertical-align:middle}#stats td{font-weight:700}#stats .has{color:#8ff5dc}#stats .on th,#stats .on td{background:var(--rb);color:#fff}#stats .on th{border-radius:7px 0 0 7px}#stats .on td:last-child{border-radius:0 7px 7px 0;padding-right:4px}#stats .on .up{color:var(--r)}
 .w{background:#ffb79c;color:#3a1a1c}.s{background:#1b8f8c;color:#fff}
-.nogive{min-height:44px;display:grid;place-items:center;font-size:14px;color:#a9c4cb}.cd .give{background:#0b2530;font-size:14px;padding:0 6px;color:#fff}
+#right{flex:0 1 auto;display:grid;gap:14px;justify-items:center}#right #deck{width:100%}
+#left{width:min(420px,70vw);height:6px;border-radius:3px;background:#fff3;overflow:hidden}#left i{display:block;height:100%;background:#fff}
+#trade{width:100%;max-width:630px;background:#0b2530d9;border:2px solid #0000;border-radius:16px;padding:10px 12px;display:grid;gap:8px;color:#fff}#trade.on{border-color:#7dffe0}#trade.ask{border-color:#ffd24a;order:-1}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mini{display:flex;align-items:center;gap:7px;text-align:left;border:2px solid var(--r);background:linear-gradient(100deg,var(--rb),#0d2733);color:#fff;border-radius:12px;padding:6px 8px;line-height:1.2}.mini img{width:38px;height:38px;flex:none}.mini b{display:block;color:var(--r);font-size:15px}.mini small{font-size:13px;font-weight:400}#trade .mini:disabled{opacity:1;cursor:default}#trade.on .mini:disabled{opacity:.45}#trade.on .mini:hover:enabled{box-shadow:0 0 16px var(--r)}
+.swap{display:flex;align-items:center;justify-content:center;gap:10px}.swap em{font-style:normal}.yn{display:flex;gap:10px;justify-content:center}.yn button{min-width:130px}.cd .give.sel{background:#7dffe0;color:#0b2530}.give.sel small{color:#0b2530}
+.nogive{min-height:44px;display:grid;place-items:center;font-size:14px;color:#a9c4cb}.give small{display:block;font-weight:400;color:#8ff5dc}.cd .give{line-height:1.25;background:#0b2530;font-size:14px;padding:0 6px;color:#fff}
 .box{place-content:center;justify-items:center;gap:14px;background:#0b2530c8;padding:20px;text-align:center}
 .box button{min-width:220px}
 #load{place-content:center;background:#0e4456;font:900 34px "Londrina Solid",Impact,sans-serif}
 @media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#side{width:124px}#msg{top:33%}#gear{max-width:calc(100vw - 136px)}#gear span{font-size:13px;padding:3px 7px}.bar small{font-size:13px}#boost{bottom:120px}#boss{top:128px}}
 @media(max-height:480px){#menu h1{font-size:34px}#menu .sub{display:none}#heroes{grid-template-columns:repeat(6,minmax(0,1fr))}#heroes small{display:none}}
-@media(max-width:860px){#pickrow{flex-direction:column-reverse;gap:14px;width:calc(100vw - 20px)}#cards{padding:12px 10px}#deck,#deck.four{gap:8px;width:100%}#deck{grid-template-columns:repeat(3,minmax(0,190px))}#stats{flex:none;width:100%;max-width:590px;padding:9px 10px}#stats h3{display:none}#stats dl{grid-template-columns:1fr 1fr;gap:1px 8px}#stats dl div{font-size:14px;padding:1px 4px}#stats img{width:20px;height:20px}#stats dt{gap:5px}}
-@media(max-width:560px){#deck.four{grid-template-columns:repeat(2,minmax(0,170px))}.card{min-height:236px;padding:9px 5px 10px;gap:5px;border-radius:14px}.four .card{min-height:0}.card h3{font-size:21px}.art{height:72px}.art img{width:70px;height:70px}.art:before{width:78px;height:78px}.art.emblem img{width:50px;height:50px}.big2{font-size:24px}.chg{font-size:13px}}
-@media(max-height:480px){#cards{gap:6px;padding:8px}#cards h2{font-size:26px}#pickrow{flex-direction:row;gap:12px;width:calc(100vw - 20px)}.card{min-height:0;padding:6px;gap:3px}.art{height:54px}.art img{width:52px;height:52px}.art:before{width:56px;height:56px}.art.emblem img{width:38px;height:38px}.card small{display:none}.card h3{font-size:20px}.cd{gap:4px}#stats{flex:0 0 200px;width:200px;padding:6px 8px}#stats h3{display:none}#stats dl{grid-template-columns:1fr;gap:0}#stats dl div{font-size:13px;padding:0 4px;line-height:1.35}#stats img{width:16px;height:16px}}
+@media(max-width:860px){#pickrow{flex-direction:column-reverse;gap:14px;width:calc(100vw - 20px)}#cards{padding:12px 10px}#deck,#deck.four{gap:8px;width:100%}#deck{grid-template-columns:repeat(3,minmax(0,190px))}#stats,#stats.two{flex:none;width:100%;max-width:590px;padding:8px 12px}#stats table{font-size:14px;border-spacing:0}.arms{margin-bottom:4px}.arms img,.arms i{width:26px;height:26px}#stats tbody th img{width:18px;height:18px}}
+@media(max-width:560px){#stats .nil{display:none}#right{gap:9px;width:100%}#trade{padding:7px}.mini{flex-direction:column;text-align:center;gap:2px;padding:5px 3px}.mini img{width:30px;height:30px}.mini b{font-size:14px}#cards h2{font-size:30px}#deck.four{grid-template-columns:repeat(2,minmax(0,170px))}.card{min-height:236px;padding:9px 5px 10px;gap:5px;border-radius:14px}.four .card{min-height:0}.card h3{font-size:21px}.art{height:72px}.art img{width:70px;height:70px}.art:before{width:78px;height:78px}.art.emblem img{width:50px;height:50px}.big2{font-size:24px}.chg{font-size:13px}}
+@media(max-height:480px){#right{gap:5px}#trade{padding:4px 8px;gap:3px}#trade p{font-size:13px}.mini{padding:2px 6px}.mini img{width:24px;height:24px}.mini b,.mini small{font-size:12px}#cards{gap:6px;padding:8px}#cards h2{font-size:26px}#pickrow{flex-direction:row;gap:12px;width:calc(100vw - 20px)}.card{min-height:0;padding:6px;gap:3px}.art{height:54px}.art img{width:52px;height:52px}.art:before{width:56px;height:56px}.art.emblem img{width:38px;height:38px}.card small{display:none}.card h3{font-size:20px}.cd{gap:4px}#stats,#stats.two{flex:0 0 238px;width:238px;padding:6px 8px}#stats table{font-size:13px;line-height:1.25}.arms{margin-bottom:2px}.arms img,.arms i{width:20px;height:20px}#stats tbody th img{width:14px;height:14px}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <div id="hud" hidden>
@@ -93,7 +99,7 @@ canvas{display:block}
 <div id="pick"><div id="heroes" role="group" aria-label="Choose your hero"></div><p id="about"></p>
 <div class="row" id="modes"><button class="go" data-m="bot">With computer partner</button><button class="alt" data-m="solo">Alone</button><button class="alt" data-m="online">Online with a friend</button></div>
 <div id="online" hidden></div></div></div>
-<div id="cards" class="over" hidden role="dialog" aria-label="Level up"><h2 id="ct">Level up</h2><div id="pickrow"><aside id="stats" aria-label="Your current stats"></aside><div id="deck"></div></div><p id="cn" aria-live="polite"></p><button class="alt" id="leave" hidden>Leave the stall</button></div>
+<div id="cards" class="over" hidden role="dialog" aria-label="Level up"><h2 id="ct">Level up</h2><div id="left" hidden aria-hidden="true"><i></i></div><div id="pickrow"><aside id="stats" aria-label="Your current stats"></aside><div id="right"><div id="deck"></div><div id="trade" hidden></div></div></div><p id="cn" aria-live="polite"></p><button class="alt" id="leave" hidden>Leave the stall</button></div>
 <div id="stop" class="over box" hidden><h2>Paused</h2><p id="keys"></p><p id="legend">On the map: red dots are nests, orange squares are chests, turquoise squares are shrines, white squares are traders.</p><button class="go" id="resume">Keep playing</button><button class="alt" id="quit">Leave the run</button></div>
 <div id="end" class="over box" hidden><h2 id="et"></h2><p id="es"></p><button class="go" id="again">Back to the heroes</button></div>
 <div id="load" class="over">Growing the forest…</div>
