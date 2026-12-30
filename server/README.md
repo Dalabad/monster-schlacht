@@ -4,10 +4,10 @@ One container serves the game and passes the messages between the players, so on
 
 ## With a reverse proxy that you already have
 
-    git clone https://github.com/Dalabad/monster-schlacht.git && cd monster-schlacht
-    docker compose up -d --build
+    curl -O https://raw.githubusercontent.com/Dalabad/monster-schlacht/main/compose.yml
+    docker compose up -d
 
-The game listens on `127.0.0.1:8080`. Another address: `BIND=0.0.0.0:9000 docker compose up -d --build`.
+The game listens on `127.0.0.1:8080`. Another address: `BIND=0.0.0.0:9000 docker compose up -d`.
 The proxy has to pass on the host name and WebSockets. nginx:
 
     location / {
@@ -22,13 +22,13 @@ The proxy has to pass on the host name and WebSockets. nginx:
 
 ## Without a reverse proxy
 
-Ports 80 and 443 must be free and reachable. Caddy gets the certificate by itself.
+Get `compose.yml` as above. Ports 80 and 443 must be free and reachable. Caddy gets the certificate by itself.
 
     echo DOMAIN=game.example.com > .env
-    docker compose --profile https up -d --build
+    docker compose --profile https up -d
 
 ## Update
 
-    git pull && docker compose up -d --build
+    docker compose up -d
 
-Add `--profile https` after `compose` if you use Caddy.
+It always fetches the newest container. Add `--profile https` after `compose` if you use Caddy.

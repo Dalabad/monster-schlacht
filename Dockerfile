@@ -1,13 +1,18 @@
 # The version number is the count of commits, the same as on GitHub Pages.
-FROM alpine/git AS version
+FROM --platform=$BUILDPLATFORM alpine/git AS version
 WORKDIR /src
 COPY .git .git
 RUN git -c safe.directory='*' rev-list --count HEAD > /version
 
-FROM node:22-alpine
+# plain JavaScript packages, so one install serves every processor type
+FROM --platform=$BUILDPLATFORM node:22-alpine AS packages
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
+
+FROM node:22-alpine
+WORKDIR /app/server
+COPY --from=packages /app/server ./
 COPY server/server.js ./
 COPY index.html *.js /app/game/
 COPY --from=version /version /app/version

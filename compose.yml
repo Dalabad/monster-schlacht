@@ -1,8 +1,9 @@
-# docker compose up -d --build                      the game on 127.0.0.1:8080, for an own reverse proxy
-# DOMAIN=… docker compose --profile https up -d --build   the same plus Caddy, which gets the certificate by itself
+# docker compose up -d                      the game on 127.0.0.1:8080, for an own reverse proxy
+# DOMAIN=… docker compose --profile https up -d   the same plus Caddy, which gets the certificate by itself
 services:
   game:
-    build: .
+    image: ghcr.io/dalabad/monster-schlacht:latest
+    pull_policy: always
     restart: unless-stopped
     ports: ["${BIND:-127.0.0.1:8080}:8080"]
     read_only: true
