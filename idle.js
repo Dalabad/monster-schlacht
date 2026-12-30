@@ -47,6 +47,15 @@ const MOVES = {
   sneak: [4.8, (p, t, P, S) => { const b = wave(t, .85), u = during(p, 0, 1, .08); S.sink = .15 * u; P.body = [.38, 0, b * .05]; P.head = [-.25, p > .35 && p < .6 ? .95 : p >= .6 ? -.95 : 0, 0]; both(P, 'arm', -1.05, 0, .1); P.foreL = [-1.2 + b * .2, 0, 0]; P.foreR = [-1.2 - b * .2, 0, 0]; S.step = b * u; P.tail = [.3, b * .5, 0]; }],
   misfire: [4.6, (p, t, P, S, r) => { const look = during(p, .04, .56, .1), bang = p > .56 ? 1 - glide(p, .6, .8) : 0; P.armR = [-1.35 * look - .4, 0, -.1]; P.foreR = [-1.0, 0, -.25 * look]; P.armL = [-1.0 * look, 0, -.1]; P.foreL = [-.9, 0, .4 * look]; P.head = [.3 * look - .6 * bang, .3 * look, p > .72 ? wave(t, 2.5, .22) : wave(t, .8, .08)]; P.body = [.15 * look - .5 * bang, 0, 0]; S.hop = bang * SIN(Math.min(1, (p - .56) / .1) * PI) * .3; if (p > .56) props(r, 'puff', 6, puff, (m, i) => { const u = (p - .56) / .44; m.position.set(SIN(i * 2.4) * u * .45, 1.2 + u * (.5 + i % 3 * .2), .42 + Math.cos(i * 2.4) * u * .35); m.scale.setScalar(Math.max(.001, .13 * SIN(Math.min(1, u * 1.1 + .15) * PI))); m.rotation.set(i, t, i); }); }]
 };
+/* heads and gear differ in size: per hero and move, how far each arm goes forward or back, outwards, and bends less, so that nothing cuts into the head */
+const CLEAR = {
+  coon: { lookout: { L: [.25, .75, .6] }, stretch: { L: [.5, 0, 0], R: [.5, 0, .3] }, scratch: { L: [-.3, .75, .3] }, tap: { R: [.5, 0, .3] }, dance: { R: [0, .5, .6] }, sneak: { R: [.5, 0, .3] }, misfire: { R: [.8, 0, .6] } },
+  fox: { lookout: { L: [-.6, .75, .3] }, stretch: { L: [0, .75, 0], R: [0, .75, 0] }, scratch: { L: [-.3, .75, .3] }, butterfly: { L: [.25, .75, 0] } },
+  bear: { lookout: { L: [.25, .3, .6] }, scratch: { L: [-.3, .75, .3] }, tap: { R: [0, 0, .6] }, dance: { R: [.8, 0, .3] } },
+  otter: { lookout: { L: [-.6, .5, .3] }, stretch: { L: [.25, .15, 0], R: [.25, .15, 0] }, scratch: { L: [-.6, .75, 0] }, float: { L: [.25, .3, .3], R: [0, .3, 0] } },
+  owl: { lookout: { L: [-.6, .5, .3] }, scratch: { L: [-.6, .75, 0] }, tap: { R: [.25, 0, .3] }, dance: { R: [.25, .3, .3] } },
+  hare: { lookout: { L: [.25, .5, .6] }, scratch: { L: [.8, .75, .9] }, tap: { R: [.25, 0, 0] }, dance: { R: [0, 0, .6] }, boxing: { L: [.25, .3, 0], R: [.5, 0, .3] }, binky: { R: [.25, 0, 0] } }
+};
 const IDLE = { all: [['lookout', 'stretch', 'scratch', 'tap'], ['dance', 'nap']], fox: [['sniff'], ['chase', 'butterfly']], bear: [['backrub'], ['belly', 'sitnap']], otter: [['shake'], ['juggle', 'float']], owl: [['preen'], ['headturn', 'hover']], hare: [['thump'], ['boxing', 'binky']], coon: [['polish'], ['sneak', 'misfire']] };
 /* the next move: normal and funny take turns by chance, a hero's own moves come more often, never the same twice in a row */
 function nextMove(r) { const funny = !r.calm && Math.random() < .5 ? 1 : 0, own = IDLE[r.h.id][funny], l = (Math.random() < .6 ? own : IDLE.all[funny]).filter(k => k !== r.lastMove); return l.length ? l[Math.floor(Math.random() * l.length)] : IDLE.all[funny].find(k => k !== r.lastMove); }

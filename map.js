@@ -111,7 +111,7 @@ function makeMap(diam, top, real, seed = 1) {
       if (!t.path) {
         if (!t.open && t.d > 13 && (forest > .5 ? h < .62 : h < .13)) { const m = forest > .62 ? 1 + Math.floor(t.n * 2.6) : 1; for (let i = 0; i < m; i++) { const [x, z] = slot(i), s = .8 + hash(i, t.n) * .75, k = hash(t.n, i) > .78 ? 'young' : 'fir'; add(k, x, t.y, z, s, t.n * 9 + i); solids(t, x, z, .42 * s); } }
         else if (!t.open && t.d > 24 && h > .985 && t.lv < levels * .7) { add('tower', t.x, t.y, t.z, 1, t.n * 6); solids(t, t.x, t.z, 2.2); }
-        else if (!t.open && h > .9) { const s = .6 + t.n * 1.1; add('rock', t.x, t.y, t.z, s, t.n * 6); solids(t, t.x, t.z, s * .85); }
+        else if (!t.open && t.d > 13 && h > .9) { const s = .6 + t.n * 1.1; add('rock', t.x, t.y, t.z, s, t.n * 6); solids(t, t.x, t.z, s * .85); }
         else if (h > .87) add('stump', t.x + 1, t.y, t.z, .9, t.n);
         for (let i = 0; i < 3; i++) { const a = hash(i, t.n) * 6.3, d = .6 + hash(t.n, i) * 1.8; add(i === 2 && h > .6 ? 'flower' : 'grass', t.x + Math.cos(a) * d, t.y, t.z + Math.sin(a) * d, .8 + t.n * .5, a); }
       }

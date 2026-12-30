@@ -258,7 +258,7 @@ function pose(r, state, dt) {
   else if (state === 'attack') { const p = (r.t * 1.5) % 1, a = p < .45 ? p / .45 : 1 - (p - .45) / .55, sw = p > .45 && p < .7 ? 1 : 0; ease('body', sw * .25, -.5 + a * .9); ease('head', 0, .3 - a * .6); ease('legL', -.35); ease('legR', .3); ease('shinL', .35); ease('shinR', .3); ease('armR', sw ? -1.1 : -2.3 * a, 0, .15); ease('foreR', -.5 - a * .4); ease('armL', -1.1, 0, -.1); ease('foreL', -.5); ease('tail', 0, Math.sin(r.t * 6) * .3); }
   else {
     const P = { body: [0, 0, 0], head: [b * .03, Math.sin(r.t * .7) * .25, 0], legL: [-.04, 0, -.05], legR: [.04, 0, .05], shinL: [.05, 0, 0], shinR: [.05, 0, 0], armL: [b * .05, 0, -.18], armR: [-.35 + b * .05, 0, .2], foreL: [-.35, 0, 0], foreR: [-.75, 0, 0], tail: [b * .06, Math.sin(r.t * 1.8) * .35, 0] };
-    idle(r, dt, P, S); const bend = Math.acos(1 - Math.min(.5, S.sink / .57)); /* knees bend so that the feet stay on the ground */
+    idle(r, dt, P, S); const fix = r.move && CLEAR[r.h.id]?.[r.move]; if (fix) for (const q of ['L', 'R']) if (fix[q]) { const [x, z, f] = fix[q]; P['arm' + q][0] += x; P['arm' + q][2] += q === 'L' ? -z : z; P['fore' + q][0] += f; } const bend = Math.acos(1 - Math.min(.5, S.sink / .57)); /* knees bend so that the feet stay on the ground */
     for (const k of ['L', 'R']) { const f = k === 'L' ? 1 : -1, up = Math.max(0, S.step * f); P['leg' + k][0] -= bend + up * .7; P['shin' + k][0] += bend * 2 + up * .9; if (S.sit) { P['leg' + k][0] += (-1.45 - P['leg' + k][0]) * S.sit; P['leg' + k][2] -= f * .25 * S.sit; P['shin' + k][0] *= 1 - S.sit; } }
     for (const n in P) ease(n, ...P[n]);
   }
