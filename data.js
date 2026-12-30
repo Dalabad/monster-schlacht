@@ -6,7 +6,7 @@ const WEAPONS = {
   bow: { name: 'Acorn bow', text: 'Fast arrows at the nearest enemy', more: '+1 arrow', cd: .55, d: 10, v: 24, s: .16, c: '#ffd27a' },
   axe: { name: 'Splitter axes', text: 'Two axes circle you and cut what they touch', more: '+1 axe', cd: .3, d: 9 },
   cannon: { name: 'Chimney cannon', text: 'Cannonball flies straight and explodes on impact', more: '+1 cannonball', cd: 1.5, d: 26, r: 3, v: 30 },
-  spore: { name: 'Spore cloud', text: 'Cloud around you hurts enemies and heals players', cd: .5, d: 5, r: 3.2 },
+  spore: { name: 'Spore cloud', text: 'Cloud around you hurts enemies. A glowing line heals your partner', cd: .5, d: 5, r: 3.2, line: 32, heal: .6 },
   rock: { name: 'River rocks', text: 'Heavy rock that bounces on to 2 more enemies', more: '+1 rock', cd: .85, d: 16, v: 19, s: .3, toss: 24, pierce: 3, c: '#9a9eb3' },
   bubble: { name: 'Bubble harpoon', text: 'Goes through 6 enemies and slows them', more: '+1 harpoon', cd: 1, d: 10, v: 15, s: .34, pierce: 6, slow: 1, c: '#8feaff' },
   storm: { name: 'Storm feather', text: 'Lightning that jumps to 4 enemies, full damage each', more: '+1 enemy hit', cd: 1.1, d: 14 },
@@ -19,7 +19,7 @@ const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, ar
 const GROW = { hp: .07, hp2: .01, dmg: .05, dmg2: .006, two: 1.25, soloBoss: .45, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
 const grown = (min, a, b) => 1 + min * a + min * min * b; // slow at first, steeper later, like the heroes' stats
 // Weapon slots: every player starts with SLOTS and unlocks the rest for good with golden acorns, up to MAX_WEAPONS
-const SLOTS = 2, SLOT_COST = [15, 40], WEAPON_CAP = 200, acornsFor = (t, won, hard) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : 1));
+const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : 1));
 // Hard mode: factors on the normal values, plus packs that hunt the heroes wherever they are
 const HARD = { hp: 1.3, dmg: 1.35, speed: 1.08, nest: 1.25, hearts: .55, guard: .8, guardFrom: 1, slam: 22, slamEvery: 4, hunt: 45, huntMin: 24, pack: 5, packGrow: 1.8 };
 const INK = '#241c2e', PI2 = Math.PI * 2, two = f => [-1, 1].flatMap(f), around = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * PI2, i)).flat();
