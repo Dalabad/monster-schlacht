@@ -1,11 +1,14 @@
 # docker compose up -d                      the game on 127.0.0.1:8080, for an own reverse proxy
 # DOMAIN=… docker compose --profile https up -d   the same plus Caddy, which gets the certificate by itself
+# NETWORK=… in .env joins the Docker network of a proxy that runs in a container, for example Nginx Proxy Manager
 services:
   game:
     image: ghcr.io/dalabad/monster-schlacht:latest
     pull_policy: always
+    container_name: monster-schlacht
     restart: unless-stopped
     ports: ["${BIND:-127.0.0.1:8080}:8080"]
+    volumes: ["data:/data"] # leaderboard, settings and progress of all players
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -19,4 +22,9 @@ services:
     volumes: ["caddy:/data"]
     depends_on: [game]
 volumes:
+  data:
   caddy:
+networks:
+  default:
+    name: ${NETWORK:-monster-schlacht}
+    external: ${NETWORK_EXISTS:-false}

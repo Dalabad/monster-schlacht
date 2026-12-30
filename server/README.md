@@ -20,12 +20,31 @@ The proxy has to pass on the host name and WebSockets. nginx:
       proxy_read_timeout 1h;
     }
 
+## With Nginx Proxy Manager
+
+It normally runs in a container itself, so the game joins its Docker network. `docker network ls` shows the name, often `npm_default` or `nginx-proxy-manager_default`. Next to `compose.yml`:
+
+    printf 'NETWORK=npm_default\nNETWORK_EXISTS=true\n' > .env
+    docker compose up -d
+
+Then add a proxy host: scheme `http`, forward host name `monster-schlacht`, port `8080`, **Websockets Support on**, and under SSL a new certificate with Force SSL.
+
 ## Without a reverse proxy
 
 Get `compose.yml` as above. Ports 80 and 443 must be free and reachable. Caddy gets the certificate by itself.
 
     echo DOMAIN=game.example.com > .env
     docker compose --profile https up -d
+
+## Data
+
+The volume `data` holds one SQLite file with the leaderboard and every player's name, best runs, weapon slots, golden acorns and settings. It survives restarts, updates and `docker compose down`. Only `docker compose down -v` deletes it.
+
+Players have no login. Each browser makes up a secret player code; "Leaderboard, Show my code" shows it, and entering it on another device brings everything along. Scores come from the players' browsers, so somebody with technical knowledge can send false ones.
+
+Backup:
+
+    docker compose stop game && docker compose cp game:/data ./backup && docker compose start game
 
 ## Update
 

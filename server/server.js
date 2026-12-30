@@ -1,10 +1,11 @@
-// Serves the game and passes messages between the players of a game, all over one port.
-// It never looks into the messages: the host's browser runs the battle, and both browsers check what they receive.
+// Serves the game, passes messages between the players of a game and keeps the players' data (store.js), all over one port.
+// It never looks into the messages between players: the host's browser runs the battle, and both browsers check what they receive.
 import http from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { WebSocketServer } from 'ws';
+import { openStore } from './store.js';
 
 const PORT = +process.env.PORT || 8080, DIR = process.env.GAME_DIR || '/app/game', VERSION = readVersion();
 const MAX_ROOMS = 200, MAX_IN_ROOM = 5, MAX_PER_ADDRESS = 20, MAX_MESSAGE = 32 * 1024, MAX_PER_SECOND = 60;
@@ -21,10 +22,19 @@ put('/', 'text/html; charset=utf-8', Buffer.from(readFileSync(`${DIR}/index.html
   .replace(/<script src="https:\/\/cdnjs[^"]*three\.min\.js"[^>]*>/, '<script>window.OWN_SERVER = true</script><script src="three.min.js">')), 'no-cache');
 files.set('/index.html', files.get('/'));
 
+let store = null; try { store = openStore(process.env.DATA_DIR || '/data'); } catch (e) { console.error(`The database cannot be opened, so scores and settings stay in the browsers: ${e.message}`); }
+/* a proxy on this machine or network tells the real address; anybody else is taken at their own */
+const addressOf = q => { const from = q.socket.remoteAddress || ''; return /^(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1$|^f[cd]/i.test(from) && q.headers['x-forwarded-for']?.split(',').pop().trim() || from; };
+
 const server = http.createServer((q, a) => {
   a.setHeader('X-Content-Type-Options', 'nosniff'); a.setHeader('Referrer-Policy', 'same-origin');
+  const path = (q.url || '/').split('?')[0];
+  if (path.startsWith('/api/')) {
+    const answer = ([code, o]) => { if (a.headersSent) return; if (code === 413) a.setHeader('Connection', 'close'); a.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify(o ?? { error: code })); };
+    if (!store) { answer([503]); return; } store.handle(q, path, addressOf(q)).then(answer, e => { console.error(e.message); answer([500]); }); return;
+  }
   if (q.method !== 'GET' && q.method !== 'HEAD') { a.writeHead(405).end(); return; }
-  const path = (q.url || '/').split('?')[0]; if (path === '/health') { a.end('ok'); return; }
+  if (path === '/health') { a.end('ok'); return; }
   const f = files.get(path); if (!f) { a.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found'); return; }
   a.setHeader('Content-Type', f.type); a.setHeader('Cache-Control', f.cache); a.setHeader('ETag', f.tag); a.setHeader('Vary', 'Accept-Encoding');
   if (q.headers['if-none-match'] === f.tag) { a.writeHead(304).end(); return; }
@@ -40,8 +50,8 @@ server.on('upgrade', (q, s, head) => {
   s.on('error', () => {}); let u; try { u = new URL(q.url, 'http://x'); } catch { return refuse(s, '400 Bad Request'); }
   const code = u.searchParams.get('code'), role = u.searchParams.get('role'), id = u.searchParams.get('id'), key = u.searchParams.get('key');
   if (u.pathname !== '/room' || !/^ms-[a-z]{4}$/.test(code) || !/^(host|guest)$/.test(role) || !/^[a-f0-9]{16}$/.test(id) || !/^[a-f0-9]{32}$/.test(key)) return refuse(s, '400 Bad Request');
-  try { if (q.headers.origin && new URL(q.headers.origin).host !== q.headers.host) return refuse(s, '403 Forbidden'); } catch { return refuse(s, '403 Forbidden'); } // only this site's own page may connect
-  const from = q.socket.remoteAddress, proxied = /^(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1$|^f[cd]/i.test(from) && q.headers['x-forwarded-for']?.split(',').pop().trim(), address = proxied || from;
+  try { if (q.headers.origin && new URL(q.headers.origin).hostname !== new URL('http://' + q.headers.host).hostname) return refuse(s, '403 Forbidden'); } catch { return refuse(s, '403 Forbidden'); } // only this site's own page may connect
+  const address = addressOf(q);
   if ((perAddress.get(address) || 0) >= MAX_PER_ADDRESS) return refuse(s, '429 Too Many Requests');
   wss.handleUpgrade(q, s, head, w => join(w, { code, role, id, key, address }));
 });
@@ -69,4 +79,4 @@ function join(w, me) {
 setInterval(() => { for (const w of wss.clients) { if (w.alive === false) { w.terminate(); continue; } w.alive = false; w.ping(); } }, 20000).unref();
 
 server.listen(PORT, () => console.log(`Monster Schlacht, version ${VERSION}, on port ${PORT}`));
-for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const w of wss.clients) w.terminate(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 2000); });
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const w of wss.clients) w.terminate(); const end = () => { try { store?.close(); } catch {} store = null; process.exit(0); }; server.close(end); setTimeout(end, 1500); });
