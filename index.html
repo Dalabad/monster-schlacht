@@ -42,7 +42,7 @@ canvas{display:block}
 #menu{align-content:space-between;justify-items:start;gap:16px;padding:clamp(16px,4vw,44px)}
 #menu h1{font-size:clamp(42px,8vw,92px);text-shadow:0 5px 0 #0e4456}
 #menu .sub{font-size:18px;font-weight:600;max-width:34ch;text-shadow:0 2px 0 #0e445690}
-#menu .full{position:absolute;right:14px;top:14px}
+.tools{position:absolute;right:14px;top:14px;display:flex;gap:8px}.tools button{font-size:14px;padding:0 12px}
 #pick{width:100%;max-width:660px;background:#0e4456f0;border-radius:20px;padding:16px;display:grid;gap:12px}
 #heroes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 #heroes button{background:var(--card);padding:8px 4px;line-height:1.2;border:3px solid transparent}
@@ -97,12 +97,12 @@ canvas{display:block}
 <div id="btns"><button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button><button class="dark full" hidden>Full screen</button></div>
 <div id="boss" hidden>The Hollow Fir<div><i></i></div></div><p id="msg" hidden role="status"></p><div id="boost" hidden></div><div id="gear"></div>
 <div id="stick" hidden><i></i></div><button id="jump" class="go" hidden>Jump</button></div>
-<div id="menu" class="over" hidden><button class="dark full" hidden>Full screen</button><div><h1>Monster Schlacht</h1><p class="sub">Clear monster nests, spend your coins on upgrades, and cut down the Hollow Fir after eight minutes.</p></div>
+<div id="menu" class="over" hidden><div class="tools"><button class="dark camera" hidden></button><button class="dark full" hidden>Full screen</button></div><div><h1>Monster Schlacht</h1><p class="sub">Clear monster nests, spend your coins on upgrades, and cut down the Hollow Fir after eight minutes.</p></div>
 <div id="pick"><div id="heroes" role="group" aria-label="Choose your hero"></div><p id="about"></p>
 <div class="row" id="modes"><button class="go" data-m="bot">With computer partner</button><button class="alt" data-m="solo">Alone</button><button class="alt" data-m="online">Online with a friend</button></div>
 <div id="online" hidden></div></div></div>
 <div id="cards" class="over" hidden role="dialog" aria-label="Level up"><h2 id="ct">Level up</h2><div id="left" hidden aria-hidden="true"><i></i></div><div id="pickrow"><aside id="stats" aria-label="Your current stats"></aside><div id="right"><div id="deck"></div><div id="trade" hidden></div></div></div><p id="cn" aria-live="polite"></p><button class="alt" id="leave" hidden>Leave the stall</button></div>
-<div id="stop" class="over box" hidden><h2>Paused</h2><p id="keys"></p><p id="legend">On the map: red dots are nests, orange squares are chests, turquoise squares are shrines, white squares are traders.</p><button class="go" id="resume">Keep playing</button><button class="alt" id="quit">Leave the run</button></div>
+<div id="stop" class="over box" hidden><h2>Paused</h2><p id="keys"></p><p id="legend">On the map: red dots are nests, orange squares are chests, turquoise squares are shrines, white squares are traders.</p><button class="go" id="resume">Keep playing</button><button class="alt camera" hidden></button><button class="alt" id="quit">Leave the run</button></div>
 <div id="end" class="over box" hidden><h2 id="et"></h2><p id="es"></p><button class="go" id="again">Back to the heroes</button></div>
 <div id="load" class="over">Growing the forest…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

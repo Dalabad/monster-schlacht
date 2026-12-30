@@ -2,9 +2,9 @@
 {
 const $ = i => document.getElementById(i), R = Math.random, KEY = 'monster-schlacht-game', COL = ['#ffd24a', '#ff86a3'];
 const heroOf = id => HEROES.find(h => h.id === id) || HEROES[0], touch = matchMedia('(pointer:coarse)').matches;
-let hero = 'coon', best = 0, muted = false, ren, world, map, sun, mapPic, mapK, G = null, me = null, ratio = Math.min(devicePixelRatio || 1, 1.5), now = 0;
-try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (HERO_STATS[o.hero]) hero = o.hero; best = num(o.best, 0, 1e5); muted = !!o.muted; } catch (e) {}
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ hero, best, muted })); } catch (e) {} };
+let hero = 'coon', best = 0, muted = false, autoCam = true, ren, world, map, sun, mapPic, mapK, G = null, me = null, ratio = Math.min(devicePixelRatio || 1, 1.5), now = 0;
+try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (HERO_STATS[o.hero]) hero = o.hero; best = num(o.best, 0, 1e5); muted = !!o.muted; if (o.autoCam === false) autoCam = false; } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ hero, best, muted, autoCam })); } catch (e) {} };
 const clockText = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /* ---------- sound ---------- */
@@ -325,6 +325,15 @@ function endRun() { if (!G) return; G.players.forEach(dropPlayer); for (const l 
 function toMenu() { endRun(); Net.close(); $('online').hidden = true; $('modes').hidden = false; $('menu').hidden = false; stage.visible = true; }
 function finish(won) { if (G.over) return; G.over = true; G.won = won; deck = shop = null; arrow.visible = false; $('cards').hidden = $('stop').hidden = true; document.exitPointerLock?.(); const rec = G.t > best; if (rec) { best = Math.round(G.t); keep(); } snd('end', won ? 400 : 300, won ? 1200 : 70, .9, 'triangle', .12); $('et').textContent = won ? 'The Hollow Fir has fallen' : 'The forest wins'; $('es').textContent = `${clockText(G.t)} survived, level ${G.lvl}. ${G.players.map(p => `${heroOf(p.id).name}: ${p.kills} kills, ${p.pts} points`).join('. ')}.${rec ? ' New best time.' : ` Best time ${clockText(best)}.`}`; $('end').hidden = false; $('again').focus(); }
 let msgT = 0; function say(t) { $('msg').textContent = t; $('msg').hidden = false; msgT = 3.6; }
+/* touch camera. Automatic: it stays behind the hero, turns with the run and settles after a stop. A swipe takes over for a moment. */
+let swipeT = 0, stillT = 0;
+function steerCam(dt) {
+  if (!autoCam) { if (input.x) yaw -= input.x * dt * .8; return; }
+  swipeT -= dt; stillT = me.mv ? 0 : stillT + dt; if (swipeT > 0 || me.down) return;
+  const d = Math.atan2(Math.sin(me.dir + PI - yaw), Math.cos(me.dir + PI - yaw)), push = Math.min(1, Math.hypot(input.x, input.z));
+  if (me.mv) yaw += (Math.abs(d) > 2.7 ? 0 : Math.sin(d)) * 1.6 * push * dt; /* straight towards the camera does not spin it */ else if (stillT > .35) yaw += d * Math.min(1, dt * 3.2);
+  pitch += (.36 - pitch) * Math.min(1, dt * 2);
+}
 const input = { x: 0, z: 0, jump: -9 }, keys = {}; let yaw = .4, pitch = .36;
 function step(dt) {
   sync(dt); if (!G) return; const guest = G.mode === 'guest', paused = !$('stop').hidden; for (const p of G.players) p.inv = Math.max(0, p.inv - dt);
@@ -333,7 +342,7 @@ function step(dt) {
   if (G.over) { Fx.step(dt, now); G.players.forEach(p => show(p, dt)); return; }
   if (G.hold) { if (!deck && !me.picks && !paused && G.players[1 - me.i]?.kind === 'net') { say(`${heroOf(G.players[1 - me.i].id).name} is choosing a card`); msgT = .4; } G.players.forEach(p => { p.mv = p.mv && p.kind === 'net'; show(p, dt * .3); }); return; }
   let x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + input.x, z = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + input.z; const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } if (paused) x = z = 0; const c = Math.cos(yaw), s = Math.sin(yaw);
-  if (!me.down) walk(me, x * c + z * s, -x * s + z * c, dt, now - input.jump < .12 || (keys[' '] && !paused)); if (input.x) yaw -= input.x * dt * .8;
+  if (!me.down) walk(me, x * c + z * s, -x * s + z * c, dt, now - input.jump < .12 || (keys[' '] && !paused)); if (touch) steerCam(dt);
   for (const p of G.players) { p.fury = Math.max(0, p.fury - dt); p.swift = Math.max(0, p.swift - dt); if (p.kind === 'bot') bot(p, dt); if (!guest && up(p) && st(p, 'regen')) p.hp = Math.min(maxHp(p), p.hp + .1 * st(p, 'regen') * dt); if (up(p)) fire(p, dt); else { p.orb.forEach(free); p.orb = []; free(p.cloud); p.cloud = null; } show(p, dt); }
   if (!guest) { G.t += dt; const n = G.got; director(dt); gemStep(dt); if (G.got > n) snd('gem', 900, 1300, .06, 'sine', .04); } moveFoes(dt); if (G.over) return; moveShots(dt); blasts(); coop(dt); placeStep(dt); Fx.step(dt, now);
   for (const b of G.bits) { b.l -= dt; b.v.y -= 20 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt * 9; if (b.l <= 0) b.end = 1; }
@@ -379,12 +388,16 @@ addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; }); addEventList
 const C = $('c'), ptr = {}; let locked = false, unlockedAt = 0;
 C.onpointerdown = e => { C.focus({ preventScroll: true }); if (!G) { ptr.menu = e.clientX; return; } if (e.pointerType === 'mouse') grab(); try { C.setPointerCapture(e.pointerId); } catch (x) {} const stick = e.pointerType !== 'mouse' && e.clientX < vw * .45; ptr[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, stick }; if (stick) { const s = $('stick'); s.hidden = false; s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.firstChild.style.transform = ''; } };
 addEventListener('mousemove', e => { if (locked && G) { yaw -= clamp(e.movementX, -90, 90) * .0028; pitch = clamp(pitch + clamp(e.movementY, -90, 90) * .0024, -.1, 1.25); } });
-C.onpointermove = e => { const p = ptr[e.pointerId]; if (!p || locked) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (p.stick) { let x = (p.x - p.x0) / 46, z = (p.y - p.y0) / 46; const l = Math.max(1, Math.hypot(x, z)); input.x = x / l; input.z = z / l; $('stick').firstChild.style.transform = `translate(${input.x * 38}px,${input.z * 38}px)`; } else { yaw -= dx * .0065; pitch = clamp(pitch + dy * .005, -.1, 1.25); } };
+C.onpointermove = e => { const p = ptr[e.pointerId]; if (!p || locked) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (p.stick) { let x = (p.x - p.x0) / 46, z = (p.y - p.y0) / 46; const l = Math.max(1, Math.hypot(x, z)); input.x = x / l; input.z = z / l; $('stick').firstChild.style.transform = `translate(${input.x * 38}px,${input.z * 38}px)`; } else { swipeT = 1.5; yaw -= dx * .0065; pitch = clamp(pitch + dy * .005, -.1, 1.25); } };
 C.onpointerup = C.onpointercancel = e => { if (ptr[e.pointerId]?.stick) { input.x = input.z = 0; $('stick').hidden = true; } delete ptr[e.pointerId]; };
 document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === C; if (locked && !l && G && !deck && !G.over && !G.hold && $('stop').hidden) { pause(); } locked = l; });
 $('jump').onpointerdown = e => { e.preventDefault(); input.jump = now; };
-function pause() { if (!G || G.over) return; const s = $('stop'); s.hidden = !s.hidden; if (!s.hidden) { document.exitPointerLock?.(); $('keys').textContent = (touch ? 'Left thumb runs, right thumb turns the camera.' : 'W A S D runs, space jumps, the mouse turns the camera.') + (G.mode === 'host' || G.mode === 'guest' ? ' The battle goes on for your friend.' : ''); $('legend').hidden = false; $('resume').focus(); for (const k in keys) keys[k] = 0; } else { C.focus({ preventScroll: true }); grab(); } }
+function keysText() { $('keys').textContent = (touch ? (autoCam ? 'Left thumb runs. The camera follows on its own; swipe on the right to look around.' : 'Left thumb runs, right thumb turns the camera.') : 'W A S D runs, space jumps, the mouse turns the camera.') + (G.mode === 'host' || G.mode === 'guest' ? ' The battle goes on for your friend.' : ''); }
+function pause() { if (!G || G.over) return; const s = $('stop'); s.hidden = !s.hidden; if (!s.hidden) { document.exitPointerLock?.(); keysText(); $('legend').hidden = false; $('resume').focus(); for (const k in keys) keys[k] = 0; } else { C.focus({ preventScroll: true }); grab(); } }
 $('pause').onclick = $('resume').onclick = pause; $('quit').onclick = $('again').onclick = toMenu; const muteText = () => $('mute').textContent = muted ? 'Sound off' : 'Sound on'; $('mute').onclick = () => { muted = !muted; keep(); muteText(); C.focus({ preventScroll: true }); };
+
+const camBtns = [...document.querySelectorAll('.camera')], camText = () => camBtns.forEach(b => { b.hidden = !touch; b.textContent = `Camera: ${autoCam ? 'automatic' : 'manual'}`; });
+camBtns.forEach(b => b.onclick = () => { autoCam = !autoCam; keep(); camText(); if (G && !$('stop').hidden) keysText(); }); camText();
 
 /* full screen, for touch devices whose browser allows it (iPhones do not) */
 const fullBtns = [...document.querySelectorAll('.full')], isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -401,6 +414,6 @@ function render(dt) {
 }
 function loop(t) { const raw = (t - last) / 1000; last = t; const dt = clamp(raw, 0, .05); if (!document.hidden) { now += dt; if (G) step(dt); render(dt); if (raw < .5) { slowT += raw; if (++frames === 60) { const f = slowT / 60; if (f > .027 && ratio > .6) { ratio = Math.max(.6, ratio * .8); fit(); } else if (f > .034 && ren.shadowMap.enabled) { ren.shadowMap.enabled = false; sun.castShadow = false; } frames = slowT = 0; } } } requestAnimationFrame(loop); }
 function start(d) { if (HERO_STATS[d?.hero]) hero = d.hero; window.claude?.hot?.snapshot(() => ({ hero })); setTimeout(() => { try { build(); } catch (e) { console.error(e); $('load').textContent = 'This browser cannot show the 3D game.'; return; } menuHero(); drawMenu(); muteText(); fit(); addEventListener('resize', fit); $('load').hidden = true; $('menu').hidden = false; if (window.claude?.use) Net.init(); else if (/^#join-[A-Z]{4}$/.test(location.hash)) lobby(); requestAnimationFrame(loop); }, 30); }
-self.game = { get G() { return G; }, get me() { return me; }, get deck() { return deck; }, get map() { return map; }, keys, begin, step(n, dt = .033) { for (let i = 0; i < n && G; i++) { now += dt; step(dt); } }, choose, offer, propose, answer, get trade() { return trade; }, harm, redraw: () => drawDeck(true), icon, addFoe, set yaw(v) { yaw = v; } };
+self.game = { get G() { return G; }, get me() { return me; }, get deck() { return deck; }, get map() { return map; }, keys, begin, step(n, dt = .033) { for (let i = 0; i < n && G; i++) { now += dt; step(dt); } }, choose, offer, propose, answer, get trade() { return trade; }, get yaw() { return yaw; }, harm, redraw: () => drawDeck(true), icon, addFoe, set yaw(v) { yaw = v; } };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
