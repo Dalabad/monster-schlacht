@@ -51,3 +51,7 @@ Backup:
     docker compose up -d
 
 It always fetches the newest container. Add `--profile https` after `compose` if you use Caddy.
+
+## Sounds
+
+The recorded sounds are by Kenney (kenney.nl), licence CC0. Music and all other sounds are made by the game itself.
