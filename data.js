@@ -19,7 +19,7 @@ const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, ar
 const GROW = { hp: .07, hp2: .01, dmg: .05, dmg2: .006, two: 1.25, soloBoss: .45, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
 const grown = (min, a, b) => 1 + min * a + min * min * b; // slow at first, steeper later, like the heroes' stats
 // Weapon slots: every player starts with SLOTS and unlocks the rest for good with golden acorns, up to MAX_WEAPONS
-const PICKUP = 1.1; /* metres around a hero from which crystals and drops fly to them */
+const PICKUP = 2; /* as far as a hero is tall, the same for all: metres around a hero from which crystals and drops fly to them */
 const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : 1));
 // Hard mode: factors on the normal values, plus packs that hunt the heroes wherever they are
 const HARD = { hp: 1.3, dmg: 1.35, speed: 1.08, nest: 1.25, hearts: .55, guard: .8, guardFrom: 1, slam: 22, slamEvery: 4, hunt: 45, huntMin: 24, pack: 5, packGrow: 1.8 };

@@ -13,28 +13,25 @@ const Sound = (() => {
   function noise(o = {}) { const t = ac.currentTime + (o.at || 0), d = o.d || .3, g = route(o), n = ac.createBufferSource(), l = ac.createBiquadFilter(); n.buffer = noiseBuf; n.loop = true; l.type = o.type || 'lowpass'; l.Q.value = o.q || .7; l.frequency.setValueAtTime(o.f || 1000, t); if (o.to) l.frequency.exponentialRampToValueAtTime(o.to, t + d); const a = o.a ?? .004, v = o.v ?? .3; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(0, t + a, d / 4); n.connect(l).connect(g); n.start(t, R() * 1.5); n.stop(t + a + d * 1.5); }
   const chime = (list, o = {}) => list.forEach((m, i) => { const f = hz(m), at = (o.at || 0) + i * (o.step ?? .07), v = o.v ?? .12; tone(f, { ...o, at, v, d: o.d || .9, echo: o.echo ?? .35 }); tone(f * 2.76, { ...o, at, v: v * .28, d: (o.d || .9) * .35 }); tone(f * 5.4, { ...o, at, v: v * .1, d: .1 }); });
   const hz = m => 440 * 2 ** ((m - 69) / 12);
-  /* a bowstring, and air that something flies through */
-  const twang = (f, o) => { const k = Math.round(f), s = ac.createBufferSource(), g = route(o), l = ac.createBiquadFilter(), t = ac.currentTime; strings.bow ||= string(174); s.buffer = strings.bow; s.playbackRate.value = k / 174; l.type = 'lowpass'; l.frequency.setValueAtTime(1900, t); l.frequency.exponentialRampToValueAtTime(300, t + .16); g.gain.setValueAtTime(o.v, t); g.gain.setTargetAtTime(0, t + .03, .045); s.connect(l).connect(g); s.start(t); s.stop(t + .4); };
-  const air = o => noise({ type: 'bandpass', q: .8, a: .025, ...o });
   const boom = (o, size) => { noise({ ...o, f: 3200, to: 90, d: .5 + size * .5, v: .55 * o.v, echo: .3 }); noise({ ...o, f: 900, to: 60, d: .9 + size * .6, v: .5 * o.v, a: .02 }); tone(120, { ...o, to: 30, d: .55 + size * .4, v: .8 * o.v }); sample('stone', { ...o, rate: .55, v: .5 * o.v }); sample('smash', { ...o, rate: .6, v: .6 * o.v }); for (let i = 0; i < 4 * size; i++) sample('stone', { ...o, at: .12 + R() * .5, rate: 1.1 + R() * .8, v: .1 * o.v }); };
 
   /* ---------- effects: name → what is heard. o holds loudness and direction of the place it happens at ---------- */
   const FX = {
-    shotbow: o => { twang(vary(174), { ...o, v: .3 * o.v }); air({ ...o, f: 1500, to: 600, d: .13, v: .1 * o.v }); },
-    shotrock: o => { air({ ...o, f: 420, to: 900, d: .17, v: .16 * o.v, a: .05 }); sample('cloth', { ...o, rate: 1.3, v: .1 * o.v, cut: .1, low: 1800 }); },
-    shotbubble: o => { const f = vary(210, .15); tone(f, { ...o, to: f * 1.9, slide: .07, d: .1, v: .15 * o.v }); tone(f * 1.35, { ...o, at: .075, to: f * 2.4, slide: .06, d: .09, v: .1 * o.v }); },
-    shotlog: o => { sample('log', { ...o, rate: .75, v: .32 * o.v, low: 1500 }); noise({ ...o, f: 220, d: .6, v: .14 * o.v, a: .08 }); },
-    shotbees: o => { const f = vary(118, .08); for (const k of [1, 1.03]) tone(f * k, { ...o, type: 'triangle', wob: 27, deep: .05, a: .06, d: .3, v: .05 * o.v, low: 800 }); },
-    shot: o => air({ ...o, f: 900, to: 450, d: .14, v: .12 * o.v }),
+    shotbow: o => { sample('w_bow', { ...o, v: .28 * o.v, vary: .1 }); sample('w_throw', { ...o, at: .03, rate: 1.25, v: .13 * o.v }); },
+    shotrock: o => sample('w_throw', { ...o, rate: .8, v: .34 * o.v, vary: .16 }),
+    shotbubble: o => sample('w_bubble', { ...o, rate: .95, v: .4 * o.v, vary: .16 }),
+    shotlog: o => { sample('w_log', { ...o, rate: .7, v: .55 * o.v }); sample('w_log', { ...o, at: .19, rate: .8, v: .25 * o.v }); sample('w_log', { ...o, at: .36, rate: .75, v: .16 * o.v }); },
+    shotbees: o => { sample('w_throw', { ...o, rate: .65, v: .14 * o.v }); for (let i = 0; i < 4; i++) { const f = vary(205, .16); tone(f, { ...o, at: i * .035, type: 'sawtooth', wob: 5 + R() * 6, deep: .05, a: .08, d: .3, v: .012 * o.v, low: 900, pan: (o.pan || 0) + (R() - .5) * .5 }); } },
+    shot: o => sample('w_throw', { ...o, v: .26 * o.v }),
     swing: o => { sample('slice', { ...o, rate: 1.25, v: .16 * o.v }); noise({ ...o, type: 'bandpass', f: 500, to: 1600, d: .18, v: .12 * o.v, a: .05, q: 2 }); },
-    boomer: o => { tone(118, { ...o, to: 46, slide: .12, d: .24, v: .38 * o.v }); noise({ ...o, f: 900, to: 110, d: .22, v: .3 * o.v }); sample('thud', { ...o, rate: .85, v: .22 * o.v, low: 1200 }); },
-    bang: o => { tone(92, { ...o, to: 34, slide: .2, d: .42, v: .42 * o.v }); noise({ ...o, f: 1300, to: 90, d: .5, v: .34 * o.v, a: .006 }); sample('stone', { ...o, rate: .6, v: .16 * o.v, low: 2000 }); for (const at of [.14, .23]) sample('stone', { ...o, at: at + R() * .08, rate: 1.1, v: .04 * o.v, low: 2600 }); }, blast: o => boom({ ...o, v: o.v * 1.25 }, 1.4),
+    boomer: o => sample('w_cannon', { ...o, rate: .85, v: .3 * o.v, low: 3200 }),
+    bang: o => { sample('w_blast', { ...o, rate: .9, v: .8 * o.v, low: 3800 }); sample('w_stone', { ...o, at: .16, rate: .9, v: .12 * o.v }); }, blast: o => boom({ ...o, v: o.v * 1.25 }, 1.4),
     slam: o => { boom({ ...o, v: o.v * .8 }, .8); sample('log', { ...o, rate: .45, v: .9 * o.v }); tone(55, { ...o, to: 26, d: 1, v: .7 * o.v }); },
-    zap: o => { for (const at of [0, .04, .1]) noise({ ...o, at, type: 'bandpass', f: vary(2300, .3), to: 700, q: 1.2, d: .06, v: .2 * o.v }); noise({ ...o, at: .05, f: 260, to: 90, d: .5, v: .26 * o.v, a: .04 }); },
-    hit: o => sample('soft', { ...o, v: .15 * o.v, rate: 1.25, vary: .2, low: 1700 }), crit: o => { sample('hit', { ...o, v: .2 * o.v, rate: .95, low: 2200 }); tone(140, { ...o, to: 70, d: .1, v: .14 * o.v }); },
-    knock: o => sample('stone', { ...o, v: .14 * o.v, rate: .95, vary: .15, low: 2400 }), bark: o => sample('wood', { ...o, v: .17 * o.v, rate: .85, vary: .14, low: 2200 }),
-    pop: o => { sample('soft', { ...o, v: .16 * o.v, rate: .95, vary: .2, low: 1500 }); air({ ...o, f: 520, to: 200, d: .16, v: .11 * o.v }); },
-    fall: o => { sample('log', { ...o, v: .7 * o.v, rate: .6 }); sample('plank', { ...o, v: .5 * o.v, at: .08, rate: .7 }); tone(150, { ...o, type: 'sawtooth', to: 45, d: .7, v: .12 * o.v, low: 600, wob: 11, deep: .05 }); },
+    zap: o => { sample('w_spark', { ...o, rate: .8, v: .26 * o.v, low: 5200 }); sample('w_thunder', { ...o, at: .03, rate: 1.25, v: .42 * o.v, cut: .7 }); },
+    hit: o => sample('w_hit', { ...o, v: .22 * o.v, vary: .2, low: 3200 }), crit: o => sample('w_crit', { ...o, v: .42 * o.v, vary: .12, low: 4200 }),
+    knock: o => sample('w_stone', { ...o, v: .3 * o.v, rate: .85, vary: .18 }), bark: o => sample('w_wood', { ...o, v: .32 * o.v, rate: .9, vary: .15 }),
+    pop: o => { sample('w_hit', { ...o, v: .26 * o.v, rate: .72, low: 1800 }); sample('w_throw', { ...o, v: .1 * o.v, rate: .6, low: 2200 }); },
+    fall: o => { sample('w_blast', { ...o, rate: .8, v: .32 * o.v, low: 2600 }); sample('w_fall', { ...o, v: .5 * o.v, at: .05 }); sample('w_fall', { ...o, v: .45 * o.v, at: .32, rate: .85 }); },
     gem: (o, n) => { const s = [74, 77, 79, 81, 84, 86, 89, 91][Math.floor(n || 0) % 8]; tone(hz(s), { v: .07, d: .3, echo: .25 }); tone(hz(s) * 3, { v: .018, d: .12 }); sample('glass', { v: .05, rate: 1.7 }); },
     ouch: o => { sample('smash', { v: .6, rate: .85 }); sample('thud', { v: .5 }); tone(190, { type: 'triangle', to: 70, d: .25, v: .2 }); },
     jump: o => { sample('cloth', { v: .22, rate: 1.5, cut: .18 }); noise({ type: 'bandpass', f: 380, to: 900, d: .16, v: .09, q: 1.2 }); }, land: o => { sample('grass', { v: .4, rate: .8 }); sample('soft', { v: .22, rate: .8 }); },

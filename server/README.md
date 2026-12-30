@@ -54,4 +54,4 @@ It always fetches the newest container. Add `--profile https` after `compose` if
 
 ## Sounds
 
-The recorded sounds are by Kenney (kenney.nl), licence CC0. Music and all other sounds are made by the game itself.
+The recorded sounds are all CC0: Kenney (kenney.nl) and, for the weapons, packs from opengameart.org (rubberduck, artisticdude, BMacZero, Medieval sound effects - Weapon Textures). Music and all other sounds are made by the game itself.
