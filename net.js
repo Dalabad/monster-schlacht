@@ -1,10 +1,11 @@
 // Two-player link. On claude.ai it uses the page's live room (both players signed in).
 // On any other website it links the two browsers directly over WebRTC (no login), using PeerJS's public matchmaking server.
+// On an own server (see server/) the messages go through that server, which works in every network.
 // The host runs the battle and shares it 15 times a second.
 // Everything received is treated as untrusted: numbers are clamped, ids are looked up.
 const Net = {
   api: null, room: null, role: null, peer: null, last: 0, ready: null,
-  init() { return this.ready ||= (async () => { try { this.api = window.claude?.use ? await window.claude.use('room') || null : await directLink(); } catch (e) {} return this.api; })(); },
+  init() { return this.ready ||= (async () => { try { this.api = window.claude?.use ? await window.claude.use('room') || null : window.OWN_SERVER ? serverLink() : await directLink(); } catch (e) {} return this.api; })(); },
   async open(code, role, onGone) {
     await this.init(); if (!this.api) throw Error('offline');
     this.room = await this.api.join('ms-' + code.toLowerCase(), ...(this.api.direct ? [role] : [])); this.role = role; this.peer = null; this.last = 0; this.onGone = onGone;
@@ -38,6 +39,22 @@ const packPos = v => pack((v + 200) * 20), unpackPos = (s, i) => unpack(s, i) / 
 const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 function cleanBuild(b) { const o = { w: {}, s: {}, u: {} }; for (const k in WEAPONS) { if (num(b?.w?.[k], 0, 1)) o.w[k] = 1; const n = num(b?.u?.[k], 0, WEAPON_CAP); if (n) o.u[k] = Math.floor(n); } for (const k in STATS) { const n = num(b?.s?.[k], 0, CAP[k] || 999); if (n) o.s[k] = Math.floor(n); } return o; }
 function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 'u' && Object.hasOwn(WEAPONS, c.k) ? 'u' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; if (t === 'w') return { t, k: c.k, r: 0, n: 1 }; const r = Math.floor(num(c.r, 0, 3)), g = t && (t === 'u' ? PCT[r] : STAT_GAIN[c.k][r]); return g ? { t, k: c.k, r, n: Math.round(num(c.n, g[0], g[1], g[0])) } : null; }
+
+/* link through the own server, with the same calls as the claude.ai room */
+function serverLink() {
+  const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+  return { direct: true, join: (name, role) => new Promise((ok, no) => {
+    const id = hex(8), key = hex(16), others = new Map(), mine = {}, at = new URL('room', location.href); at.protocol = at.protocol === 'https:' ? 'wss:' : 'ws:'; at.hash = ''; at.search = new URLSearchParams({ code: name, role, id, key });
+    let ws, open = false, left = false; const post = () => { if (ws?.readyState === 1 && ws.bufferedAmount < 20000) ws.send(JSON.stringify(mine)); };
+    const room = { state: () => others.size ? 'linked' : 'missing', presence: async o => { for (const k in o) if (o[k] === null) delete mine[k]; else mine[k] = o[k]; post(); },
+      peers: () => { for (const [k, q] of others) if (Date.now() - q.at > 20000) others.delete(k); return [{ peer: id, sameTab: true, presence: mine }, ...[...others].map(([k, q]) => ({ peer: k, sameTab: false, presence: q.presence }))]; },
+      onPeers: () => () => {}, leave: async () => { left = true; ws?.close(); } };
+    const link = () => { if (left) return; ws = new WebSocket(at); ws.onopen = () => { if (Object.keys(mine).length) post(); if (!open) setTimeout(() => { if (!open && ws.readyState === 1) { open = true; ok(room); } }, 150); };
+      ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m?.t === 'p' && typeof m.from === 'string' && m.p && typeof m.p === 'object' && !Array.isArray(m.p)) others.set(m.from, { presence: m.p, at: Date.now() }); else if (m?.t === 'gone') others.delete(m.from); };
+      ws.onclose = e => { if (left) return; if (!open) { left = true; no(Error(e.reason || 'offline')); return; } if (e.code < 4000) setTimeout(link, 1200); /* a short break is repaired by itself */ }; };
+    link();
+  }) };
+}
 
 /* Servers that help two browsers find each other. RELAY is for networks that block direct links (many mobile and guest networks):
    the free relays that PeerJS comes with no longer exist, so put the entry of an own TURN service here, for example

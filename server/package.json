@@ -1,0 +1,7 @@
+{
+  "name": "monster-schlacht-server",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": { "three": "0.128.0", "ws": "^8.18.0" }
+}
