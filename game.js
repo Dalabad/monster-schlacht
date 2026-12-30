@@ -554,9 +554,14 @@ function gotXp(i, n = 1, v = GEMS[i][2]) {
 function drawGain(dt, at) {
   const font = s => fxc.font = `900 ${Math.round(s * (vh < 480 ? .7 : 1))}px "Londrina Solid",Impact,sans-serif`; let n = 0; font(17);
   for (const g of G.gems) { const i = g.v ? gemTier(g.v) : 0; if (!i || n > 14 || Math.hypot(g.x - me.x, g.z - me.z) > 16) continue; const q = at(g.x, (map.ground(g.x, g.z) ?? 0) + 1.35, g.z); if (!q) continue; n++; fxc.strokeText(GEMS[i][2] + ' XP', ...q); fxc.fillStyle = GEMS[i][1]; fxc.fillText(GEMS[i][2] + ' XP', ...q); }
-  const g = G.gain; if (!g || g.l <= 0) return; g.l -= dt; g.k = Math.max(0, g.k - dt * 6); const q = at(me.x, me.y + 2.5 + (1.3 - g.l) * .25, me.z); if (!q) return; font(22 + g.i * 6 + g.k * 8); fxc.globalAlpha = clamp(g.l * 3, 0, 1); const t = `+${Math.round(g.v)} XP`; fxc.strokeText(t, q[0] + 58, q[1]); fxc.fillStyle = GEMS[g.i][1]; fxc.fillText(t, q[0] + 58, q[1]);
+  const g = G.gain; if (!g || g.l <= 0) return; g.l -= dt; g.k = Math.max(0, g.k - dt * 6); const q = at(me.x, me.y + 1.7 + (1.3 - g.l) * .25, me.z), top = at(me.x, me.y + 2.5, me.z); if (!q || !top) return;
+  /* beside the hero, on the side without the nest arrow, and always below the banner that shows a new card */
+  if (g.on !== g.t) { const w = arrow.visible && at(arrow.position.x, arrow.position.y, arrow.position.z); g.on = g.t; g.side = w && w[0] > q[0] ? -1 : 1; }
+  const k = vh < 480 ? .7 : 1, size = 22 + g.i * 6 + g.k * 8, x = q[0] + g.side * 48 * k, y0 = Math.max(q[1], top[1] + (size - 12) * k); fxc.textAlign = g.side > 0 ? 'left' : 'right';
+  font(size); fxc.globalAlpha = clamp(g.l * 3, 0, 1); const t = `+${Math.round(g.v)} XP`; fxc.strokeText(t, x, y0); fxc.fillStyle = GEMS[g.i][1]; fxc.fillText(t, x, y0);
   /* a moment later the part that comes from the XP boosts pops up below it */
-  const u = (now - g.t - .22) / .16; if (g.b >= .05 && u > 0) { const y = q[1] + (28 + g.i * 3) * (vh < 480 ? .7 : 1), b = `+${g.b < 10 ? +g.b.toFixed(1) : Math.round(g.b)} bonus`; font(20 + g.i * 3 + g.k * 6 + Math.max(0, 1 - Math.abs(u - 1)) * 10); fxc.strokeText(b, q[0] + 58, y); fxc.fillStyle = '#ffd24a'; fxc.fillText(b, q[0] + 58, y); }
+  const u = (now - g.t - .22) / .16; if (g.b >= .05 && u > 0) { const y = y0 + (28 + g.i * 3) * k, b = `+${g.b < 10 ? +g.b.toFixed(1) : Math.round(g.b)} bonus`; font(20 + g.i * 3 + g.k * 6 + Math.max(0, 1 - Math.abs(u - 1)) * 10); fxc.strokeText(b, x, y); fxc.fillStyle = '#ffd24a'; fxc.fillText(b, x, y); }
+  fxc.textAlign = 'center';
   fxc.globalAlpha = 1;
 }
 function gemStep(dt) {
