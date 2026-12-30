@@ -11,7 +11,7 @@ const MIXES = [{ name: 'Pure PS1', text: 'All low poly' }, { name: 'Real gear', 
 const HEROES = [
   { id: 'fox', name: 'Fenn', role: 'Fox scout', weapon: 'Acorn bow', text: 'Fast and fragile. Hood, scarf, quiver.', fur: '#ef7d37', dark: '#c9581f', pale: '#fff2e0', shirt: '#1f8a83', shirt2: '#14655f', pants: '#5b4636', boot: '#3c2a28', w: .22, d: .18, hw: .29, hd: .27 },
   { id: 'bear', name: 'Bruna', role: 'Bear woodcutter', weapon: 'Splitter axes', text: 'Slow and tough. Plaid shirt, beanie, big axe.', fur: '#7d4a34', dark: '#5c3325', pale: '#d8a980', shirt: '#cf3f36', shirt2: '#7f1f28', pants: '#3b5480', boot: '#4a2f22', w: .36, d: .3, hw: .34, hd: .31 },
-  { id: 'otter', name: 'Otto', role: 'Otter harpooner', weapon: 'Bubble harpoon', text: 'Quick in water. Yellow raincoat and rain hat.', fur: '#74503f', dark: '#553729', pale: '#ecd2b0', shirt: '#f5c234', shirt2: '#c98f1c', pants: '#2f5f8c', boot: '#27465f', w: .25, d: .22, hw: .28, hd: .26 },
+  { id: 'otter', name: 'Otto', role: 'Otter rock thrower', weapon: 'River rocks', text: 'Quick in water. Yellow raincoat and rain hat.', fur: '#74503f', dark: '#553729', pale: '#ecd2b0', shirt: '#f5c234', shirt2: '#c98f1c', pants: '#2f5f8c', boot: '#27465f', w: .25, d: .22, hw: .28, hd: .26 },
   { id: 'owl', name: 'Juno', role: 'Owl storm mage', weapon: 'Storm feather', text: 'Fragile, strong against crowds. Bent hat, robe, staff.', fur: '#7a74bd', dark: '#544d96', pale: '#ddd6f6', shirt: '#37306f', shirt2: '#221c4d', pants: '#e0a045', boot: '#d08a30', w: .27, d: .24, hw: .33, hd: .29 },
   { id: 'hare', name: 'Hazel', role: 'Hare medic', weapon: 'Spore cloud', text: 'New. Jumps highest. Takes over the healing cloud.', fur: '#cbb39a', dark: '#a58a70', pale: '#fff6ea', shirt: '#7fae5c', shirt2: '#557d3c', pants: '#7a5a48', boot: '#4e3a34', w: .21, d: .18, hw: .26, hd: .25 },
   { id: 'coon', name: 'Rocco', role: 'Raccoon tinkerer', weapon: 'Chimney cannon', text: 'New. Goggles and a stovepipe backpack. Takes over the cannon.', fur: '#8b90a0', dark: '#3a3b4a', pale: '#eef0f4', shirt: '#b8623a', shirt2: '#7d3d24', pants: '#4c5a4a', boot: '#35302f', w: .27, d: .23, hw: .32, hd: .28 }];
@@ -173,8 +173,7 @@ function heroParts(h, mix) {
   if (id === 'otter') {
     skirt('cloth', 1.45, .26); body.loft([[.42, w * .85, d * .95], [.5, w * .95, d * 1.08], [.55, w * .7, d * .8]], 'cloth2');
     head.loft([[.31, hw * 1.55, hd * 1.6, -.05], [.35, hw * 1.12, hd * 1.14, -.02], [.36, hw * 1.05, hd * 1.08], [.5, hw * .85, hd * .88], [.58, hw * .3, hd * .3]], 'cloth'); head.loft([[.36, hw * 1.1, hd * 1.12], [.41, hw * 1.08, hd * 1.1]], 'cloth2');
-    pole(hand, -.6, .85, .024); for (const o of [-1, 0, 1]) hand.loft([[0, .02, .02], [.22, .012, .012], [.3, .002, .002]], 'metal', M(o * .06, -.25, .88, PI / 2), 5); hand.box(0, -.25, .9, .17, .035, .04, 'metal');
-    body.ball(-w * .95, -.02, .05, .08, .11, .05, 'gold'); if (R) for (let i = 0; i < 4; i++) body.loft([[-.015, .1, .1], [.015, .1, .1]], 'wood', M(w * 1.05, -.05 + i * .03, 0, 0, 0, .2), 9);
+    belt(); body.loft([[-.13, .07, .06], [-.06, .12, .1], [.04, .115, .095], [.06, .125, .105]], 'leather', M(-w * 1.05, -.02, .06), 9); if (R) for (let i = 0; i < 4; i++) body.loft([[-.015, .1, .1], [.015, .1, .1]], 'wood', M(w * 1.05, -.05 + i * .03, 0, 0, 0, .2), 9);
   }
   if (id === 'owl') {
     skirt('cloth2', 1.55, .32); body.loft([[.4, w * .95, d * 1.02], [.5, w * 1.08, d * 1.18], [.57, w * .7, d * .8]], 'cloth');
@@ -236,10 +235,17 @@ function finish(J, h, mix) {
   if (mix) { const m = realMat(h); m.metalness = 1; m.metalnessMap = m.roughnessMap; mats.real = m; } if (mix === 2) mats.fur = furMat(map);
   return { J, tris, mats };
 }
+/* an angular river stone, about 1 unit wide */
+let stoneGeo, stoneMat;
+function stone(size) {
+  if (!stoneGeo) { stoneGeo = new THREE.IcosahedronGeometry(.5, 0); const a = stoneGeo.attributes.position, c = [], tones = ['#7d8198', '#666a82', '#8b8fa5', '#70748b'].map(k => new THREE.Color(k)); for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), q = Math.sin(Math.round(x * 90) * 1.3 + Math.round(y * 90) * 2.1 + Math.round(z * 90) * .7), f = 1 + q * .17, t = tones[Math.floor(i / 3) % 4]; a.setXYZ(i, x * f * 1.12, y * f * .84, z * f); c.push(t.r, t.g, t.b); } stoneGeo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); stoneGeo.computeVertexNormals(); stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, envMap: ENV, envMapIntensity: .1 }); }
+  const m = new THREE.Mesh(stoneGeo, stoneMat); m.scale.setScalar(size); m.castShadow = true; return m;
+}
 function makeHero(id, mix) {
   const h = HEROES.find(x => x.id === id), { J, tris, mats } = heroParts(h, mix), root = new THREE.Group(), j = {};
   for (const k in J) { const m = new THREE.Mesh(J[k].g, mats.mat); m.castShadow = m.receiveShadow = true; if (J[k].real) { const q = new THREE.Mesh(J[k].real, mats.real); q.castShadow = q.receiveShadow = true; m.add(q); } if (J[k].fur) m.add(new THREE.Mesh(J[k].fur, mats.fur)); m.position.set(...J[k].at); j[k] = m; }
   for (const k in J) (J[k].parent ? j[J[k].parent] : root).add(j[k]);
+  if (id === 'otter' && j.foreR) { const put = (at, size, x, y, z, a) => { const m = stone(size); m.position.set(x, y, z); m.rotation.set(a, a * 2, a); at.add(m); }; put(j.foreR, .27, 0, -.29, .1, .5); put(j.body, .13, -h.w * 1.05, .08, .1, 1); put(j.body, .12, -h.w * 1.05 - .05, .07, .01, 2); } // a rock in the paw and two in the pouch
   return { h, root, j, tris, t: Math.random() * 9 };
 }
 /* state: idle, run, jump, attack */
