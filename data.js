@@ -18,10 +18,13 @@ const WEAPONS = {
 };
 const STATS = { dmg: ['Damage'], rate: ['Attack speed'], area: ['Area'], multi: ['Extra projectile'], crit: ['Critical hits'], hp: ['Max health'], armor: ['Armour'], regen: ['Healing'], speed: ['Move speed'], magnet: ['Pickup range'], luck: ['Luck'], xp: ['XP gain'] };
 const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, area: 100 }, MAX_WEAPONS = 4;
-// How monsters grow: per minute, and per minute squared. two: extra health with two players. soloBoss: boss health when alone.
-const GROW = { hp: .07, hp2: .01, dmg: .05, dmg2: .006, two: 1.25, coHp: .06, coDmg: .035, soloBoss: .45, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
+// How monsters grow: per minute, and per minute squared. two: extra health with two players.
+const GROW = { hp: .12, hp2: .16, dmg: .08, dmg2: .05, from: 2, easy: .6, two: 1.5, coHp: .06, coDmg: .035, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
 // two heroes are far more than twice as strong late in a run, so monsters grow faster in co-op (coHp, coDmg: added per minute)
-const grown = (min, a, b) => 1 + min * a + min * min * b; // slow at first, steeper later, like the heroes' stats
+const grown = (min, a, b, hard) => 1 + min * a + Math.max(0, min - GROW.from) ** 2 * b * (hard ? 1 : GROW.easy); // steep from minute 2 on, because the heroes' stats multiply each other. Normal mode: GROW.easy of the steep part
+// Bosses are fixed: health and damage depend only on the valley (and on Hard and the number of players), never on time or level. A strong team kills them at once, a weak one hardly at all.
+const BOSS_FIX = { hp: [30000, 150000, 450000], dmg: [2.2, 6, 14], moreHp: 2.5, moreDmg: 1.8, two: 1.7 };
+const bossOf = (l, stage, more) => l[Math.min(stage, l.length - 1)] * more ** Math.max(0, stage - l.length + 1), bossHp = (stage, hard, two) => Math.round(bossOf(BOSS_FIX.hp, stage, BOSS_FIX.moreHp) * (hard ? HARD.hp : 1) * (two ? BOSS_FIX.two : 1)), bossHit = stage => bossOf(BOSS_FIX.dmg, stage, BOSS_FIX.moreDmg);
 // Weapon slots: every player starts with SLOTS and unlocks the rest for good with golden acorns, up to MAX_WEAPONS
 const PICKUP = 2; /* as far as a hero is tall, the same for all: metres around a hero from which crystals and drops fly to them */
 const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : 1));
