@@ -30,7 +30,7 @@ const unpack = (s, i) => { const a = ABC.indexOf(s[i]), b = ABC.indexOf(s[i + 1]
 const packPos = v => pack((v + 200) * 20), unpackPos = (s, i) => unpack(s, i) / 20 - 200;
 const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 function cleanBuild(b) { const o = { w: {}, s: {} }; for (const k in WEAPONS) { const n = num(b?.w?.[k], 0, MAX_LEVEL); if (n) o.w[k] = Math.floor(n); } for (const k in STATS) { const n = num(b?.s?.[k], 0, 60); if (n) o.s[k] = Math.floor(n); } return o; }
-function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; return t ? { t, k: c.k, n: c.n === 2 ? 2 : 1 } : null; }
+function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; const r = Math.floor(num(c.r, 0, 3)); return t ? { t, k: c.k, r, n: gain(t, c.k, r) } : null; }
 
 /* direct browser-to-browser link with the same calls as the claude.ai room */
 async function directLink() {
