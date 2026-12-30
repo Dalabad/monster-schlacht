@@ -49,7 +49,7 @@ function makeMap(diam, top, real, seed = 1) {
     const put = (kind, n, own, other, min, max) => { for (const t of free) { if (places[kind].length >= n) return; if (t.d < min || t.d > max || all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === kind ? own : other))) continue; const o = { kind, x: t.x, z: t.z, t }; t.clear = 1; all.push(o); places[kind].push(o); } };
     put('nest', 1, 0, 0, 24, 32); put('shop', 3, R * .55, 18, 26, R * .62); put('shrine', 6, R * .38, 20, 34, R * .86); put('nest', 24, R * .24, 17, 40, R * .9); put('chest', 16, R * .2, 13, 14, R * .9); put('magnet', 5, R * .4, 13, 26, R * .85);
     for (const t of tiles.values()) if (all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === 'chest' ? 7 : 11.5))) t.open = 1; // clearing, so trees never hide a place
-    for (const o of all) if (o.kind !== 'nest') o.solid = solids(o.t, o.x, o.z, { chest: .75, shop: 1.5, shrine: .7, magnet: .9 }[o.kind]);
+    for (const o of all) if (o.kind !== 'nest') o.solid = solids(o.t, o.x, o.z, { chest: .75, shop: 1.5, shrine: .7, magnet: 1.35 }[o.kind]);
   }
   if (places.nest.length < 20 || places.chest.length < 13 || places.shop.length < 3 || places.shrine.length < 5 || places.magnet.length < 4 || !peaks.every(p => p.t.lv > 2)) return null;
   buildTerrain(); const spots = decorate();
