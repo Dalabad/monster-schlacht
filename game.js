@@ -386,6 +386,13 @@ $('jump').onpointerdown = e => { e.preventDefault(); input.jump = now; };
 function pause() { if (!G || G.over) return; const s = $('stop'); s.hidden = !s.hidden; if (!s.hidden) { document.exitPointerLock?.(); $('keys').textContent = (touch ? 'Left thumb runs, right thumb turns the camera.' : 'W A S D runs, space jumps, the mouse turns the camera.') + (G.mode === 'host' || G.mode === 'guest' ? ' The battle goes on for your friend.' : ''); $('legend').hidden = false; $('resume').focus(); for (const k in keys) keys[k] = 0; } else { C.focus({ preventScroll: true }); grab(); } }
 $('pause').onclick = $('resume').onclick = pause; $('quit').onclick = $('again').onclick = toMenu; const muteText = () => $('mute').textContent = muted ? 'Sound off' : 'Sound on'; $('mute').onclick = () => { muted = !muted; keep(); muteText(); C.focus({ preventScroll: true }); };
 
+/* full screen, for touch devices whose browser allows it (iPhones do not) */
+const fullBtns = [...document.querySelectorAll('.full')], isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (touch && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) fullBtns.forEach(b => {
+  b.hidden = false; b.onclick = async () => { const d = document.documentElement; try { await (isFull() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' })); } catch (e) { b.textContent = 'Not possible here'; } };
+});
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { fullBtns.forEach(b => b.textContent = isFull() ? 'Exit full screen' : 'Full screen'); fit(); });
+
 /* ---------- loop ---------- */
 let last = 0, slowT = 0, frames = 0;
 function render(dt) {

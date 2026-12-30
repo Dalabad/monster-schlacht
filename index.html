@@ -3,6 +3,7 @@
 <title>Monster Schlacht</title>
 <meta name="claude:search" content="A two-player co-op monster survival game in 3D, in the genre of Megabonk and Vampire Survivors. Pick an animal hero, run over a hilly low-poly forest island, clear monster nests with automatic weapons, collect coins for chests and traders, choose upgrades and beat the boss. Play alone, with a computer partner, or online with a game code. Works with keyboard and mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Monster Schlacht">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Londrina+Solid:wght@400;900&display=swap">
 <style>
 :root{--panel:#0e4456;--card:#175a6d;--ink:#f2fffc;--soft:#b9e2e2;--acc:#ffb79c;--accink:#3a1a1c;--p1:#ffd24a;--p2:#ff86a3}
@@ -41,6 +42,7 @@ canvas{display:block}
 #menu{align-content:space-between;justify-items:start;gap:16px;padding:clamp(16px,4vw,44px)}
 #menu h1{font-size:clamp(42px,8vw,92px);text-shadow:0 5px 0 #0e4456}
 #menu .sub{font-size:18px;font-weight:600;max-width:34ch;text-shadow:0 2px 0 #0e445690}
+#menu .full{position:absolute;right:14px;top:14px}
 #pick{width:100%;max-width:660px;background:#0e4456f0;border-radius:20px;padding:16px;display:grid;gap:12px}
 #heroes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 #heroes button{background:var(--card);padding:8px 4px;line-height:1.2;border:3px solid transparent}
@@ -82,8 +84,8 @@ canvas{display:block}
 .box{place-content:center;justify-items:center;gap:14px;background:#0b2530c8;padding:20px;text-align:center}
 .box button{min-width:220px}
 #load{place-content:center;background:#0e4456;font:900 34px "Londrina Solid",Impact,sans-serif}
-@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#side{width:124px}#msg{top:33%}#gear{max-width:calc(100vw - 136px)}#gear span{font-size:13px;padding:3px 7px}.bar small{font-size:13px}#boost{bottom:120px}#boss{top:128px}}
-@media(max-height:480px){#menu h1{font-size:34px}#menu .sub{display:none}#heroes{grid-template-columns:repeat(6,minmax(0,1fr))}#heroes small{display:none}}
+@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#side{width:124px}#msg{top:38%}#menu h1{margin-top:44px}#gear{max-width:calc(100vw - 136px)}#gear span{font-size:13px;padding:3px 7px}.bar small{font-size:13px}#boost{bottom:120px}#boss{top:128px}}
+@media(max-height:480px){#btns{grid-template-columns:auto auto}#btns .full{grid-column:1/-1}#menu h1{font-size:34px;margin-top:0}#menu .sub{display:none}#heroes{grid-template-columns:repeat(6,minmax(0,1fr))}#heroes small{display:none}}
 @media(max-width:860px){#pickrow{flex-direction:column-reverse;gap:14px;width:calc(100vw - 20px)}#cards{padding:12px 10px}#deck,#deck.four{gap:8px;width:100%}#deck{grid-template-columns:repeat(3,minmax(0,190px))}#stats,#stats.two{flex:none;width:100%;max-width:590px;padding:8px 12px}#stats table{font-size:14px;border-spacing:0}.arms{margin-bottom:4px}.arms img,.arms i{width:26px;height:26px}#stats tbody th img{width:18px;height:18px}}
 @media(max-width:560px){#stats .nil{display:none}#right{gap:9px;width:100%}#trade{padding:7px}.mini{flex-direction:column;text-align:center;gap:2px;padding:5px 3px}.mini img{width:30px;height:30px}.mini b{font-size:14px}#cards h2{font-size:30px}#deck.four{grid-template-columns:repeat(2,minmax(0,170px))}.card{min-height:236px;padding:9px 5px 10px;gap:5px;border-radius:14px}.four .card{min-height:0}.card h3{font-size:21px}.art{height:72px}.art img{width:70px;height:70px}.art:before{width:78px;height:78px}.art.emblem img{width:50px;height:50px}.big2{font-size:24px}.chg{font-size:13px}}
 @media(max-height:480px){#right{gap:5px}#trade{padding:4px 8px;gap:3px}#trade p{font-size:13px}.mini{padding:2px 6px}.mini img{width:24px;height:24px}.mini b,.mini small{font-size:12px}#cards{gap:6px;padding:8px}#cards h2{font-size:26px}#pickrow{flex-direction:row;gap:12px;width:calc(100vw - 20px)}.card{min-height:0;padding:6px;gap:3px}.art{height:54px}.art img{width:52px;height:52px}.art:before{width:56px;height:56px}.art.emblem img{width:38px;height:38px}.card small{display:none}.card h3{font-size:20px}.cd{gap:4px}#stats,#stats.two{flex:0 0 238px;width:238px;padding:6px 8px}#stats table{font-size:13px;line-height:1.25}.arms{margin-bottom:2px}.arms img,.arms i{width:20px;height:20px}#stats tbody th img{width:14px;height:14px}}
@@ -92,10 +94,10 @@ canvas{display:block}
 <div id="hud" hidden>
 <div id="xp"><i></i></div><div id="top"><div id="time" class="big">0:00</div><div id="lvl">Level 1</div></div>
 <div id="side"><div id="bars"></div><div id="coins"></div></div><canvas id="mini" width="220" height="220"></canvas>
-<div id="btns"><button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button></div>
+<div id="btns"><button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button><button class="dark full" hidden>Full screen</button></div>
 <div id="boss" hidden>The Hollow Fir<div><i></i></div></div><p id="msg" hidden role="status"></p><div id="boost" hidden></div><div id="gear"></div>
 <div id="stick" hidden><i></i></div><button id="jump" class="go" hidden>Jump</button></div>
-<div id="menu" class="over" hidden><div><h1>Monster Schlacht</h1><p class="sub">Clear monster nests, spend your coins on upgrades, and cut down the Hollow Fir after eight minutes.</p></div>
+<div id="menu" class="over" hidden><button class="dark full" hidden>Full screen</button><div><h1>Monster Schlacht</h1><p class="sub">Clear monster nests, spend your coins on upgrades, and cut down the Hollow Fir after eight minutes.</p></div>
 <div id="pick"><div id="heroes" role="group" aria-label="Choose your hero"></div><p id="about"></p>
 <div class="row" id="modes"><button class="go" data-m="bot">With computer partner</button><button class="alt" data-m="solo">Alone</button><button class="alt" data-m="online">Online with a friend</button></div>
 <div id="online" hidden></div></div></div>
