@@ -63,7 +63,7 @@ const NEST = { wake: 48, size: 13, perMin: 5, max: 56, sight: 32, coins: 8, grow
 const NEST_KINDS = [{ foe: 0, size: 1.15, out: 0, guard: 'antler', c: '#ffa040' }, { foe: 1, size: .8, out: 0, guard: 'drown', c: '#ff5a24' }, { foe: 2, size: .85, out: .36, guard: 'antler', c: '#ff4a5a' }, { foe: 3, size: .9, out: .3, guard: 'antler', c: '#8ffff0' }, { foe: 4, size: .5, out: .5, guard: 'drown', c: '#a090ff' }];
 const SHRINE_TIME = 6, points = d => d.boss ? 1000 : d.elite ? 150 : d.xp * 10, coinsFor = d => d.boss ? 0 : d.elite ? 10 : d.xp;
 // a suction machine pulls all XP and drops on the map to itself, once, for a short time
-const MAGNET = { cost: 25, time: 12, stay: 1.2, reach: 5.6, orbit: 3, speed: 17 };
+const MAGNET = { cost: 25, time: 12, reach: 5.6, orbit: 3, speed: 17 };
 const chestPrice = n => 5 * n * n + 15 * n + 30; // 30, 50, 80, 120, 170, 230 … coins for a player's first, second, third … chest
 const priceOf = buys => 12 + 6 * buys; // each purchase makes the next one dearer
 const PLACE_LOOK = {
