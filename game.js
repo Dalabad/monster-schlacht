@@ -532,7 +532,7 @@ function begin(mode, mateId, run, tough = hard) {
   const seed = run || (fresh ? mapSeed : newSeed()); if (seed !== mapSeed) plant(seed); fresh = false;
   G = { mode, hard: tough, run: seed, t: 0, lvl: 1, xp: 0, kills: 0, got: 0, players: [], foes: [], gems: [], shots: [], bits: [], fx: [], nums: [], waves: [], waveN: 0, waveSeen: 0, booms: [], boomN: 0, boomSeen: 0, got2: 0, spawn: 1, nests: [], cleared: 0, clearSeen: 0, chests: 0, shrines: 0, shrineSeen: 0, charge: [0, 0, 0, 0, 0, 0], mags: 0, magSeen: 0, askMags: 0, pulls: [0, 0, 0, 0, 0], woken: [], earn: 0, open: 0, bonus: 0, seen: 1, slams: 0, slamsSeen: 0, tether: 0, shake: 0, hold: false, heard: now, boss: null, over: false };
   const mine = mode === 'guest' ? 1 : 0; if (mode === 'guest') G.players = [player(mateId, 0, 'net', ...spot(0)), player(hero, 1, 'me', ...spot(1))]; else { G.players = [player(hero, 0, 'me', ...spot(0))]; if (mode !== 'solo') G.players.push(player(mateId, 1, mode === 'host' ? 'net' : 'bot', ...spot(1))); }
-  me = G.players[mine]; openSeen = 0; hitT = 0; shopNear = useAt = null; wideMap(false); map.peaks.forEach((p, i) => { p.hold = p.lift = p.on = 0; map.spots.beams[i].visible = true; }); for (const [, o] of marks) { o.near = 0; o.stock = null; } yaw = .4; pitch = .36; stage.visible = false; $('menu').hidden = true; $('hud').hidden = false; $('jump').hidden = $('stick').hidden = !touch; $('boss').hidden = true; gear(); drawBars(true); $('c').focus({ preventScroll: true });
+  me = G.players[mine]; openSeen = 0; hitT = 0; shopNear = useAt = null; wideMap(false); map.peaks.forEach((p, i) => { p.hold = p.lift = p.on = 0; map.spots.beams[i].visible = true; }); for (const [, o] of marks) { o.near = 0; o.stock = null; } yaw = .4; pitch = .36; stage.visible = false; $('menu').hidden = true; $('opts').hidden = true; $('hud').hidden = false; $('jump').hidden = $('stick').hidden = !touch; $('boss').hidden = true; gear(); drawBars(true); $('c').focus({ preventScroll: true });
   say(mode === 'solo' ? 'Weapons fire on their own. The arrow points to the nearest monster nest.' : 'Weapons fire on their own. The arrow points to the nearest monster nest.');
 }
 function endRun() { if (!G) return; if (!G.over) reap(false); G.players.forEach(dropPlayer); for (const l of [G.shots, G.bits, G.fx]) l.forEach(e => free(e.m)); beam.visible = beam2.visible = false; Fx.clear(); foeMesh.forEach(m => m.count = 0); for (const m of [gemMesh, gemEdge, gemGlow, ...dropMesh, ...glowMesh]) m.count = 0; map.spots.beams.forEach(b => b.visible = true); G = me = null; deck = shop = null; arrow.visible = false; mateWas = ''; huntSeen = 0; for (const i of ['mate', 'cards', 'stop', 'end', 'hud']) $(i).hidden = true; fxc.clearRect(0, 0, vw, vh); }
@@ -562,6 +562,10 @@ if (Own.on()) {
   $('pin').onkeydown = e => e.stopPropagation();
 }
 function openLead() { $('lead').hidden = false; $('nick').value = nick; Own.again?.(); drawLead(); $('lx').focus(); }
+/* settings in the main menu: the same switches as in the pause screen */
+$('setb').onclick = () => { $('opts').hidden = false; muteText(); $('ox').focus(); };
+const closeOpts = () => { $('opts').hidden = true; $('setb').focus(); }; $('ox').onclick = closeOpts;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('opts').hidden) closeOpts(); });
 $('lx').onclick = () => { $('lead').hidden = true; if (!$('end').hidden) $('again').focus(); };
 $('lt3').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { leadBy = b.dataset.b; drawLead(); } };
 for (const b of document.querySelectorAll('.lead')) b.onclick = openLead;
@@ -745,8 +749,8 @@ function drawPause() {
   drawSlots(); $('legend').innerHTML = row('nest', 'Nests destroyed', bits(G.cleared), P.nest.length) + row('chest', 'Chests opened', bits(G.chests), P.chest.length) + row('shrine', 'Shrines charged', bits(G.shrines), P.shrine.length) + row('magnet', 'Suction machines used', bits(G.mags), P.magnet.length) + row('royal', 'Golden chests opened', bits(G.open), map.peaks.length) + `<li><img src="${signImg('shop')}" alt="">Traders<b>${P.shop.length}</b></li>`;
 }
 function pause() { if (!G || G.over) return; const s = $('stop'); s.hidden = !s.hidden; if (!s.hidden) { document.exitPointerLock?.(); keysText(); drawPause(); $('resume').focus(); for (const k in keys) keys[k] = 0; } else { C.focus({ preventScroll: true }); grab(); } }
-$('pause').onclick = $('resume').onclick = pause; $('quit').onclick = $('again').onclick = leaveRun; for (const k of ['fx', 'mus']) $('v' + k).oninput = e => { loud[k] = e.target.value / 100; if (muted) { muted = false; muteText(); } Sound.set({ [k]: loud[k], off: false }); clearTimeout(loud.t); loud.t = setTimeout(keep, 400); if (k === 'fx') Sound.play('gem'); };
-const muteText = () => { for (const k of ['fx', 'mus']) $('v' + k).value = Math.round(loud[k] * 100); Sound.set({ ...loud, off: muted }); $('mute').textContent = $('mute2').textContent = muted ? 'Sound off' : 'Sound on'; }; $('mute').onclick = $('mute2').onclick = () => { muted = !muted; keep(); muteText(); if ($('stop').hidden) C.focus({ preventScroll: true }); };
+$('pause').onclick = $('resume').onclick = pause; $('quit').onclick = $('again').onclick = leaveRun; const volumes = document.querySelectorAll('[data-v]'); for (const v of volumes) v.oninput = () => { const k = v.dataset.v; loud[k] = v.value / 100; wakeSound(); if (muted) muted = false; muteText(); Sound.set({ [k]: loud[k], off: false }); clearTimeout(loud.t); loud.t = setTimeout(keep, 400); if (k === 'fx') Sound.play('gem'); };
+const muteText = () => { for (const v of volumes) v.value = Math.round(loud[v.dataset.v] * 100); Sound.set({ ...loud, off: muted }); $('mute').textContent = $('mute2').textContent = $('mute3').textContent = muted ? 'Sound off' : 'Sound on'; }; $('mute').onclick = $('mute2').onclick = $('mute3').onclick = () => { muted = !muted; keep(); muteText(); if ($('stop').hidden) C.focus({ preventScroll: true }); };
 
 const camBtns = [...document.querySelectorAll('.camera')], camText = () => camBtns.forEach(b => { b.hidden = !touch; b.textContent = `Camera: ${autoCam ? 'follows the hero' : 'swipe to turn'}`; });
 camBtns.forEach(b => b.onclick = () => { autoCam = !autoCam; keep(); camText(); if (G && !$('stop').hidden) keysText(); }); camText();
@@ -765,7 +769,7 @@ for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEven
 let last = 0, slowT = 0, frames = 0;
 /* names over the heroes in the lobby */
 function names() {
-  if (!Net.room && !names.on) return; fxc.clearRect(0, 0, vw, vh); names.on = !!Net.room; if (!Net.room || !$('lead').hidden) return; cam.updateMatrixWorld(); fxc.textAlign = 'center'; fxc.lineJoin = 'round'; const o = Net.other(), mine = Net.role === 'guest' ? 1 : 0;
+  if (!Net.room && !names.on) return; fxc.clearRect(0, 0, vw, vh); names.on = !!Net.room; if (!Net.room || !$('lead').hidden || !$('opts').hidden) return; cam.updateMatrixWorld(); fxc.textAlign = 'center'; fxc.lineJoin = 'round'; const o = Net.other(), mine = Net.role === 'guest' ? 1 : 0;
   for (const [r, id, who, c] of [[stage.r, hero, nick || 'You', COL[mine]], stage.mate && [stage.mate.r, stage.mate.id, Board.nick(o?.nick) || 'Your friend', COL[1 - mine]]].filter(Boolean)) { pv.copy(r.root.position); pv.y += 2.05; pv.project(cam); if (pv.z >= 1) continue; const x = (pv.x + 1) / 2 * vw, y = (1 - pv.y) / 2 * vh; fxc.strokeStyle = '#0b2530'; fxc.lineWidth = 6; fxc.fillStyle = c; fxc.font = '900 30px "Londrina Solid",Impact,sans-serif'; fxc.strokeText(heroOf(id).name, x, y); fxc.fillText(heroOf(id).name, x, y); fxc.font = '700 15px Karla,sans-serif'; fxc.lineWidth = 4; fxc.fillStyle = '#fff'; fxc.strokeText(who, x, y + 18); fxc.fillText(who, x, y + 18); }
 }
 function render(dt) {
