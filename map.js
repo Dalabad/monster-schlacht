@@ -1,22 +1,27 @@
 // Hex terrace map. Terraces are 1.6 m, one jump clears one terrace. Paths become ramps to the peaks.
+const SUN = [55, 48, 36]; // where the sunlight comes from
 const HX = 3, Q3 = Math.sqrt(3), STEP = 1.6, DIR = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 const SKY = { haze: '#83cdd0', abyss: '#3a6fb0', low: '#27478c' };
 const col = c => new THREE.Color(c), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-function noise(x, z) { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
+const hash0 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const hash = hash0; // pictures and textures always look the same
+function noise0(x, z) { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
 const key = (q, r) => (q + 500) * 1000 + r + 500;
 // edge i lies between corner i and corner i+1 and faces DIR neighbour EDGE[i] (flat-top hexes)
 const corner = i => [Math.cos(i * PI / 3) * HX, Math.sin(i * PI / 3) * HX];
 
-function makeMap(diam, top, real) {
+/* Every seed gives another map: hills, river, paths, trees and places. The same seed gives the same map on both players' screens. Returns null when a seed leaves too little room. */
+function makeMap(diam, top, real, seed = 1) {
+  const rs = k => hash0(seed % 9973 + k * 1.37, Math.floor(seed / 9973) % 9973 + k), ox = Math.floor(rs(1) * 900), oz = Math.floor(rs(2) * 900), hash = (a, b) => hash0(a + ox, b + oz), noise = (x, z) => noise0(x + ox, z + oz);
   const R = diam / 2, tiles = new Map(), n = Math.ceil(R / HX), levels = Math.round(top / STEP);
-  const peaks = [[.52, .6, 1], [2.3, .62, .8], [3.75, .58, .92], [5.2, .66, .65]].map(([a, d, h]) => ({ x: Math.cos(a) * R * d, z: Math.sin(a) * R * d, h }));
+  const ra = rs(5) * 2 * PI, riv = [Math.cos(ra), Math.sin(ra), rs(7) * 2 * PI, 8 + rs(6) * 14], toRiver = (x, z) => Math.abs(x * riv[0] + z * riv[1] + 8 - Math.sin((z * riv[0] - x * riv[1]) * .035 + riv[2]) * riv[3]);
+  const rot = rs(3) * 2 * PI, first = Math.floor(rs(4) * 4), peaks = [0, 1, 2, 3].map(i => { let a = rot + i * PI / 2 + (rs(10 + i) - .5) * .7; const d = R * (.56 + rs(20 + i) * .12); for (let k = 0; k < 9 && toRiver(Math.cos(a) * d, Math.sin(a) * d) < 18; k++) a += .09; return { x: Math.cos(a) * d, z: Math.sin(a) * d, h: [1, .92, .8, .65][(i + first) % 4] }; });
   for (let q = -n; q <= n; q++) for (let r = -n * 2; r <= n * 2; r++) {
     const x = 1.5 * HX * q, z = Q3 * HX * (r + q / 2), d = Math.hypot(x, z); if (d > R * (.93 + noise(x * .05 + 9, z * .05) * .12)) continue;
     let h = (noise(x * .022 + 3, z * .022 + 7) * .75 + noise(x * .06, z * .06) * .25 - .38) * .75;
     for (const p of peaks) { const e = Math.hypot(x - p.x, z - p.z) / (R * .34); h = Math.max(h, p.h * (1 - e * e * .95) - (noise(x * .09, z * .09) - .5) * .22); }
     h *= clamp((d - 14) / 26, 0, 1);
-    const river = Math.abs(x + 8 - Math.sin(z * .035) * 16) < 5.4 && d > 16;
+    const river = toRiver(x, z) < 5.4 && d > 16;
     tiles.set(key(q, r), { q, r, x, z, d, lv: river ? -1 : clamp(Math.round(h * levels), 0, levels), river, n: hash(q, r), path: 0 });
   }
   const nb = (t, i) => tiles.get(key(t.q + DIR[i][0], t.r + DIR[i][1]));
@@ -29,6 +34,9 @@ function makeMap(diam, top, real) {
     for (let i = 1; i < line.length - 1;) { const a = line[i - 1], b = line[i + 1]; if (!line[i].path && !b.path && DIR.some(d => a.q + d[0] === b.q && a.r + d[1] === b.r)) line.splice(i, 1); else i++; }
     line.forEach((u, i) => { if (!u.path) { if (u.river) { u.lv = 0; u.bridge = 1; } if (i) u.lv = clamp(u.lv, line[i - 1].lv - 1, line[i - 1].lv + 1); u.path = 1; u.links = []; } if (i && !u.links.includes(line[i - 1])) { u.links.push(line[i - 1]); line[i - 1].links.push(u); } });
     for (let i = 0; i < 6; i++) { const u = nb(t, i); if (u && !u.path) { u.lv = t.lv; u.clear = 1; } } t.clear = 1; }
+  /* a hero climbs one terrace per jump: find the tiles that can be reached and left again, and fill the few pits nobody could leave */
+  const flood = ok => { const s = new Set([start]), q = [start]; while (q.length) { const t = q.pop(); for (let i = 0; i < 6; i++) { const u = nb(t, i); if (u && !s.has(u) && ((t.path && u.path && t.links.includes(u)) || ok(t, u))) { s.add(u); q.push(u); } } } return s; };
+  let there, back; for (let k = 0; k < 30; k++) { there = flood((t, u) => u.lv - t.lv < 2); back = flood((t, u) => t.lv - u.lv < 2); let fix = 0; for (const t of there) { if (back.has(t)) continue; let low = null; for (let i = 0; i < 6; i++) { const u = nb(t, i); if (u && back.has(u) && !u.path && (!low || u.lv < low.lv)) low = u; } if (!low) continue; if (t.river || t.path) low.lv = t.lv + 1; else t.lv = low.lv - 1; fix = 1; } if (!fix) break; }
   /* corner heights: a ramp edge sits halfway between the two linked tiles */
   for (const t of tiles.values()) { t.y = t.lv * STEP; t.c = [0, 0, 0, 0, 0, 0].map(() => t.y); if (!t.path) continue; const add = [[], [], [], [], [], []]; for (const u of t.links) { const e = edgeTo(t, u), h = (t.y + u.lv * STEP) / 2; add[e].push(h); add[(e + 1) % 6].push(h); } add.forEach((a, i) => { if (a.length) t.c[i] = a.reduce((x, y) => x + y) / a.length; }); }
   function edgeTo(t, u) { const a = Math.atan2(u.z - t.z, u.x - t.x); return ((Math.round((a - PI / 6) / (PI / 3)) % 6) + 6) % 6; }
@@ -37,20 +45,23 @@ function makeMap(diam, top, real) {
   const seen = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)]; /* two heroes that trees must not hide, and the camera (three.js does not pass it to this material) */ const group = new THREE.Group(), solid = new Map(), solids = (t, x, z, r) => { if (!solid.has(t)) solid.set(t, []); const e = [x, z, r]; solid.get(t).push(e); return e; };
   /* fixed places for the run; the same on both players' screens. Their tiles stay free of trees and rocks. */
   const places = { nest: [], chest: [], shop: [], shrine: [] }; {
-    const all = [], free = [...tiles.values()].filter(t => !t.river && !t.path && !t.clear && [0, 1, 2, 3, 4, 5].filter(i => { const u = nb(t, i); return u && !u.river && Math.abs(u.lv - t.lv) < 2; }).length > 4).sort((a, b) => hash(a.q + 11, a.r + 5) - hash(b.q + 11, b.r + 5));
+    const all = [], free = [...tiles.values()].filter(t => there.has(t) && back.has(t) && !t.river && !t.path && !t.clear && [0, 1, 2, 3, 4, 5].filter(i => { const u = nb(t, i); return u && !u.river && Math.abs(u.lv - t.lv) < 2; }).length > 4).sort((a, b) => hash(a.q + 11, a.r + 5) - hash(b.q + 11, b.r + 5));
     const put = (kind, n, own, other, min, max) => { for (const t of free) { if (places[kind].length >= n) return; if (t.d < min || t.d > max || all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === kind ? own : other))) continue; const o = { kind, x: t.x, z: t.z, t }; t.clear = 1; all.push(o); places[kind].push(o); } };
     put('nest', 1, 0, 0, 24, 32); put('shop', 3, R * .55, 18, 26, R * .62); put('shrine', 6, R * .38, 20, 34, R * .86); put('nest', 24, R * .24, 17, 40, R * .9); put('chest', 16, R * .2, 13, 14, R * .9);
     for (const t of tiles.values()) if (all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === 'chest' ? 7 : 11.5))) t.open = 1; // clearing, so trees never hide a place
     for (const o of all) if (o.kind !== 'nest') o.solid = solids(o.t, o.x, o.z, { chest: .75, shop: 1.5, shrine: .7 }[o.kind]);
   }
+  if (places.nest.length < 20 || places.chest.length < 13 || places.shop.length < 3 || places.shrine.length < 5 || !peaks.every(p => p.t.lv > 2)) return null;
   buildTerrain(); const spots = decorate();
+  /* corners below a higher terrace get less light from the sky */
+  function shadeAt(t, i, c) { let n = 0; for (const e of [i + 5, i]) { const a = PI / 6 + (e % 6) * PI / 3, u = tileAt(t.x + Math.cos(a) * Q3 * HX, t.z + Math.sin(a) * Q3 * HX); if (u) n += clamp(u.lv - Math.max(0, t.lv), 0, 2); } return n ? c.clone().multiplyScalar(1 - Math.min(.42, n * .15)) : c; }
   function buildTerrain() {
     const p = [], c = [], tri = (a, b, d, ca, cb, cd) => { p.push(...a, ...b, ...d); for (const k of [ca, cb, cd]) c.push(k.r, k.g, k.b); };
     const gs = ['#1f9f90', '#26ab93', '#17917f'].map(col), hi = col('#8fd6a0'), path = col('#9a665c'), path2 = col('#a8736a'), wet = new Set(), sand = col('#a3906c'), sand2 = col('#7d7560'), wood = col('#a9774d'), water = col(real ? '#0f6f8c' : '#2cc3da'), turf = col('#127378'), dirt = col('#7a4a44'), cl = col('#4a3f63'), cl2 = col('#352d50'), ab = col(SKY.abyss), foam = col('#ffffff'), low = col(SKY.low);
     for (const t of tiles.values()) {
       const bed = real && t.river && !t.bridge ? 1 : 0, base = bed ? sand.clone().lerp(sand2, t.n) : t.bridge ? wood : t.path ? (t.n > .5 ? path : path2) : t.river ? water : gs[Math.floor(t.n * 3)].clone().lerp(hi, clamp(t.lv / levels, 0, 1) * .55), C = i => { const [a, b] = corner(i); return [t.x + a, t.c[(i + 6) % 6] - bed, t.z + b]; };
       for (let i = 0; i < 6; i++) {
-        const A = C(i), B = C(i + 1); tri([t.x, t.y - bed, t.z], B, A, base, base, base);
+        const A = C(i), B = C(i + 1); tri([t.x, t.y - bed, t.z], B, A, base, shadeAt(t, i + 1, base), shadeAt(t, i, base));
         const ang = PI / 6 + i * PI / 3, u = tileAt(t.x + Math.cos(ang) * Q3 * HX, t.z + Math.sin(ang) * Q3 * HX); let na = -46, nb2 = -46;
         if (u) { const e = edgeTo(u, t); na = u.c[(e + 1) % 6]; nb2 = u.c[e]; if (real && u.river && !u.bridge) { na--; nb2--; } }
         if (bed) { wet.add(t); if (!u || !u.river || u.bridge) (t.bank = t.bank || []).push([A[0], A[2], B[0], B[2], u ? 0 : 1]); }
@@ -69,7 +80,7 @@ function makeMap(diam, top, real) {
         for (let i = 0; i < 6; i++) { const [ax, az] = corner(i), [bx, bz] = corner(i + 1), at = (a, b) => put(t.x + (ax * a + bx * b) / N, t.z + (az * a + bz * b) / N); for (let a = 0; a < N; a++) for (let b = 0; a + b < N; b++) { at(a, b); at(a, b + 1); at(a + 1, b); if (a + b < N - 1) { at(a + 1, b); at(a, b + 1); at(a + 1, b + 1); } } }
         for (const [ax, az, bx, bz, out] of t.bank || []) if (out) { const y0 = t.y + LVL, k = 1.012, q = [[ax, y0, az, .002], [bx, y0, bz, .002], [bx * k, y0 - 40, bz * k, 1], [ax * k, y0 - 40, az * k, 1]]; for (const m of [0, 1, 2, 0, 2, 3]) { wp.push(q[m][0], q[m][1], q[m][2]); wi.push(0, q[m][3]); } }
       }
-      const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); w.setAttribute('info', new THREE.Float32BufferAttribute(wi, 2)); const q = new THREE.Mesh(w, waterMat()); q.renderOrder = 1; group.add(q); group.userData.water = q.material.uniforms;
+      const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); w.setAttribute('info', new THREE.Float32BufferAttribute(wi, 2)); const q = new THREE.Mesh(w, waterMat(riv)); q.renderOrder = 1; group.add(q); group.userData.water = q.material.uniforms;
     }
   }
   function merged(parts) { const p = [], n = [], c = []; for (const [g, color, m, tint = .7] of parts) { const q = (g.index ? g.toNonIndexed() : g).clone().applyMatrix4(m); q.computeVertexNormals(); q.computeBoundingBox(); const k = col(color), b = q.boundingBox, a = q.attributes; for (let i = 0; i < a.position.count; i++) { p.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); n.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); const s = tint + (1.08 - tint) * (a.position.getY(i) - b.min.y) / (b.max.y - b.min.y || 1); c.push(k.r * s, k.g * s, k.b * s); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; }
@@ -116,7 +127,7 @@ function makeMap(diam, top, real) {
   function blocked(x, z, r) { const t = tileAt(x, z); if (!t) return null; for (let i = -1; i < 6; i++) { const u = i < 0 ? t : nb(t, i), l = u && solid.get(u); if (l) for (const s of l) if (!s.off && Math.hypot(x - s[0], z - s[1]) < s[2] + r) return s; } return null; }
   function chart(cv) { const x = cv.getContext('2d'), k = cv.width / (diam * 1.1); x.clearRect(0, 0, cv.width, cv.height); for (const t of tiles.values()) { const f = clamp(t.lv / levels, 0, 1); x.fillStyle = t.river ? '#2cc3da' : t.path ? '#e0a48f' : `rgb(${20 + f * 215},${110 + f * 135},${110 + f * 100})`; x.beginPath(); for (let i = 0; i < 6; i++) { const [a, b] = corner(i); x.lineTo(cv.width / 2 + (t.x + a * 1.08) * k, cv.height / 2 + (t.z + b * 1.08) * k); } x.fill(); } return k; }
   let max = 0; for (const t of tiles.values()) max = Math.max(max, t.y);
-  return { seen, group, tiles, ground, tileAt, blocked, nb, chart, peaks, places, R, diam, max, spots, cull(x, z) { for (const c of spots.cells) c.m.visible = Math.hypot(c.c.x - x, c.c.z - z) - c.r < c.far; }, dispose() { group.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); } };
+  return { seed, seen, group, tiles, ground, tileAt, blocked, nb, chart, peaks, places, R, diam, max, spots, cull(x, z) { for (const c of spots.cells) c.m.visible = Math.hypot(c.c.x - x, c.c.z - z) - c.r < c.far; }, dispose() { group.traverse(o => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); o.material?.dispose?.(); }); } };
 }
 
 let rip = null;
@@ -132,9 +143,9 @@ function rockGeo() {
 }
 
 /* river: depth colour, sky reflection, sun glints, ripples that follow the bends, foam at the banks */
-const RIVER = 'float riverX(float z){return -8.+sin(z*.035)*16.;}';
-function waterMat() {
-  return new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { time: { value: 0 }, rip: { value: ripples() }, haze: { value: col(SKY.haze) }, sun: { value: V(45, 75, 30).normalize() } },
+const RIVER = 'uniform vec4 riv;vec2 flow(vec3 p){float u=p.x*riv.x+p.z*riv.y,v=p.z*riv.x-p.x*riv.y;return vec2(u+8.-sin(v*.035+riv.z)*riv.w,v);}';
+function waterMat(riv) {
+  return new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { time: { value: 0 }, rip: { value: ripples() }, haze: { value: col(SKY.haze) }, sun: { value: V(...SUN).normalize() }, riv: { value: new THREE.Vector4(...riv) } },
     vertexShader: 'attribute vec2 info;varying vec3 vP;varying vec2 vI;void main(){vP=position;vI=info;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform float time;uniform sampler2D rip;uniform vec3 haze,sun;varying vec3 vP;varying vec2 vI;${RIVER}
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 a=mix(vec3(1.,.83,.72),vec3(.62,.80,.76),smoothstep(0.,.32,y));return mix(a,vec3(.20,.62,.62),smoothstep(.3,.9,y));}
@@ -143,9 +154,9 @@ void main(){
  if(vI.y>.001){ // waterfall
   float s=texture2D(rip,vec2((vP.x+vP.z)*.21,vP.y*.035+time*.55)).r,q=texture2D(rip,vec2((vP.x-vP.z)*.5,vP.y*.08+time*.9)).g;float w=smoothstep(.5,.78,s*.6+q*.5);
   vec3 c=mix(vec3(.05,.36,.46),vec3(.86,.97,1.),w*.8+.5*smoothstep(.12,0.,vI.y));c=mix(c,haze*.8,smoothstep(.2,1.,vI.y));gl_FragColor=vec4(c,mix(.95,.0,smoothstep(.55,1.,vI.y)));return;}
- vec2 f=vec2(vP.x-riverX(vP.z),vP.z);float mid=smoothstep(0.,3.2,vI.x);float sp=mix(.35,1.,mid);
+ vec2 f=flow(vP);float mid=smoothstep(0.,3.2,vI.x);float sp=mix(.35,1.,mid);
  vec2 n1=texture2D(rip,f*vec2(.13,.07)-vec2(0.,time*.045)).xy,n2=texture2D(rip,f*vec2(.31,.2)+vec2(time*.012,-time*.085)).xy,n3=texture2D(rip,f*vec2(.83,.6)+vec2(-time*.03,-time*.15)).xy;
- vec2 n=(n1-.5)*.26+(n2-.5)*.24+(n3-.5)*.2;n*=sp*mix(1.,.35,smoothstep(20.,120.,dist));vec3 N=normalize(vec3(n.x,1.,n.y));
+ vec2 n=(n1-.5)*.26+(n2-.5)*.24+(n3-.5)*.2;n*=sp*mix(1.,.35,smoothstep(20.,120.,dist));vec3 N=normalize(vec3(n.x*riv.x-n.y*riv.y,1.,n.x*riv.y+n.y*riv.x));
  float depth=smoothstep(.1,3.6,vI.x+n.x*1.6);float cosv=max(dot(N,V0),0.);float fr=.03+.97*pow(1.-cosv,5.);
  vec3 body=mix(vec3(.20,.70,.68),vec3(.02,.36,.47),depth);body+=vec3(.05,.16,.13)*max(n.x+n.y,0.)*2.;
  vec3 R=reflect(-V0,N);R.y=abs(R.y);vec3 c=mix(body,sky(R),clamp(fr*1.05,0.,.9));
@@ -158,7 +169,7 @@ void main(){
 function skyDome() {
   const cv = document.createElement('canvas'), w = cv.width = 2048, h = cv.height = 1024, x = cv.getContext('2d'), hz = h * .5; let g = x.createLinearGradient(0, h * .12, 0, hz);
   ['#2fae98', '#7fcbb2', '#f3b09c', '#ffd0b6'].forEach((c, i) => g.addColorStop([0, .45, .8, 1][i], c)); x.fillStyle = g; x.fillRect(0, 0, w, hz);
-  const wrap = f => { f(0); f(w); f(-w); }, sx = w * .62, sy = h * .37;
+  const wrap = f => { f(0); f(w); f(-w); }, sx = w * .62, sy = h * .3;
   g = x.createRadialGradient(sx, sy, 20, sx, sy, 330); g.addColorStop(0, 'rgba(255,236,205,.75)'); g.addColorStop(1, 'rgba(255,200,170,0)'); x.fillStyle = g; x.fillRect(0, 0, w, hz); x.fillStyle = '#fff6e2'; x.beginPath(); x.arc(sx, sy, 38, 0, 7); x.fill();
   x.fillStyle = '#ffd3cd'; for (let c = 0; c < 6; c++) wrap(o => { const cx = c * w / 6 + hash(c, 1) * 160 + o, cy = h * (.43 + hash(c, 2) * .03); for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(cx + i * 26, cy - Math.sin(i / 8 * PI) * 38, 24 + hash(i, c) * 22, 0, 7); x.fill(); } });
   x.strokeStyle = 'rgba(255,240,232,.8)'; x.lineCap = 'round'; for (let i = 0; i < 26; i++) wrap(o => { const a = hash(i, 5) * w + o, b = h * (.16 + hash(i, 6) * .24), l = 70 + hash(i, 7) * 190; x.lineWidth = 1.5 + hash(i, 8) * 4; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + l * .5, b - l * .06, a + l, b - l * .16); x.stroke(); });
