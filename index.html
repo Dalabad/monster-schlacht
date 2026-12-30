@@ -29,6 +29,7 @@ canvas{display:block}
 #btns button{padding:0 12px;font-size:14px}
 #gear{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:min(46vw,420px)}
 #gear span{background:#0b2530d9;border-radius:9px;padding:4px 9px;font-size:14px;font-weight:600}
+#boost{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px}#boost span{color:#241014;border-radius:12px;padding:7px 14px;font-weight:700;white-space:nowrap}
 #msg{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:min(80vw,460px);text-align:center;background:#0b2530d9;border-radius:12px;padding:9px 16px;font-weight:600}
 #boss{position:absolute;left:50%;top:88px;transform:translateX(-50%);width:min(56vw,460px);text-align:center;font-weight:700;text-shadow:0 2px 0 #0008}#boss div{height:14px;border-radius:7px;background:#0b2530d9;overflow:hidden}#boss i{display:block;height:100%;background:#ff5a3c}
 #jump{position:absolute;right:18px;bottom:22px;width:88px;height:88px;border-radius:50%;pointer-events:auto;touch-action:none}
@@ -56,7 +57,7 @@ canvas{display:block}
 .box{place-content:center;justify-items:center;gap:14px;background:#0b2530c8;padding:20px;text-align:center}
 .box button{min-width:220px}
 #load{place-content:center;background:#0e4456;font:900 34px "Londrina Solid",Impact,sans-serif}
-@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#bars{width:112px}#msg{top:33%}.cd{width:104px}.cd>button:first-child{min-height:150px;padding:8px 5px}.cd h3{font-size:20px}#deck{gap:7px}#gear{max-width:60vw}#boss{top:128px}}
+@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#bars{width:112px}#msg{top:33%}.cd{width:104px}.cd>button:first-child{min-height:150px;padding:8px 5px}.cd h3{font-size:20px}#deck{gap:7px}#gear{max-width:60vw}#boost{bottom:120px}#boss{top:128px}}
 @media(max-height:480px){#menu h1{font-size:34px}#menu .sub{display:none}#heroes{grid-template-columns:repeat(6,minmax(0,1fr))}#heroes small{display:none}.cd>button:first-child{min-height:104px}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas><canvas id="fx" aria-hidden="true"></canvas>
@@ -64,7 +65,7 @@ canvas{display:block}
 <div id="xp"><i></i></div><div id="top"><div id="time" class="big">0:00</div><div id="lvl">Level 1</div></div>
 <div id="bars"></div><canvas id="mini" width="220" height="220"></canvas>
 <div id="btns"><button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button></div>
-<div id="boss" hidden>The Hollow Fir<div><i></i></div></div><p id="msg" hidden role="status"></p><div id="gear"></div>
+<div id="boss" hidden>The Hollow Fir<div><i></i></div></div><p id="msg" hidden role="status"></p><div id="boost" hidden></div><div id="gear"></div>
 <div id="stick" hidden><i></i></div><button id="jump" class="go" hidden>Jump</button></div>
 <div id="menu" class="over" hidden><div><h1>Monster Schlacht</h1><p class="sub">Survive eight minutes, then cut down the Hollow Fir.</p></div>
 <div id="pick"><div id="heroes" role="group" aria-label="Choose your hero"></div><p id="about"></p>
