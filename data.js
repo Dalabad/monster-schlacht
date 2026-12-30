@@ -19,6 +19,7 @@ const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, ar
 const GROW = { hp: .07, hp2: .01, dmg: .05, dmg2: .006, two: 1.25, soloBoss: .45, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
 const grown = (min, a, b) => 1 + min * a + min * min * b; // slow at first, steeper later, like the heroes' stats
 // Weapon slots: every player starts with SLOTS and unlocks the rest for good with golden acorns, up to MAX_WEAPONS
+const PICKUP = 1.1; /* metres around a hero from which crystals and drops fly to them */
 const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : 1));
 // Hard mode: factors on the normal values, plus packs that hunt the heroes wherever they are
 const HARD = { hp: 1.3, dmg: 1.35, speed: 1.08, nest: 1.25, hearts: .55, guard: .8, guardFrom: 1, slam: 22, slamEvery: 4, hunt: 45, huntMin: 24, pack: 5, packGrow: 1.8 };
@@ -103,7 +104,7 @@ const PLACE_LOOK = {
 // Card rarity. p: base chance, cost: price factor at the trader. Luck raises every chance above common.
 const RARE = [{ name: 'Common', cost: 1 }, { name: 'Rare', p: .21, cost: 1.5 }, { name: 'Epic', p: .07, cost: 2 }, { name: 'Legendary', p: .02, cost: 3 }];
 // Lowest and highest gain per rarity, in percent. Health is in points, healing in tenths per second.
-const PCT = [[3, 6], [8, 13], [15, 23], [30, 42]], STAT_GAIN = { dmg: PCT, rate: PCT, area: PCT, magnet: PCT, xp: PCT, luck: PCT, crit: [[1, 3], [4, 6], [7, 11], [15, 20]], hp: [[6, 11], [12, 19], [20, 32], [40, 58]], armor: [[2, 3], [4, 6], [7, 10], [13, 18]], speed: [[1, 2], [3, 4], [5, 7], [9, 12]], regen: [[1, 2], [3, 4], [5, 7], [9, 12]], multi: [null, null, [1, 1], [2, 2]] };
+const PCT = [[3, 6], [8, 13], [15, 23], [30, 42]], STAT_GAIN = { dmg: PCT, rate: PCT, area: PCT, magnet: [[12, 18], [25, 38], [45, 65], [85, 120]], xp: PCT, luck: PCT, crit: [[1, 3], [4, 6], [7, 11], [15, 20]], hp: [[6, 11], [12, 19], [20, 32], [40, 58]], armor: [[2, 3], [4, 6], [7, 10], [13, 18]], speed: [[1, 2], [3, 4], [5, 7], [9, 12]], regen: [[1, 2], [3, 4], [5, 7], [9, 12]], multi: [null, null, [1, 1], [2, 2]] };
 // Weapons have no levels or rarity: a weapon card adds a new weapon, everything after that is stats.
 function rollRarity(luck) { let q = Math.random(); for (let i = 3; i > 0; i--) { const c = RARE[i].p * (1 + luck / 100); if (q < c) return i; q -= c; } return 0; }
 const STAT_SHOW = { dmg: ['%', '+'], rate: ['%', '+'], area: ['%', '+'], multi: ['', '+'], crit: ['%', ''], hp: ['', ''], armor: ['%', ''], regen: [' / s', ''], speed: ['%', '+'], magnet: ['%', '+'], luck: ['%', '+'], xp: ['%', '+'] };
