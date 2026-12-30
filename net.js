@@ -1,0 +1,52 @@
+// Two-player link. On claude.ai it uses the page's live room (both players signed in).
+// On any other website it links the two browsers directly over WebRTC (no login), using PeerJS's public matchmaking server.
+// The host runs the battle and shares it 15 times a second.
+// Everything received is treated as untrusted: numbers are clamped, ids are looked up.
+const Net = {
+  api: null, room: null, role: null, peer: null, last: 0, ready: null,
+  init() { return this.ready ||= (async () => { try { this.api = window.claude?.use ? await window.claude.use('room') || null : await directLink(); } catch (e) {} return this.api; })(); },
+  async open(code, role, onGone) {
+    await this.init(); if (!this.api) throw Error('offline');
+    this.room = await this.api.join('ms-' + code.toLowerCase(), ...(this.api.direct ? [role] : [])); this.role = role; this.peer = null; this.last = 0; this.onGone = onGone;
+    this.off = this.room.onPeers(() => {}, () => this.lost()); this.t0 = performance.now();
+  },
+  send(o) { this.room?.presence({ role: this.role, ...o }).catch(() => {}); },
+  mine() { return this.room?.peers().find(p => p.sameTab)?.peer; },
+  // latest state of the other player, or null
+  other() {
+    if (!this.room) return null; const l = this.room.peers().filter(p => !p.sameTab && p.presence.role === (this.role === 'host' ? 'guest' : 'host'));
+    const p = this.peer ? l.find(q => q.peer === this.peer) : l.find(q => this.role === 'host' || !q.presence.to || q.presence.to === this.mine());
+    if (p) { this.peer = p.peer; this.gone = 0; return p.presence; }
+    if (this.peer) { this.gone ||= performance.now(); if (performance.now() - this.gone > 5000) this.lost(); } return null;
+  },
+  full() { return this.role === 'guest' && !this.peer && this.room?.peers().some(p => p.presence.role === 'host' && p.presence.to && p.presence.to !== this.mine()); },
+  lost() { const f = this.onGone; this.close(); f?.(); },
+  close() { this.off?.(); this.room?.leave?.().catch?.(() => {}); this.room = this.peer = this.role = this.off = this.onGone = null; this.gone = 0; }
+};
+// numbers packed as printable text, two characters for 0..8280
+const ABC = Array.from({ length: 92 }, (_, i) => String.fromCharCode(35 + i)).filter(c => c !== '\\').join(''), B = ABC.length;
+const pack = v => { v = Math.max(0, Math.min(B * B - 1, Math.round(v))); return ABC[Math.floor(v / B)] + ABC[v % B]; };
+const unpack = (s, i) => { const a = ABC.indexOf(s[i]), b = ABC.indexOf(s[i + 1]); return a < 0 || b < 0 ? 0 : a * B + b; };
+const packPos = v => pack((v + 200) * 20), unpackPos = (s, i) => unpack(s, i) / 20 - 200;
+const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+function cleanBuild(b) { const o = { w: {}, s: {} }; for (const k in WEAPONS) { const n = num(b?.w?.[k], 0, MAX_LEVEL); if (n) o.w[k] = Math.floor(n); } for (const k in STATS) { const n = num(b?.s?.[k], 0, 60); if (n) o.s[k] = Math.floor(n); } return o; }
+function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; return t ? { t, k: c.k, n: c.n === 2 ? 2 : 1 } : null; }
+
+/* direct browser-to-browser link with the same calls as the claude.ai room */
+async function directLink() {
+  if (!window.RTCPeerConnection) return null;
+  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  return { direct: true, join: (name, role) => new Promise((ok, no) => {
+    const hostId = 'monster-schlacht-' + name, peer = role === 'host' ? new Peer(hostId) : new Peer(), others = new Map(); let mine = {}, open = false, left = false, retry = 0;
+    const add = c => { c.on('open', () => { others.set(c.peer, { c, presence: {}, at: Date.now() }); c.send(mine); }); c.on('data', d => { const o = others.get(c.peer); if (o && d && typeof d === 'object' && !Array.isArray(d)) { o.presence = d; o.at = Date.now(); } }); const gone = () => { if (others.get(c.peer)?.c === c) others.delete(c.peer); }; c.on('close', gone); c.on('error', gone); };
+    const call = () => { if (!left && !others.size && !peer.destroyed && !peer.disconnected) add(peer.connect(hostId, { serialization: 'json', reliable: true })); };
+    const room = { presence: async o => { for (const k in o) if (o[k] === null) delete mine[k]; else mine[k] = o[k]; for (const q of others.values()) if (q.c.open && (q.c.dataChannel?.bufferedAmount || 0) < 20000) q.c.send(mine); },
+      peers: () => { for (const [k, q] of others) if (Date.now() - q.at > 20000) { q.c.close(); others.delete(k); } return [{ peer: peer.id, sameTab: true, presence: mine }, ...[...others].map(([k, q]) => ({ peer: k, sameTab: false, presence: q.presence }))]; },
+      onPeers: () => () => {}, leave: async () => { left = true; clearInterval(retry); peer.destroy(); } };
+    const wait = setTimeout(() => { if (!open) { peer.destroy(); no(Error('timeout')); } }, 12000);
+    peer.on('open', () => { if (open) return; open = true; clearTimeout(wait); if (role !== 'host') { call(); retry = setInterval(call, 4000); } ok(room); });
+    peer.on('connection', c => { if (role === 'host' && others.size < 4) add(c); else c.close(); });
+    peer.on('disconnected', () => { if (!left && !peer.destroyed) setTimeout(() => { if (!left && !peer.destroyed) peer.reconnect(); }, 2000); });
+    peer.on('error', e => { if (!open) { clearTimeout(wait); peer.destroy(); no(e); } });
+  }) };
+}
