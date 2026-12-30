@@ -1,0 +1,37 @@
+# Releases the game to GitHub Pages and stamps the version number shown at the bottom of the page.
+# The number is the count of commits, so it rises with every release and the same number always means the same code.
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Stamp the version
+        run: |
+          V=$(git rev-list --count HEAD)
+          sed -i "s/Version dev/Version $V/" index.html
+          # a new address per version, so browsers never mix old and new files
+          sed -i -E "s/src=\"([a-z]+\.js)\"/src=\"\1?v=$V\"/g" index.html
+          grep -q "Version $V" index.html
+          mkdir site && cp index.html *.js site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -153,6 +153,7 @@ canvas{display:block}
 @media(max-width:700px){.pz{grid-template-columns:minmax(0,340px);padding:18px}#big{width:200px}#stall{flex-wrap:wrap;gap:8px 12px;padding:20px 12px 10px}#stall>img{width:60px;height:60px;margin:0}.till{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}}
 @media(max-height:480px){#stop{padding:6px}.pz{padding:10px 18px 8px;gap:6px 24px}.pl{gap:6px}.ph img{width:48px;height:48px}#pnum{grid-template-columns:repeat(4,auto);gap:5px}#pnum div{padding:4px 8px}#pnum b{font-size:19px}#pnum small{font-size:11px}#resume{min-height:44px}#big{width:130px}#legend{font-size:13px;gap:0}#keys{padding-top:6px}#stall{padding:17px 14px 5px;flex-wrap:nowrap}#stall>img{width:48px;height:48px;margin:0}.says{padding:4px 12px}.says b{display:none}.till{width:auto}.till>small{display:none}}
 @media(prefers-reduced-motion:reduce){.pz{animation:none}}
+#ver{position:fixed;left:50%;bottom:3px;transform:translateX(-50%);z-index:50;font-size:11px;line-height:1.2;color:#fff;opacity:.9;text-shadow:0 1px 2px #000,0 0 3px #000a;pointer-events:none;white-space:nowrap}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <div id="hud" hidden>
@@ -172,6 +173,7 @@ canvas{display:block}
 <div id="end" class="over" hidden><div id="leaves" aria-hidden="true"></div><div class="top"><h2 id="et"></h2><p id="es"></p></div><div class="low"><div id="sum"></div><div id="who"></div><form id="askn" class="nickf" hidden><label>Your name<span class="gx"> for the leaderboard</span> <input maxlength="16" autocomplete="nickname"></label><button class="alt">Save name</button></form><div class="ebtn"><button class="go" id="again">Back to the heroes</button><button class="alt lead">Leaderboard</button></div></div></div>
 <div id="lead" class="over" hidden role="dialog" aria-label="Leaderboard"><div class="lb"><header><h2>Leaderboard</h2><button class="go" id="lx">Close</button></header>
 <div class="lrow"><div id="lt3" role="group" aria-label="Difficulty"><button data-b="all">All</button><button data-b="normal">Normal</button><button data-b="hard">Hard</button></div><form class="nickf"><label>Your name <input id="nick" maxlength="16" autocomplete="nickname"></label><button class="alt">Save name</button></form></div><p id="ln" role="status"></p><ol id="ll"></ol></div></div>
+<div id="ver">Version dev</div>
 <div id="load" class="over">Growing the forest…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="heroes.js"></script><script src="idle.js"></script><script src="map.js"></script><script src="data.js"></script><script src="net.js"></script><script src="fx.js"></script><script src="board.js"></script><script src="game.js"></script>
