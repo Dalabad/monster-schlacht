@@ -168,7 +168,9 @@ function pace(f) { if (calmN > 0) { calmN--; return; } if (gfx) return; slowN = 
 function fit() { vw = innerWidth || 1; vh = innerHeight || 1; ren.setPixelRatio(ratio); ren.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); { const n = Math.round(clamp(($('mini').clientWidth || 200) * Math.min(devicePixelRatio || 1, 1.5), 140, 340)); if ($('mini').width !== n) $('mini').width = $('mini').height = n; } Fx.size(vh, ratio); FX.width = vw; FX.height = vh; }
 
 /* ---------- players ---------- */
-const base = (p, k) => HERO_BASE[p.id]?.[k] || 0, st = (p, k) => (p.s[k] || 0) + base(p, k), lower = (p, v) => Math.round(v * (1 - base(p, 'off') / 100)), maxHp = p => HERO_STATS[p.id].hp + st(p, 'hp'), up = p => p && !p.down;
+/* XP boosts belong to the team: every crystal gets the boosts of both heroes, whoever collects it. For that, each boost is half as big with two players. */
+const half = (k, n) => k === 'xp' && G?.players.length > 1 ? Math.ceil(n / 2) : n, xpBoost = () => .01 * G.players.reduce((n, p) => n + st(p, 'xp'), 0);
+const base = (p, k) => half(k, HERO_BASE[p.id]?.[k] || 0), st = (p, k) => (p.s[k] || 0) + base(p, k), lower = (p, v) => Math.round(v * (1 - base(p, 'off') / 100)), maxHp = p => HERO_STATS[p.id].hp + st(p, 'hp'), up = p => p && !p.down;
 /* slotsOff: one bit for each bought weapon slot that is switched off. It stays owned, but the game offers no weapon for it. */
 const slotOn = i => i < SLOTS || (i < slots && !(slotsOff & 1 << i)), openSlots = () => { let n = 0; for (let i = 0; i < slots; i++) n += slotOn(i); return n; };
 function player(id, i, kind, x, z) { const r = makeHero(id, 1), ring = mesh('ring', COL[i]); r.root.scale.setScalar(1.1); world.add(r.root); ring.scale.setScalar(.85); const p = { id, i, kind, r, ring, x, z, y: map.ground(x, z) || 0, dir: 0, vy: 0, air: 0, w: { [HERO_STATS[id].w]: 1 }, s: {}, u: {}, slots: kind === 'net' ? SLOTS : kind === 'bot' ? slots : openSlots(), cd: {}, orb: [], cloud: null, inv: 0, down: false, rev: 0, took: [0, 0, 0, 0], picks: 0, look: 0, px: 0, pz: 0, fury: 0, swift: 0, kills: 0, pts: 0, spent: 0, buys: 0, chests: 0, why: [] }; p.hp = maxHp(p); return p; }
@@ -268,6 +270,13 @@ function battle(p) {
   return `<div class="btl"><div class="bh"><b>Weapon</b><span>Kills</span><span>Damage</span></div>${l.map(([k, [n, v]]) => `<div class="bw"><i style="width:${v / top * 100}%"></i>${icon[k] ? `<img src="${icon[k]}" alt="">` : `<em style="background:${TALLY[k]?.[1] || '#fff'}"></em>`}<b>${WEAPONS[k]?.name || TALLY[k]?.[0]}</b><span>${n}</span><span>${short(v)}</span></div>`).join('') || '<p>No damage done.</p>'}<p class="sl">${f.map(([k, n]) => `<span><b>${n}</b> ${ENEMIES.find(e => e.id === k)?.name}</span>`).join('')}</p><p class="tk">Damage taken: <b>${short(p.taken || 0)}</b></p></div>`;
 }
 function totText() { const best = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0], h = best(tot.h), w = best(tot.w); return tot.n ? `All your games: ${tot.n} played, ${tot.won} won, ${short(tot.k)} kills${h ? `, most played ${heroOf(h[0]).name} (${h[1]})` : ''}${w ? `, deadliest weapon ${WEAPONS[w[0]]?.name || TALLY[w[0]][0]}` : ''}` : ''; }
+/* the same totals as a page of their own, from the main menu */
+function drawMine() {
+  const q = tot = cleanTot(tot), list = (t, o, name, pic) => { const l = Object.entries(o).sort((a, b) => b[1] - a[1]), top = l[0]?.[1] || 1; return `<section><h3>${t}</h3>${l.map(([k, v]) => `<div class="bw"><i style="width:${v / top * 100}%"></i>${pic(k)}<b>${name(k)}</b><span>${v.toLocaleString('en')}</span></div>`).join('')}</section>`; }, dot = c => `<em style="background:${c}"></em>`, foe = k => ENEMIES.find(e => e.id === k);
+  $('myl').innerHTML = !q.n ? '<p>No games counted yet. Finish one and it shows up here.</p>' : `<div class="mys">${[['Games', q.n], ['Wins', `${q.won} (${Math.round(q.won / q.n * 100)}%)`], ['Time played', q.t >= 3600 ? `${(q.t / 3600).toFixed(1)} h` : `${Math.round(q.t / 60)} min`], ['Kills', short(q.k)], ['Damage', short(q.d)]].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div><div class="myc">${list('Games per hero', q.h, k => heroOf(k).name, k => `<img src="${portrait(k)}" alt="">`)}${list('Kills per weapon', q.w, k => WEAPONS[k]?.name || TALLY[k][0], k => icon[k] ? `<img src="${icon[k]}" alt="">` : dot(TALLY[k]?.[1] || '#fff'))}${list('Kills per monster', q.f, k => foe(k).name, k => dot(foe(k).c || '#c98'))}</div>`;
+}
+$('myb').onclick = () => { drawMine(); $('myst').hidden = false; $('myx').focus(); }; $('myx').onclick = () => { $('myst').hidden = true; $('myb').focus(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('myst').hidden) $('myx').onclick(); });
 $('eswap').onclick = () => { const on = $('end').classList.toggle('stats'); $('eswap').textContent = on ? 'Show the battle' : 'Show the stats'; };
 /* ---------- the next valley ---------- */
 /* After every boss everybody is asked. All say yes: a new map, with everything the heroes have. The clock runs on, so the monsters start as strong as they were at the end and keep growing. */
@@ -523,14 +532,17 @@ function drawStall() { const c = shop; $('stall').hidden = !c; $('cards').classL
 function closeDeck(later) { deck = shop = null; $('cards').hidden = true; if (G.queue.length) return; $('c').focus({ preventScroll: true }); if (!later) grab(); }
 /* what I collect adds up in one number over my hero, in the colour of the best crystal. The bar at the top lights up in that colour too. */
 function gotXp(i, n = 1, v = GEMS[i][2]) {
-  const c = GEMS[i][1], q = G.gain ||= { v: 0, i: 0, l: 0, k: 0 }; if (q.l <= 0) q.v = q.i = 0; q.v += v * n * (1 + .01 * st(me, 'xp')); q.i = Math.max(q.i, i); q.l = 1.3; q.k = 1; snd('gem', undefined, undefined, i);
+  const c = GEMS[i][1], q = G.gain ||= { v: 0, b: 0, i: 0, l: 0, k: 0, t: 0 }; if (q.l <= 0) { q.v = q.b = q.i = 0; q.t = now; } q.v += v * n; q.b += v * n * xpBoost(); q.i = Math.max(q.i, i); q.l = 1.3; q.k = 1; snd('gem', undefined, undefined, i);
   Fx.many(4 + i * 7, () => Fx.puff(me.x + Fx.any(.5), me.y + .6 + R() * .8, me.z + Fx.any(.5), { v: [Fx.any(1.5 + i), 1.5 + R() * (2 + i), Fx.any(1.5 + i)], s: .26 + i * .05, e: .04, l: .5 + i * .12, c, k: 1, add: 1 })); if (i > 1) ring(me.x, me.z, 1.6 + i * .5, c, .4, me.y);
   const b = $('xp'); b.style.setProperty('--c', c); b.classList.remove('hit'); b.offsetWidth; b.classList.add('hit');
 }
 function drawGain(dt, at) {
   const font = s => fxc.font = `900 ${Math.round(s * (vh < 480 ? .7 : 1))}px "Londrina Solid",Impact,sans-serif`; let n = 0; font(17);
   for (const g of G.gems) { const i = g.v ? gemTier(g.v) : 0; if (!i || n > 14 || Math.hypot(g.x - me.x, g.z - me.z) > 16) continue; const q = at(g.x, (map.ground(g.x, g.z) ?? 0) + 1.35, g.z); if (!q) continue; n++; fxc.strokeText(GEMS[i][2] + ' XP', ...q); fxc.fillStyle = GEMS[i][1]; fxc.fillText(GEMS[i][2] + ' XP', ...q); }
-  const g = G.gain; if (!g || g.l <= 0) return; g.l -= dt; g.k = Math.max(0, g.k - dt * 6); const q = at(me.x, me.y + 2.5 + (1.3 - g.l) * .25, me.z); if (!q) return; font(22 + g.i * 6 + g.k * 8); fxc.globalAlpha = clamp(g.l * 3, 0, 1); const t = `+${Math.round(g.v)} XP`; fxc.strokeText(t, q[0] + 58, q[1]); fxc.fillStyle = GEMS[g.i][1]; fxc.fillText(t, q[0] + 58, q[1]); fxc.globalAlpha = 1;
+  const g = G.gain; if (!g || g.l <= 0) return; g.l -= dt; g.k = Math.max(0, g.k - dt * 6); const q = at(me.x, me.y + 2.5 + (1.3 - g.l) * .25, me.z); if (!q) return; font(22 + g.i * 6 + g.k * 8); fxc.globalAlpha = clamp(g.l * 3, 0, 1); const t = `+${Math.round(g.v)} XP`; fxc.strokeText(t, q[0] + 58, q[1]); fxc.fillStyle = GEMS[g.i][1]; fxc.fillText(t, q[0] + 58, q[1]);
+  /* a moment later the part that comes from the XP boosts pops up below it */
+  const u = (now - g.t - .22) / .16; if (g.b >= .05 && u > 0) { const y = q[1] + (28 + g.i * 3) * (vh < 480 ? .7 : 1), b = `+${g.b < 10 ? +g.b.toFixed(1) : Math.round(g.b)} bonus`; font(20 + g.i * 3 + g.k * 6 + Math.max(0, 1 - Math.abs(u - 1)) * 10); fxc.strokeText(b, q[0] + 58, y); fxc.fillStyle = '#ffd24a'; fxc.fillText(b, q[0] + 58, y); }
+  fxc.globalAlpha = 1;
 }
 function gemStep(dt) {
   G.pulls.forEach((t, i) => { if (t > 0) G.pulls[i] = Math.max(0, t - dt); }); const mags = map.places.magnet.filter((_, i) => G.pulls[i] > 0);
@@ -540,7 +552,7 @@ function gemStep(dt) {
       for (const p of G.players) if (up(p) && !g.on) { const u = clamp(((p.x - g.x) * dx + (p.z - g.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(p.x - g.x - dx * u, p.z - g.z - dz * u) < 3.2 * (1 + .01 * st(p, 'magnet'))) { g.on = 1; g.x += dx * u; g.z += dz * u; } }
       if (!g.on) { g.x += dx; g.z += dz; }
     } else { const a = Math.atan2(g.z - m.z, g.x - m.x) + dt * 2.4; g.x = m.x + Math.cos(a) * MAGNET.orbit; g.z = m.z + Math.sin(a) * MAGNET.orbit; } /* they circle the machine, so all of them pass a hero who stands there */ }
-  for (const g of G.gems) { let p = null, l = 1e9; for (const q of G.players) if (up(q)) { const e = Math.hypot(q.x - g.x, q.z - g.z); if (e < l) { l = e; p = q; } } if (!p) continue; if (l < PICKUP * (1 + .01 * st(p, 'magnet')) || g.on) { g.on = 1; const s = 15 * dt / (l || 1); g.x += (p.x - g.x) * Math.min(1, s); g.z += (p.z - g.z) * Math.min(1, s); } if (l < .8) { g.end = 1; if (g.v) { G.xp += g.v * (1 + .01 * st(p, 'xp')); const i = gemTier(g.v); p.took[i]++; if (p === me) gotXp(i, 1, g.v); } else useDrop(p, g.k); } } if (G.xp >= need() && G.t >= (G.lvlT || 0)) { G.xp -= need(); G.lvl++; G.lvlT = G.t + 6; grant(); } /* one level at a time; the rest of the XP is kept */ }
+  for (const g of G.gems) { let p = null, l = 1e9; for (const q of G.players) if (up(q)) { const e = Math.hypot(q.x - g.x, q.z - g.z); if (e < l) { l = e; p = q; } } if (!p) continue; if (l < PICKUP * (1 + .01 * st(p, 'magnet')) || g.on) { g.on = 1; const s = 15 * dt / (l || 1); g.x += (p.x - g.x) * Math.min(1, s); g.z += (p.z - g.z) * Math.min(1, s); } if (l < .8) { g.end = 1; if (g.v) { G.xp += g.v * (1 + xpBoost()); const i = gemTier(g.v); p.took[i]++; if (p === me) gotXp(i, 1, g.v); } else useDrop(p, g.k); } } if (G.xp >= need() && G.t >= (G.lvlT || 0)) { G.xp -= need(); G.lvl++; G.lvlT = G.t + 6; grant(); } /* one level at a time; the rest of the XP is kept */ }
 const need = () => 5 + G.lvl * 3.1;
 /* why: what each waiting pick is for, so that two at the same time do not look like one level */
 function grant(why = 0) { G.queue.push(why); for (const p of G.players) if (up(p)) p.hp = Math.min(maxHp(p), p.hp + maxHp(p) * .12); }
@@ -550,7 +562,7 @@ const luckyRarity = rollRarity;
 function roll(p, loot) { /* loot: a chest holds no new weapons, but its stats are always at least rare; 3: only legendary ones */
   const rollRarity = l => loot ? Math.max(+loot, luckyRarity(l)) : luckyRarity(l);
   const mix = a => a.map(x => [R(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), W = mix(Object.keys(WEAPONS).filter(k => canArm(p, k)));
-  const S = mix(Object.keys(STATS).filter(k => st(p, k) < (CAP[k] || 999))).map(k => { const r = rollRarity(st(p, 'luck')), g = STAT_GAIN[k][r]; return g && { t: 's', k, r, n: Math.min((CAP[k] || 999) - st(p, k), g[0] + Math.floor(R() * (g[1] - g[0] + 1))) }; }).filter(Boolean);
+  const S = mix(Object.keys(STATS).filter(k => st(p, k) < (CAP[k] || 999))).map(k => { const r = rollRarity(st(p, 'luck')), g = STAT_GAIN[k][r]; return g && { t: 's', k, r, n: Math.min((CAP[k] || 999) - st(p, k), half(k, g[0] + Math.floor(R() * (g[1] - g[0] + 1)))) }; }).filter(Boolean);
   /* no free slot: improve a weapon the hero has instead */
   const U = mix(Object.keys(p.w).filter(k => Object.keys(p.w).length >= p.slots && (p.u[k] || 0) < WEAPON_CAP)).slice(0, 1).map(k => { const r = rollRarity(st(p, 'luck')), g = PCT[r]; return { t: 'u', k, r, n: Math.min(WEAPON_CAP - (p.u[k] || 0), g[0] + Math.floor(R() * (g[1] - g[0] + 1))) }; });
   return mix([...(U.length && R() < .6 ? U : []), ...(!loot && W.length && R() < .6 ? [{ t: 'w', k: W[0], r: 0, n: 1 }] : []), ...S].slice(0, 3));
@@ -956,7 +968,7 @@ for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEven
 let last = 0, slowT = 0, frames = 0;
 /* names over the heroes in the lobby */
 function names() {
-  if (!Net.room && !names.on) return; fxc.clearRect(0, 0, vw, vh); names.on = !!Net.room; if (!Net.room || !$('lead').hidden || !$('opts').hidden) return; cam.updateMatrixWorld(); fxc.textAlign = 'center'; fxc.lineJoin = 'round'; const o = Net.other(), mine = Net.role === 'guest' ? 1 : 0;
+  if (!Net.room && !names.on) return; fxc.clearRect(0, 0, vw, vh); names.on = !!Net.room; if (!Net.room || !$('lead').hidden || !$('myst').hidden || !$('opts').hidden) return; cam.updateMatrixWorld(); fxc.textAlign = 'center'; fxc.lineJoin = 'round'; const o = Net.other(), mine = Net.role === 'guest' ? 1 : 0;
   for (const [r, id, who, c] of [[stage.r, hero, nick || 'You', COL[mine]], stage.mate && [stage.mate.r, stage.mate.id, Board.nick(o?.nick) || 'Your friend', COL[1 - mine]]].filter(Boolean)) { pv.copy(r.root.position); pv.y += 2.05; pv.project(cam); if (pv.z >= 1) continue; const x = (pv.x + 1) / 2 * vw, y = (1 - pv.y) / 2 * vh; fxc.strokeStyle = '#0b2530'; fxc.lineWidth = 6; fxc.fillStyle = c; fxc.font = '900 30px "Londrina Solid",Impact,sans-serif'; fxc.strokeText(heroOf(id).name, x, y); fxc.fillText(heroOf(id).name, x, y); fxc.font = '700 15px Karla,sans-serif'; fxc.lineWidth = 4; fxc.fillStyle = '#fff'; fxc.strokeText(who, x, y + 18); fxc.fillText(who, x, y + 18); }
 }
 function render(dt) {
