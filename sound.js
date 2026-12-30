@@ -2,35 +2,38 @@
 /* All sound of the game: recorded hits, steps and coins (sounds.js), sounds made here from noise and tones, room echo, wind, birds, water,
    and music that is composed while you play and follows the action. */
 const Sound = (() => {
-  let ac = null, master, fx, mus, musLow, amb, echo, musEcho, wind, river, noiseBuf, ready = false, vol = { fx: .8, mus: .5 }, off = false; const bank = {}, strings = {}, last = {}, turnOf = {}; const R = Math.random, vary = (v, k = .08) => v * (1 + (R() - .5) * 2 * k);
+  let ac = null, master, fx, wep, mus, musLow, amb, echo, musEcho, wind, river, noiseBuf, ready = false, vol = { fx: .7, wep: .6, mus: .5 }, off = false; const bank = {}, strings = {}, last = {}, turnOf = {}; const R = Math.random, vary = (v, k = .08) => v * (1 + (R() - .5) * 2 * k);
   const clampv = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /* ---------- building blocks ---------- */
   function gainNode(v, to) { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }
-  function route(o) { /* volume, left or right, and a share of echo */ const g = ac.createGain(); let end = g; if (o.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clampv(o.pan, -1, 1); g.connect(p); end = p; } end.connect(o.bus || fx); if (o.echo) { const e = gainNode(o.echo, o.bus === musLow ? musEcho : echo); end.connect(e); } return g; }
+  function route(o) { /* volume, left or right, and a share of echo */ const g = ac.createGain(); let end = g; if (o.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clampv(o.pan, -1, 1); g.connect(p); end = p; } end.connect(o.bus || fx); if (o.echo && o.bus !== wep) { const e = gainNode(o.echo, o.bus === musLow ? musEcho : echo); end.connect(e); } return g; }
   function sample(name, o = {}) { const l = bank[name]; if (!l?.length) return; let i = Math.floor(R() * l.length); if (l.length > 1 && i === turnOf[name]) i = (i + 1) % l.length; turnOf[name] = i; const s = ac.createBufferSource(), t = ac.currentTime + (o.at || 0), g = route(o); s.buffer = l[i]; s.playbackRate.value = vary(o.rate || 1, o.vary ?? .07); let n = s; if (o.low) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.low; n.connect(f); n = f; } g.gain.setValueAtTime(o.v ?? .5, t); if (o.cut) g.gain.setTargetAtTime(0, t + o.cut, .03); n.connect(g); s.start(t); }
   function tone(f, o = {}) { const t = ac.currentTime + (o.at || 0), d = o.d || .3, g = route(o), n = ac.createOscillator(); n.type = o.type || 'sine'; n.frequency.setValueAtTime(f, t); if (o.to) n.frequency.exponentialRampToValueAtTime(o.to, t + (o.slide || d)); if (o.wob) { const w = ac.createOscillator(), wg = ac.createGain(); w.frequency.value = o.wob; wg.gain.value = f * (o.deep || .02); w.connect(wg).connect(n.frequency); w.start(t); w.stop(t + d + .1); } const a = o.a ?? .004, v = o.v ?? .2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(0, t + a + (o.hold || 0), d / 4); let q = n; if (o.low) { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = o.low; q.connect(l); q = l; } q.connect(g); n.start(t); n.stop(t + a + (o.hold || 0) + d * 1.4); }
   function noise(o = {}) { const t = ac.currentTime + (o.at || 0), d = o.d || .3, g = route(o), n = ac.createBufferSource(), l = ac.createBiquadFilter(); n.buffer = noiseBuf; n.loop = true; l.type = o.type || 'lowpass'; l.Q.value = o.q || .7; l.frequency.setValueAtTime(o.f || 1000, t); if (o.to) l.frequency.exponentialRampToValueAtTime(o.to, t + d); const a = o.a ?? .004, v = o.v ?? .3; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(0, t + a, d / 4); n.connect(l).connect(g); n.start(t, R() * 1.5); n.stop(t + a + d * 1.5); }
   const chime = (list, o = {}) => list.forEach((m, i) => { const f = hz(m), at = (o.at || 0) + i * (o.step ?? .07), v = o.v ?? .12; tone(f, { ...o, at, v, d: o.d || .9, echo: o.echo ?? .35 }); tone(f * 2.76, { ...o, at, v: v * .28, d: (o.d || .9) * .35 }); tone(f * 5.4, { ...o, at, v: v * .1, d: .1 }); });
   const hz = m => 440 * 2 ** ((m - 69) / 12);
+  /* a bowstring, and air that something flies through */
+  const twang = (f, o) => { const k = Math.round(f), s = ac.createBufferSource(), g = route(o), l = ac.createBiquadFilter(), t = ac.currentTime; strings.bow ||= string(174); s.buffer = strings.bow; s.playbackRate.value = k / 174; l.type = 'lowpass'; l.frequency.setValueAtTime(1900, t); l.frequency.exponentialRampToValueAtTime(300, t + .16); g.gain.setValueAtTime(o.v, t); g.gain.setTargetAtTime(0, t + .03, .045); s.connect(l).connect(g); s.start(t); s.stop(t + .4); };
+  const air = o => noise({ type: 'bandpass', q: .8, a: .025, ...o });
   const boom = (o, size) => { noise({ ...o, f: 3200, to: 90, d: .5 + size * .5, v: .55 * o.v, echo: .3 }); noise({ ...o, f: 900, to: 60, d: .9 + size * .6, v: .5 * o.v, a: .02 }); tone(120, { ...o, to: 30, d: .55 + size * .4, v: .8 * o.v }); sample('stone', { ...o, rate: .55, v: .5 * o.v }); sample('smash', { ...o, rate: .6, v: .6 * o.v }); for (let i = 0; i < 4 * size; i++) sample('stone', { ...o, at: .12 + R() * .5, rate: 1.1 + R() * .8, v: .1 * o.v }); };
 
   /* ---------- effects: name → what is heard. o holds loudness and direction of the place it happens at ---------- */
   const FX = {
-    shotbow: o => { sample('draw', { ...o, rate: 1.9, v: .16 * o.v, cut: .09 }); tone(vary(330), { ...o, type: 'triangle', to: 150, d: .1, v: .13 * o.v }); noise({ ...o, type: 'bandpass', f: 2600, to: 900, d: .16, v: .16 * o.v, q: 1.4 }); },
-    shotrock: o => { sample('cloth', { ...o, rate: 1.7, v: .3 * o.v, cut: .16 }); noise({ ...o, type: 'bandpass', f: 700, to: 300, d: .2, v: .2 * o.v, q: 1 }); },
-    shotbubble: o => { tone(vary(260), { ...o, to: 760, d: .16, v: .2 * o.v, echo: .2 }); noise({ ...o, type: 'bandpass', f: 1500, to: 3200, d: .16, v: .12 * o.v, q: 3 }); },
-    shotlog: o => { sample('log', { ...o, rate: .7, v: .6 * o.v }); noise({ ...o, f: 260, d: .8, v: .28 * o.v, a: .08 }); for (const at of [.18, .36, .58]) sample('wood', { ...o, at, rate: .7, v: .2 * o.v }); },
-    shotbees: o => { for (const k of [1, 1.17]) tone(vary(190 * k), { ...o, type: 'sawtooth', wob: 34, deep: .12, d: .34, v: .05 * o.v, low: 1700 }); },
-    shot: o => noise({ ...o, type: 'bandpass', f: 1800, to: 700, d: .14, v: .15 * o.v }),
+    shotbow: o => { twang(vary(174), { ...o, v: .3 * o.v }); air({ ...o, f: 1500, to: 600, d: .13, v: .1 * o.v }); },
+    shotrock: o => { air({ ...o, f: 420, to: 900, d: .17, v: .16 * o.v, a: .05 }); sample('cloth', { ...o, rate: 1.3, v: .1 * o.v, cut: .1, low: 1800 }); },
+    shotbubble: o => { const f = vary(210, .15); tone(f, { ...o, to: f * 1.9, slide: .07, d: .1, v: .15 * o.v }); tone(f * 1.35, { ...o, at: .075, to: f * 2.4, slide: .06, d: .09, v: .1 * o.v }); },
+    shotlog: o => { sample('log', { ...o, rate: .75, v: .32 * o.v, low: 1500 }); noise({ ...o, f: 220, d: .6, v: .14 * o.v, a: .08 }); },
+    shotbees: o => { const f = vary(118, .08); for (const k of [1, 1.03]) tone(f * k, { ...o, type: 'triangle', wob: 27, deep: .05, a: .06, d: .3, v: .05 * o.v, low: 800 }); },
+    shot: o => air({ ...o, f: 900, to: 450, d: .14, v: .12 * o.v }),
     swing: o => { sample('slice', { ...o, rate: 1.25, v: .16 * o.v }); noise({ ...o, type: 'bandpass', f: 500, to: 1600, d: .18, v: .12 * o.v, a: .05, q: 2 }); },
-    boomer: o => { tone(170, { ...o, to: 44, d: .3, v: .6 * o.v }); noise({ ...o, f: 2400, to: 200, d: .28, v: .5 * o.v, echo: .2 }); sample('pot', { ...o, rate: .7, v: .16 * o.v, cut: .12 }); },
-    bang: o => boom(o, .5), blast: o => boom({ ...o, v: o.v * 1.25 }, 1.4),
+    boomer: o => { tone(118, { ...o, to: 46, slide: .12, d: .24, v: .38 * o.v }); noise({ ...o, f: 900, to: 110, d: .22, v: .3 * o.v }); sample('thud', { ...o, rate: .85, v: .22 * o.v, low: 1200 }); },
+    bang: o => { tone(92, { ...o, to: 34, slide: .2, d: .42, v: .42 * o.v }); noise({ ...o, f: 1300, to: 90, d: .5, v: .34 * o.v, a: .006 }); sample('stone', { ...o, rate: .6, v: .16 * o.v, low: 2000 }); for (const at of [.14, .23]) sample('stone', { ...o, at: at + R() * .08, rate: 1.1, v: .04 * o.v, low: 2600 }); }, blast: o => boom({ ...o, v: o.v * 1.25 }, 1.4),
     slam: o => { boom({ ...o, v: o.v * .8 }, .8); sample('log', { ...o, rate: .45, v: .9 * o.v }); tone(55, { ...o, to: 26, d: 1, v: .7 * o.v }); },
-    zap: o => { noise({ ...o, type: 'highpass', f: 1800, d: .12, v: .3 * o.v, echo: .3 }); noise({ ...o, type: 'bandpass', f: 4200, to: 500, d: .32, v: .28 * o.v, q: 1.5 }); for (const at of [0, .05, .09]) tone(vary(900, .3), { ...o, at, type: 'sawtooth', to: 120, d: .08, v: .07 * o.v }); noise({ ...o, f: 240, d: .8, v: .3 * o.v, at: .06, a: .05 }); },
-    hit: o => sample('hit', { ...o, v: .26 * o.v, rate: 1.1, vary: .16 }), crit: o => { sample('smash', { ...o, v: .4 * o.v, rate: 1.15 }); sample('metal', { ...o, v: .12 * o.v, rate: 1.5 }); },
-    knock: o => sample('stone', { ...o, v: .32 * o.v, rate: 1.25, vary: .15 }), bark: o => { sample('wood', { ...o, v: .34 * o.v, rate: .9, vary: .14 }); },
-    pop: o => { sample('soft', { ...o, v: .34 * o.v, rate: 1.1, vary: .2 }); tone(vary(420, .2), { ...o, to: 110, d: .13, v: .13 * o.v }); noise({ ...o, type: 'bandpass', f: 900, to: 260, d: .15, v: .15 * o.v }); },
+    zap: o => { for (const at of [0, .04, .1]) noise({ ...o, at, type: 'bandpass', f: vary(2300, .3), to: 700, q: 1.2, d: .06, v: .2 * o.v }); noise({ ...o, at: .05, f: 260, to: 90, d: .5, v: .26 * o.v, a: .04 }); },
+    hit: o => sample('soft', { ...o, v: .15 * o.v, rate: 1.25, vary: .2, low: 1700 }), crit: o => { sample('hit', { ...o, v: .2 * o.v, rate: .95, low: 2200 }); tone(140, { ...o, to: 70, d: .1, v: .14 * o.v }); },
+    knock: o => sample('stone', { ...o, v: .14 * o.v, rate: .95, vary: .15, low: 2400 }), bark: o => sample('wood', { ...o, v: .17 * o.v, rate: .85, vary: .14, low: 2200 }),
+    pop: o => { sample('soft', { ...o, v: .16 * o.v, rate: .95, vary: .2, low: 1500 }); air({ ...o, f: 520, to: 200, d: .16, v: .11 * o.v }); },
     fall: o => { sample('log', { ...o, v: .7 * o.v, rate: .6 }); sample('plank', { ...o, v: .5 * o.v, at: .08, rate: .7 }); tone(150, { ...o, type: 'sawtooth', to: 45, d: .7, v: .12 * o.v, low: 600, wob: 11, deep: .05 }); },
     gem: (o, n) => { const s = [74, 77, 79, 81, 84, 86, 89, 91][Math.floor(n || 0) % 8]; tone(hz(s), { v: .07, d: .3, echo: .25 }); tone(hz(s) * 3, { v: .018, d: .12 }); sample('glass', { v: .05, rate: 1.7 }); },
     ouch: o => { sample('smash', { v: .6, rate: .85 }); sample('thud', { v: .5 }); tone(190, { type: 'triangle', to: 70, d: .25, v: .2 }); },
@@ -54,12 +57,13 @@ const Sound = (() => {
     win: o => { [[62, 66, 69], [67, 71, 74], [69, 73, 76], [74, 78, 81]].forEach((c, i) => c.forEach(m => tone(hz(m), { type: 'sawtooth', low: 1800, v: .07, at: i * .26, a: .02, hold: i === 3 ? 1.2 : .12, d: i === 3 ? 2 : .3, echo: .4 }))); chime([86, 90, 93, 98], { at: .8, v: .1, d: 1.6 }); for (const at of [0, .26, .52, .78]) sample('thud', { v: .7, at, rate: .6 }); }, lose: o => { [[62, 65, 69], [60, 63, 67], [58, 62, 65], [50, 57, 62]].forEach((c, i) => c.forEach(m => tone(hz(m - 12), { type: 'triangle', v: .13, at: i * .42, a: .04, hold: i === 3 ? 1 : .2, d: i === 3 ? 2.4 : .6, echo: .5 }))); sample('bell', { v: .3, rate: .5, at: 1.3, echo: .6 }); },
     roar: o => { for (const k of [1, 1.03, .5]) tone(95 * k, { type: 'sawtooth', to: 42, d: 1.6, a: .15, hold: .5, v: .2, low: 700, wob: 17, deep: .09, echo: .4 }); noise({ f: 800, to: 150, d: 1.8, a: .2, v: .35, echo: .4 }); sample('creak', { v: .7, rate: .4 }); }
   };
-  const GAP = { hit: .045, pop: .04, step: .1, gem: .03, crit: .08, shotbees: .12, swing: .12, over: .04, bang: .07, heal: .5 };
+  const GAP = { hit: .08, pop: .07, bark: .09, knock: .08, shotbow: .09, shotrock: .09, step: .1, gem: .03, crit: .08, shotbees: .12, swing: .12, over: .04, bang: .07, heal: .5 };
+  const WEAPON = /^(shot|boomer|bang|zap|hit|crit|knock|bark|pop|swing)/;
   let gemN = 0, gemT = 0, lately = 0;
   /* at: { v, pan } from the game, how far away and on which side it happens */
   function play(id, at, x) {
     if (!ready || off || ac.state !== 'running' && !ac.startRendering) return; const t = ac.currentTime, f = FX[id] || (id.startsWith('shot') && FX.shot); if (!f || t - (last[id] ?? -9) < (GAP[id] ?? .05)) return; if (at && at.v < .03) return;
-    lately = Math.max(0, lately - (t - (play.t || t)) * 24); play.t = t; if (lately > 14 && /^(hit|pop|shot|knock|bark)/.test(id)) return; lately++; last[id] = t; if (id === 'gem') { gemN = t - gemT < .7 ? gemN + 1 : 0; gemT = t; x = gemN; } f(at || { v: 1 }, x);
+    lately = Math.max(0, lately - (t - (play.t || t)) * 24); play.t = t; if (lately > 14 && /^(hit|pop|shot|knock|bark)/.test(id)) return; lately++; last[id] = t; if (id === 'gem') { gemN = t - gemT < .7 ? gemN + 1 : 0; gemT = t; x = gemN; } const o = { ...(at || { v: 1 }) }; if (WEAPON.test(id)) { o.bus = wep; o.v /= 1 + lately * .14; /* the more at once, the quieter each */ } f(o, x);
   }
 
   /* ---------- music ---------- */
@@ -94,10 +98,11 @@ const Sound = (() => {
 
   /* squared, so that the middle of the slider is a quiet background */
   const musicLevel = () => off ? 0 : .7 * vol.mus ** 2;
-  function volumes() { if (!ac) return; const t = ac.currentTime; fx.gain.setTargetAtTime(off ? 0 : vol.fx, t, .03); amb.gain.setTargetAtTime(off ? 0 : vol.fx, t, .03); mus.gain.setTargetAtTime(musicLevel(), t, .05); }
+  const fxLevel = () => off ? 0 : .45 * vol.fx ** 2, wepLevel = () => off ? 0 : .8 * vol.wep ** 2;
+  function volumes() { if (!ac) return; const t = ac.currentTime; fx.gain.setTargetAtTime(fxLevel(), t, .03); amb.gain.setTargetAtTime(fxLevel(), t, .03); wep.gain.setTargetAtTime(wepLevel(), t, .03); mus.gain.setTargetAtTime(musicLevel(), t, .05); }
   async function build(ctx) {
     ac = ctx; master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.knee.value = 12; master.ratio.value = 5; master.attack.value = .004; master.release.value = .18; const end = gainNode(.95, ac.destination); master.connect(end);
-    fx = gainNode(off ? 0 : vol.fx, master); amb = gainNode(off ? 0 : vol.fx, master); mus = gainNode(musicLevel(), master); musLow = ac.createBiquadFilter(); musLow.type = 'lowpass'; musLow.frequency.value = 16000; musLow.connect(mus);
+    fx = gainNode(fxLevel(), master); amb = gainNode(fxLevel(), master); wep = gainNode(wepLevel(), master); mus = gainNode(musicLevel(), master); musLow = ac.createBiquadFilter(); musLow.type = 'lowpass'; musLow.frequency.value = 16000; musLow.connect(mus);
     const sr = ac.sampleRate; noiseBuf = ac.createBuffer(1, sr * 2, sr); { const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; }
     /* echo of a valley */ const conv = ac.createConvolver(), ir = ac.createBuffer(2, Math.floor(sr * 1.9), sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let q = 0; for (let i = 0; i < d.length; i++) { const u = i / d.length; q += ((R() * 2 - 1) - q) * (.6 - u * .5); d[i] = q * (1 - u) ** 3.2 * (i < sr * .012 ? 0 : 1); } } conv.buffer = ir; echo = ac.createGain(); echo.connect(conv); conv.connect(gainNode(.9, fx)); /* the echo of the music has its own way, so that each slider also turns down its echo */ const conv2 = ac.createConvolver(); conv2.buffer = ir; musEcho = ac.createGain(); musEcho.connect(conv2); conv2.connect(gainNode(.9, musLow));
     const loop = (type, f, q, to) => { const n = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf; n.loop = true; l.type = type; l.frequency.value = f; l.Q.value = q; g.gain.value = 0; n.connect(l).connect(g).connect(to); n.start(); return [g, l]; }; let wl; [wind, wl] = loop('bandpass', 420, .8, amb); [river] = loop('bandpass', 950, .5, amb); const w = ac.createOscillator(), wg = ac.createGain(); w.frequency.value = .09; wg.gain.value = 190; w.connect(wg).connect(wl.frequency); w.start();
@@ -106,7 +111,7 @@ const Sound = (() => {
   return {
     /* browsers allow sound only after a click or key */
     wake() { try { if (!ac) { build(new (window.AudioContext || window.webkitAudioContext)()).catch(() => {}); timer = setInterval(pump, 70); document.addEventListener('visibilitychange', () => { document.hidden ? ac.suspend() : ac.resume(); }); } if (ac.state === 'suspended' && !document.hidden) ac.resume(); } catch (e) {} },
-    play, scene, set(v) { if ('fx' in v) vol.fx = clampv(v.fx, 0, 1); if ('mus' in v) vol.mus = clampv(v.mus, 0, 1); if ('off' in v) off = v.off; volumes(); }, get vol() { return { ...vol }; }, get state() { return ac?.state; }, get ready() { return ready; },
-    /* for tests: render into any audio context */ build, names: () => Object.keys(FX), eighth, MOOD, mood(m, h = 0) { mood = m; next = null; step = 0; motif = null; heat = h; }, raw: id => FX[id]({ v: 1 }, .5)
+    play, scene, set(v) { if ('fx' in v) vol.fx = clampv(v.fx, 0, 1); if ('wep' in v) vol.wep = clampv(v.wep, 0, 1); if ('mus' in v) vol.mus = clampv(v.mus, 0, 1); if ('off' in v) off = v.off; volumes(); }, get vol() { return { ...vol }; }, get state() { return ac?.state; }, get ready() { return ready; },
+    /* for tests: render into any audio context */ build, names: () => Object.keys(FX), eighth, MOOD, mood(m, h = 0) { mood = m; next = null; step = 0; motif = null; heat = h; }, raw: id => FX[id]({ v: 1, ...(WEAPON.test(id) ? { bus: wep } : {}) }, .5)
   };
 })();

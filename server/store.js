@@ -12,7 +12,7 @@ const text = v => String(typeof v === 'string' ? v : '').replace(/[\u0000-\u001f
 const id = v => typeof v === 'string' && /^[a-z]{1,10}$/.test(v) ? v : '';
 const run = r => r && typeof r === 'object' && id(r.h) ? { at: int(r.at, 1e14), h: r.h, p: int(r.p, 1e7), k: int(r.k, 1e6), t: int(r.t, 1e5), hard: !!r.hard, won: !!r.won, m: id(r.m), mn: text(r.mn), bot: !!r.bot } : null;
 const runsOf = l => (Array.isArray(l) ? l.slice(0, 50) : []).map(run).filter(r => r && r.p).sort((a, b) => b.p - a.p).slice(0, 10);
-const settingsOf = o => ({ at: int(o.at, 1e14), hero: id(o.hero), best: int(o.best, 1e5), bestHard: int(o.bestHard, 1e5), hard: o.hard === true, slots: int(o.slots, 9), slotsOff: int(o.slotsOff, 255), acorns: int(o.acorns, 1e6), nick: text(o.nick), muted: o.muted === true, fx: part(o.fx, .8), music: part(o.music, .5), follow: o.follow === true, hop: o.hop === true });
+const settingsOf = o => ({ at: int(o.at, 1e14), hero: id(o.hero), best: int(o.best, 1e5), bestHard: int(o.bestHard, 1e5), hard: o.hard === true, slots: int(o.slots, 9), slotsOff: int(o.slotsOff, 255), acorns: int(o.acorns, 1e6), nick: text(o.nick), muted: o.muted === true, fx: part(o.fx, .7), wep: part(o.wep, .6), music: part(o.music, .5), follow: o.follow === true, hop: o.hop === true });
 
 export function openStore(dir) {
   mkdirSync(dir, { recursive: true }); const db = new DatabaseSync(`${dir}/game.db`);
