@@ -46,6 +46,17 @@ Backup:
 
     docker compose stop game && docker compose cp game:/data ./backup && docker compose start game
 
+## Game logs
+
+Off by default. With a secret the server collects one log per game and player: heroes, cards, health, damage, monsters, frames per second and the name of the graphics card, but no player names. The newest 3000 are kept in the same database. Players can switch it off for themselves in the settings.
+
+    echo LOG_KEY=$(openssl rand -hex 24) >> .env
+    docker compose up -d
+
+The secret stays on the server and is never sent to a browser. It is needed to read the logs, 100 at a time:
+
+    curl -H "Authorization: Bearer $LOG_KEY" 'https://game.example.com/api/logs?after=0'
+
 ## Update
 
     docker compose up -d

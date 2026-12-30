@@ -32,7 +32,8 @@ const Sound = (() => {
     knock: o => sample('w_stone', { ...o, v: .3 * o.v, rate: .85, vary: .18 }), bark: o => sample('w_wood', { ...o, v: .32 * o.v, rate: .9, vary: .15 }),
     pop: o => { sample('w_hit', { ...o, v: .26 * o.v, rate: .72, low: 1800 }); sample('w_throw', { ...o, v: .1 * o.v, rate: .6, low: 2200 }); },
     fall: o => { sample('w_blast', { ...o, rate: .8, v: .32 * o.v, low: 2600 }); sample('w_fall', { ...o, v: .5 * o.v, at: .05 }); sample('w_fall', { ...o, v: .45 * o.v, at: .32, rate: .85 }); },
-    gem: (o, n) => { const s = [74, 77, 79, 81, 84, 86, 89, 91][Math.floor(n || 0) % 8]; tone(hz(s), { v: .07, d: .3, echo: .25 }); tone(hz(s) * 3, { v: .018, d: .12 }); sample('glass', { v: .05, rate: 1.7 }); },
+    // n: which crystal, 0 blue to 3 red: the better, the more notes
+    gem: (o, n) => { const i = Math.min(3, Math.floor(n || 0)); [[79], [79, 84], [77, 81, 86], [74, 81, 86, 93]][i].forEach((s, k) => { tone(hz(s), { at: k * .055, v: .06 + i * .008, d: .28 + i * .12, echo: .25 }); tone(hz(s) * 3, { at: k * .055, v: .016, d: .12 }); }); sample('glass', { v: .05 + i * .03, rate: 1.7 - i * .15 }); },
     ouch: o => { sample('smash', { v: .6, rate: .85 }); sample('thud', { v: .5 }); tone(190, { type: 'triangle', to: 70, d: .25, v: .2 }); },
     jump: o => { sample('cloth', { v: .22, rate: 1.5, cut: .18 }); noise({ type: 'bandpass', f: 380, to: 900, d: .16, v: .09, q: 1.2 }); }, land: o => { sample('grass', { v: .4, rate: .8 }); sample('soft', { v: .22, rate: .8 }); },
     step: o => sample('grass', { v: .15, vary: .14 }), splash: o => { noise({ type: 'bandpass', f: 1300, to: 500, d: .22, v: .13, q: .8 }); tone(vary(420, .3), { to: 800, d: .08, v: .03 }); },

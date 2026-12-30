@@ -8,6 +8,8 @@ import { WebSocketServer } from 'ws';
 import { openStore } from './store.js';
 
 const PORT = +process.env.PORT || 8080, DIR = process.env.GAME_DIR || '/app/game', VERSION = readVersion();
+// Game logs are collected only with a secret of at least 24 characters. Reading them needs it; it is never sent to a browser.
+const LOG_KEY = process.env.LOG_KEY || '', LOGS = LOG_KEY.length >= 24; if (LOG_KEY && !LOGS) console.error('LOG_KEY is too short (at least 24 characters), so no game logs are collected.');
 const MAX_ROOMS = 200, MAX_IN_ROOM = 5, MAX_PER_ADDRESS = 20, MAX_MESSAGE = 32 * 1024, MAX_PER_SECOND = 60;
 function readVersion() { try { return readFileSync('/app/version', 'utf8').trim() || 'dev'; } catch { return 'dev'; } }
 
@@ -19,10 +21,10 @@ put('/three.min.js', 'text/javascript; charset=utf-8', readFileSync(new URL('./n
 put('/', 'text/html; charset=utf-8', Buffer.from(readFileSync(`${DIR}/index.html`, 'utf8')
   .replace('Version dev', `Version ${VERSION}`)
   .replace(/src="([a-z]+\.js)"/g, `src="$1?v=${VERSION}"`)
-  .replace(/<script src="https:\/\/cdnjs[^"]*three\.min\.js"[^>]*>/, '<script>window.OWN_SERVER = true</script><script src="three.min.js">')), 'no-cache');
+  .replace(/<script src="https:\/\/cdnjs[^"]*three\.min\.js"[^>]*>/, `<script>window.OWN_SERVER = true${LOGS ? '; window.RUN_LOGS = true' : ''}</script><script src="three.min.js">`)), 'no-cache');
 files.set('/index.html', files.get('/'));
 
-let store = null; try { store = openStore(process.env.DATA_DIR || '/data'); } catch (e) { console.error(`The database cannot be opened, so scores and settings stay in the browsers: ${e.message}`); }
+let store = null; try { store = openStore(process.env.DATA_DIR || '/data', LOGS ? LOG_KEY : ''); } catch (e) { console.error(`The database cannot be opened, so scores and settings stay in the browsers: ${e.message}`); }
 /* a proxy on this machine or network tells the real address; anybody else is taken at their own */
 const addressOf = q => { const from = q.socket.remoteAddress || ''; return /^(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1$|^f[cd]/i.test(from) && q.headers['x-forwarded-for']?.split(',').pop().trim() || from; };
 

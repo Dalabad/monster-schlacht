@@ -2,7 +2,19 @@
 const SUN = [55, 48, 36]; // where the sunlight comes from
 const HX = 3, Q3 = Math.sqrt(3), STEP = 1.6, DIR = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 const SKY = { haze: '#83cdd0', abyss: '#3a6fb0', low: '#27478c' };
-const col = c => new THREE.Color(c), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// The looks of the valleys. The first is the one painted in this file: a blue forest in the morning. The others swap its colours: autumn at dusk, then snow. After that they take turns.
+const LOOKS = [{ haze: '#83cdd0', abyss: '#3a6fb0', low: '#27478c', sun: '#ffd2a0', air: '#a9d4ff', soil: '#7a6a72', chart: [20, 110, 110, 215, 135, 100] },
+  { haze: '#dba28f', abyss: '#6a4a78', low: '#3a2a58', sun: '#ffb277', air: '#cbb4e6', soil: '#80604f', chart: [118, 84, 44, 122, 118, 96],
+    swap: { '#1f9f90': '#a8863a', '#26ab93': '#b8933e', '#17917f': '#987830', '#8fd6a0': '#e2c468', '#9a665c': '#75564c', '#a8736a': '#836257', '#127378': '#86652a', '#7a4a44': '#5d3a34', '#4a3f63': '#5a434a', '#352d50': '#3e2d37',
+      '#4b3550': '#43302c', '#2454a0': '#9c3a24', '#2a5dac': '#b84a26', '#3269ba': '#cf6229', '#3b78c8': '#e08a36', '#2b63b0': '#c4552a', '#3cc4a4': '#dcab44', '#ffb79c': '#f1e6ff', '#3f8f78': '#9a7a3a', '#6a6b86': '#75666e', '#5a5b78': '#63545e', '#7b7c98': '#87767c', '#64657f': '#6d5e68',
+      '#2fae98': '#4a4a8c', '#7fcbb2': '#9a6aa0', '#f3b09c': '#f0936a', '#ffd0b6': '#ffc27a', '#fff6e2': '#ffe9b8', '#ffd3cd': '#ffb9a0', '#a9d9d6': '#c98f9c', '#7cc4c9': '#a26f8c', '#64b4c2': '#7d5579' } },
+  // snow on a clear morning
+  { haze: '#b3cfe0', abyss: '#4a6a98', low: '#2a3f6a', sun: '#ffe6cc', air: '#bcd4f4', soil: '#6d7690', chart: [128, 156, 180, 116, 94, 74],
+    swap: { '#1f9f90': '#9db8c8', '#26ab93': '#a9c3d1', '#17917f': '#90acbe', '#8fd6a0': '#d3e4ec', '#9a665c': '#716f84', '#a8736a': '#7d7b90', '#127378': '#7899ae', '#7a4a44': '#50526c', '#4a3f63': '#4b5676', '#352d50': '#363e5a',
+      '#4b3550': '#453a48', '#2454a0': '#2c6078', '#2a5dac': '#4f889e', '#3269ba': '#93bccb', '#3b78c8': '#dcedf4', '#2b63b0': '#6fa2b6', '#3cc4a4': '#cfe2ea', '#ffb79c': '#9fd8ff', '#3f8f78': '#dcebf2', '#6a6b86': '#66708e', '#5a5b78': '#566080', '#7b7c98': '#7a86a4', '#64657f': '#606a88',
+      '#2fae98': '#27508c', '#7fcbb2': '#5f93c4', '#f3b09c': '#b4d2e8', '#ffd0b6': '#ecf4f8', '#ffd3cd': '#f4f9fc', '#a9d9d6': '#cfe0ea', '#7cc4c9': '#a4c0d4', '#64b4c2': '#83a2be' } }];
+let look = 0, swap = null; const setLook = n => { look = n; Object.assign(SKY, LOOKS[n]); }, dye = c => LOOKS[look].swap?.[c] || c;
+const col = c => new THREE.Color(swap?.[c] || c), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash0 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const hash = hash0; // pictures and textures always look the same
 function noise0(x, z) { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; }
@@ -11,7 +23,8 @@ const key = (q, r) => (q + 500) * 1000 + r + 500;
 const corner = i => [Math.cos(i * PI / 3) * HX, Math.sin(i * PI / 3) * HX];
 
 /* Every seed gives another map: hills, river, paths, trees and places. The same seed gives the same map on both players' screens. Returns null when a seed leaves too little room. */
-function makeMap(diam, top, real, seed = 1) {
+function makeMap(...a) { swap = LOOKS[look].swap; try { return growMap(...a); } finally { swap = null; } }
+function growMap(diam, top, real, seed = 1) {
   const rs = k => hash0(seed % 9973 + k * 1.37, Math.floor(seed / 9973) % 9973 + k), ox = Math.floor(rs(1) * 900), oz = Math.floor(rs(2) * 900), hash = (a, b) => hash0(a + ox, b + oz), noise = (x, z) => noise0(x + ox, z + oz);
   const R = diam / 2, tiles = new Map(), n = Math.ceil(R / HX), levels = Math.round(top / STEP);
   const ra = rs(5) * 2 * PI, riv = [Math.cos(ra), Math.sin(ra), rs(7) * 2 * PI, 8 + rs(6) * 14], toRiver = (x, z) => Math.abs(x * riv[0] + z * riv[1] + 8 - Math.sin((z * riv[0] - x * riv[1]) * .035 + riv[2]) * riv[3]);
@@ -127,15 +140,17 @@ function makeMap(diam, top, real, seed = 1) {
       q.vertexShader = 'uniform vec3 seen[3];varying float vSee;float hides(vec3 t,vec3 h,float w){vec2 a=seen[2].xz,d=h.xz-a;float u=clamp(dot(t.xz-a,d)/max(dot(d,d),.01),0.,1.);return 1.-smoothstep(w,w+1.3,length(t.xz-a-d*u));}\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 root=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float w=1.75*length(instanceMatrix[0].xyz);vSee=.8*max(max(hides(root,seen[0],w),hides(root,seen[1],w)),1.-smoothstep(w+1.4,w+3.,distance(root.xz,seen[2].xz)));vSee=max(vSee,1.-smoothstep(w,w+1.2,distance(root.xz,seen[2].xz)));');
       q.fragmentShader = 'varying float vSee;\n' + q.fragmentShader.replace('void main() {', 'void main() {\nif(vSee>.01){vec2 f=mod(floor(gl_FragCoord.xy),4.);vec2 h=mod(f,2.),k=floor(f/2.);float b=(4.*mod(2.*h.x+3.*h.y,4.)+mod(2.*k.x+3.*k.y,4.)+.5)/16.;if(b<vSee)discard;}');
     };
+    /* the same trees with a fraction of the triangles, for those far away */
+    const FAR = { fir: merged([[cone(1.6, 2.1, 6), '#2454a0', M(0, 2, 0)], [cone(1.3, 1.9, 6), '#2a5dac', M(.05, 3.1, 0, 0, .5)], [cone(.98, 1.7, 5), '#3269ba', M(0, 4.1, .04, 0, 1)], [cone(.62, 1.5, 5), '#3b78c8', M(0, 5.05, 0, 0, 1.6)]]), young: merged([[cone(.94, 1.4, 5), '#2b63b0', M(0, 1.2, 0)], [cone(.65, 1.3, 5), '#3b78c8', M(0, 1.95, 0, 0, .5)]]) };
     const cells = [], size = 48, far = { grass: 55, flower: 55, stump: 90, rock: 120 };
     for (const k in G) { const by = {}; for (const a of put[k]) { const e = a.elements, id = Math.floor(e[12] / size) + ',' + Math.floor(e[14] / size); (by[id] = by[id] || []).push(a); }
-      for (const id in by) { const l = by[id], g = new THREE.BufferGeometry(); for (const n in G[k].attributes) g.setAttribute(n, G[k].attributes[n]); const b = new THREE.Box3(); l.forEach(a => b.expandByPoint(V(a.elements[12], a.elements[13], a.elements[14]))); g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 8; const m = new THREE.InstancedMesh(g, k === 'fir' || k === 'young' ? treeMat : mat, l.length); l.forEach((a, i) => m.setMatrixAt(i, a)); m.castShadow = !['grass', 'flower'].includes(k); m.receiveShadow = true; group.add(m); cells.push({ m, c: g.boundingSphere.center, r: g.boundingSphere.radius, far: far[k] || 175 }); } }
+      for (const id in by) { const l = by[id], g = new THREE.BufferGeometry(); for (const n in G[k].attributes) g.setAttribute(n, G[k].attributes[n]); const b = new THREE.Box3(); l.forEach(a => b.expandByPoint(V(a.elements[12], a.elements[13], a.elements[14]))); g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 8; let lo = null; if (FAR[k]) { lo = new THREE.BufferGeometry(); for (const n in FAR[k].attributes) lo.setAttribute(n, FAR[k].attributes[n]); lo.boundingSphere = g.boundingSphere; } const m = new THREE.InstancedMesh(g, k === 'fir' || k === 'young' ? treeMat : mat, l.length); l.forEach((a, i) => m.setMatrixAt(i, a)); m.castShadow = !['grass', 'flower'].includes(k); m.receiveShadow = true; group.add(m); cells.push({ m, c: g.boundingSphere.center, r: g.boundingSphere.radius, far: far[k] || 175, hi: g, lo }); } }
     return { trees: put.fir.length + put.young.length, towers: put.tower.length, cells, beams };
   }
   function blocked(x, z, r) { const t = tileAt(x, z); if (!t) return null; for (let i = -1; i < 6; i++) { const u = i < 0 ? t : nb(t, i), l = u && solid.get(u); if (l) for (const s of l) if (!s.off && Math.hypot(x - s[0], z - s[1]) < s[2] + r) return s; } return null; }
-  function chart(cv) { const x = cv.getContext('2d'), k = cv.width / (diam * 1.1); x.clearRect(0, 0, cv.width, cv.height); for (const t of tiles.values()) { const f = clamp(t.lv / levels, 0, 1); x.fillStyle = t.river ? '#2cc3da' : t.path ? '#e0a48f' : `rgb(${20 + f * 215},${110 + f * 135},${110 + f * 100})`; x.beginPath(); for (let i = 0; i < 6; i++) { const [a, b] = corner(i); x.lineTo(cv.width / 2 + (t.x + a * 1.08) * k, cv.height / 2 + (t.z + b * 1.08) * k); } x.fill(); } return k; }
+  function chart(cv) { const x = cv.getContext('2d'), k = cv.width / (diam * 1.1); x.clearRect(0, 0, cv.width, cv.height); for (const t of tiles.values()) { const f = clamp(t.lv / levels, 0, 1); x.fillStyle = t.river ? '#2cc3da' : t.path ? '#e0a48f' : (([a, b, c, u, v, w]) => `rgb(${a + f * u},${b + f * v},${c + f * w})`)(LOOKS[look].chart); x.beginPath(); for (let i = 0; i < 6; i++) { const [a, b] = corner(i); x.lineTo(cv.width / 2 + (t.x + a * 1.08) * k, cv.height / 2 + (t.z + b * 1.08) * k); } x.fill(); } return k; }
   let max = 0; for (const t of tiles.values()) max = Math.max(max, t.y);
-  return { seed, seen, group, tiles, ground, tileAt, blocked, nb, chart, peaks, places, R, diam, max, spots, cull(x, z) { for (const c of spots.cells) c.m.visible = Math.hypot(c.c.x - x, c.c.z - z) - c.r < c.far; }, dispose() { group.traverse(o => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); o.material?.dispose?.(); }); } };
+  return { seed, seen, group, tiles, ground, tileAt, blocked, nb, chart, peaks, places, R, diam, max, spots, cull(x, z, view = 1) { for (const c of spots.cells) { const l = Math.hypot(c.c.x - x, c.c.z - z) - c.r; c.m.visible = l < c.far * view; if (c.lo) c.m.geometry = l > 34 * view ? c.lo : c.hi; } }, dispose() { for (const c of spots.cells) { c.hi.dispose(); c.lo?.dispose(); } group.traverse(o => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); o.material?.dispose?.(); }); } };
 }
 
 let rip = null;
@@ -181,12 +196,12 @@ void main(){
 
 function skyDome() {
   const cv = document.createElement('canvas'), w = cv.width = 2048, h = cv.height = 1024, x = cv.getContext('2d'), hz = h * .5; let g = x.createLinearGradient(0, h * .12, 0, hz);
-  ['#2fae98', '#7fcbb2', '#f3b09c', '#ffd0b6'].forEach((c, i) => g.addColorStop([0, .45, .8, 1][i], c)); x.fillStyle = g; x.fillRect(0, 0, w, hz);
+  ['#2fae98', '#7fcbb2', '#f3b09c', '#ffd0b6'].forEach((c, i) => g.addColorStop([0, .45, .8, 1][i], dye(c))); x.fillStyle = g; x.fillRect(0, 0, w, hz);
   const wrap = f => { f(0); f(w); f(-w); }, sx = w * .62, sy = h * .3;
-  g = x.createRadialGradient(sx, sy, 20, sx, sy, 330); g.addColorStop(0, 'rgba(255,236,205,.75)'); g.addColorStop(1, 'rgba(255,200,170,0)'); x.fillStyle = g; x.fillRect(0, 0, w, hz); x.fillStyle = '#fff6e2'; x.beginPath(); x.arc(sx, sy, 38, 0, 7); x.fill();
-  x.fillStyle = '#ffd3cd'; for (let c = 0; c < 6; c++) wrap(o => { const cx = c * w / 6 + hash(c, 1) * 160 + o, cy = h * (.43 + hash(c, 2) * .03); for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(cx + i * 26, cy - Math.sin(i / 8 * PI) * 38, 24 + hash(i, c) * 22, 0, 7); x.fill(); } });
+  g = x.createRadialGradient(sx, sy, 20, sx, sy, 330); g.addColorStop(0, 'rgba(255,236,205,.75)'); g.addColorStop(1, 'rgba(255,200,170,0)'); x.fillStyle = g; x.fillRect(0, 0, w, hz); x.fillStyle = dye('#fff6e2'); x.beginPath(); x.arc(sx, sy, 38, 0, 7); x.fill();
+  x.fillStyle = dye('#ffd3cd'); for (let c = 0; c < 6; c++) wrap(o => { const cx = c * w / 6 + hash(c, 1) * 160 + o, cy = h * (.43 + hash(c, 2) * .03); for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(cx + i * 26, cy - Math.sin(i / 8 * PI) * 38, 24 + hash(i, c) * 22, 0, 7); x.fill(); } });
   x.strokeStyle = 'rgba(255,240,232,.8)'; x.lineCap = 'round'; for (let i = 0; i < 26; i++) wrap(o => { const a = hash(i, 5) * w + o, b = h * (.16 + hash(i, 6) * .24), l = 70 + hash(i, 7) * 190; x.lineWidth = 1.5 + hash(i, 8) * 4; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + l * .5, b - l * .06, a + l, b - l * .16); x.stroke(); });
-  [['#a9d9d6', 105, 7], ['#7cc4c9', 70, 11], ['#64b4c2', 42, 17]].forEach(([c, a, n], j) => { x.fillStyle = c; for (let i = 0; i < n; i++) wrap(o => { const cx = (i + hash(i, j)) * w / n + o, ph = a * (.6 + hash(i, j + 3) * .6), b = w / n * .8; x.beginPath(); x.moveTo(cx - b, hz + 6); x.lineTo(cx - b * .4, hz - ph * .55); x.lineTo(cx - 6, hz - ph); x.lineTo(cx + 10, hz - ph * .94); x.lineTo(cx + b * .5, hz - ph * .4); x.lineTo(cx + b, hz + 6); x.fill(); }); });
+  [['#a9d9d6', 105, 7], ['#7cc4c9', 70, 11], ['#64b4c2', 42, 17]].forEach(([c, a, n], j) => { x.fillStyle = dye(c); for (let i = 0; i < n; i++) wrap(o => { const cx = (i + hash(i, j)) * w / n + o, ph = a * (.6 + hash(i, j + 3) * .6), b = w / n * .8; x.beginPath(); x.moveTo(cx - b, hz + 6); x.lineTo(cx - b * .4, hz - ph * .55); x.lineTo(cx - 6, hz - ph); x.lineTo(cx + 10, hz - ph * .94); x.lineTo(cx + b * .5, hz - ph * .4); x.lineTo(cx + b, hz + 6); x.fill(); }); });
   g = x.createLinearGradient(0, hz, 0, h * .8); g.addColorStop(0, SKY.haze); g.addColorStop(.35, SKY.abyss); g.addColorStop(1, SKY.low); x.fillStyle = g; x.fillRect(0, hz, w, h);
   const m = new THREE.Mesh(new THREE.SphereGeometry(500, 40, 24), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.BackSide, fog: false, depthWrite: false })); m.renderOrder = -1; m.frustumCulled = false; return m;
 }

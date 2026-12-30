@@ -13,6 +13,7 @@ const Own = {
   // several changes in a row are sent once. Nothing is sent before the server's state is known, so it is never overwritten blindly.
   push(settings) { this.next = settings; clearTimeout(this.timer); if (this.on() && this.loaded) this.timer = setTimeout(() => this.flush(), 700); },
   flush(last) { clearTimeout(this.timer); const s = this.next; if (!s || !this.loaded) return; this.next = null; this.ask('PUT', { settings: s }, this.code, last && { keepalive: true }).then(p => { this.id = p?.id || this.id; }, () => { this.next ||= s; if (!last) this.timer = setTimeout(() => this.flush(), 15000); }); },
+  log(o) { if (!this.on()) return; const body = JSON.stringify(o); fetch('api/log', { method: 'POST', headers: { Authorization: 'Player ' + this.code, 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {}); },
   // the same calls as claude.ai's database, as far as the leaderboard needs them
   db: {
     doc: () => ({ get: async () => { const p = await Own.ask('GET'); if (p) Own.id = Board.id = p.id; return { data: () => p }; }, set: async d => { const p = await Own.ask('PUT', d); Own.id = Board.id = p.id; Own.again?.(); } }),
