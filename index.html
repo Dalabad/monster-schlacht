@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Monster Schlacht</title>
-<meta name="claude:search" content="A two-player co-op monster survival game in 3D, in the genre of Megabonk and Vampire Survivors. Pick an animal hero, run over a hilly low-poly forest island, fight growing swarms with automatic weapons, choose an upgrade at each level and beat the boss. Play alone, with a computer partner, or online with a game code. Works with keyboard and mouse or touch.">
+<meta name="claude:search" content="A two-player co-op monster survival game in 3D, in the genre of Megabonk and Vampire Survivors. Pick an animal hero, run over a hilly low-poly forest island, clear monster nests with automatic weapons, collect coins for chests and traders, choose upgrades and beat the boss. Play alone, with a computer partner, or online with a game code. Works with keyboard and mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Londrina+Solid:wght@400;900&display=swap">
 <style>
@@ -21,14 +21,17 @@ canvas{display:block}
 #xp{position:absolute;left:0;right:0;top:0;height:10px;background:#0b2530b0}#xp i{display:block;height:100%;width:0;background:#7dffe0}
 #top{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 0 #0008}
 #time{font-size:36px}#lvl{font-weight:700}
-#bars{position:absolute;left:12px;top:20px;width:clamp(130px,24vw,230px);display:grid;gap:8px}
+#side{position:absolute;left:12px;top:20px;width:clamp(130px,24vw,230px);display:grid;gap:8px;justify-items:start}#bars{width:100%;display:grid;gap:8px}
+.bar small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-top:5px;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#coins{background:#ffd24a;color:#3a2408;border-radius:10px;padding:4px 11px;font-weight:700;font-variant-numeric:tabular-nums}
 .bar{background:#0b2530d9;border-radius:10px;padding:5px 9px 8px;font-weight:700;font-size:14px}
 .bar div{height:9px;border-radius:5px;background:#0008;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%}
 #mini{position:absolute;right:12px;top:20px;width:clamp(92px,15vw,150px);aspect-ratio:1;border-radius:50%;background:#0b2530b0}
 #btns{position:absolute;right:12px;top:calc(28px + clamp(92px,15vw,150px));display:grid;gap:8px;pointer-events:auto}
 #btns button{padding:0 12px;font-size:14px}
-#gear{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:min(46vw,420px)}
-#gear span{background:#0b2530d9;border-radius:9px;padding:4px 9px;font-size:14px;font-weight:600}
+#gear{position:absolute;left:12px;bottom:12px;display:grid;gap:6px;max-width:min(40vw,440px)}#gear div{display:flex;flex-wrap:wrap;gap:5px}
+#gear span{border-radius:9px;padding:4px 9px;font-size:14px;font-weight:600;line-height:1.25}#gear .s{background:#0f6260f0}#gear em{font-style:normal;color:#a8fff0}#gear i{display:flex;gap:3px;margin-top:3px}#gear b{width:9px;height:5px;border-radius:2px;background:#3a1a1c38}#gear b.on{background:#3a1a1c}
+.cd button:disabled{opacity:.55;cursor:default}#leave{justify-self:center;min-width:200px}
 #boost{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px}#boost span{color:#241014;border-radius:12px;padding:7px 14px;font-weight:700;white-space:nowrap}
 #msg{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:min(80vw,460px);text-align:center;background:#0b2530d9;border-radius:12px;padding:9px 16px;font-weight:600}
 #boss{position:absolute;left:50%;top:88px;transform:translateX(-50%);width:min(56vw,460px);text-align:center;font-weight:700;text-shadow:0 2px 0 #0008}#boss div{height:14px;border-radius:7px;background:#0b2530d9;overflow:hidden}#boss i{display:block;height:100%;background:#ff5a3c}
@@ -57,24 +60,24 @@ canvas{display:block}
 .box{place-content:center;justify-items:center;gap:14px;background:#0b2530c8;padding:20px;text-align:center}
 .box button{min-width:220px}
 #load{place-content:center;background:#0e4456;font:900 34px "Londrina Solid",Impact,sans-serif}
-@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#bars{width:112px}#msg{top:33%}.cd{width:104px}.cd>button:first-child{min-height:150px;padding:8px 5px}.cd h3{font-size:20px}#deck{gap:7px}#gear{max-width:60vw}#boost{bottom:120px}#boss{top:128px}}
+@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#side{width:124px}#msg{top:33%}.cd{width:104px}.cd>button:first-child{min-height:150px;padding:8px 5px}.cd h3{font-size:20px}#deck{gap:7px}#gear{max-width:calc(100vw - 136px)}#gear span{font-size:13px;padding:3px 7px}.bar small{font-size:13px}#boost{bottom:120px}#boss{top:128px}}
 @media(max-height:480px){#menu h1{font-size:34px}#menu .sub{display:none}#heroes{grid-template-columns:repeat(6,minmax(0,1fr))}#heroes small{display:none}.cd>button:first-child{min-height:104px}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <div id="hud" hidden>
 <div id="xp"><i></i></div><div id="top"><div id="time" class="big">0:00</div><div id="lvl">Level 1</div></div>
-<div id="bars"></div><canvas id="mini" width="220" height="220"></canvas>
+<div id="side"><div id="bars"></div><div id="coins"></div></div><canvas id="mini" width="220" height="220"></canvas>
 <div id="btns"><button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button></div>
 <div id="boss" hidden>The Hollow Fir<div><i></i></div></div><p id="msg" hidden role="status"></p><div id="boost" hidden></div><div id="gear"></div>
 <div id="stick" hidden><i></i></div><button id="jump" class="go" hidden>Jump</button></div>
-<div id="menu" class="over" hidden><div><h1>Monster Schlacht</h1><p class="sub">Survive eight minutes, then cut down the Hollow Fir.</p></div>
+<div id="menu" class="over" hidden><div><h1>Monster Schlacht</h1><p class="sub">Clear monster nests, spend your coins on upgrades, and cut down the Hollow Fir after eight minutes.</p></div>
 <div id="pick"><div id="heroes" role="group" aria-label="Choose your hero"></div><p id="about"></p>
 <div class="row" id="modes"><button class="go" data-m="bot">With computer partner</button><button class="alt" data-m="solo">Alone</button><button class="alt" data-m="online">Online with a friend</button></div>
 <div id="online" hidden></div></div></div>
-<div id="cards" class="over" hidden role="dialog" aria-label="Level up"><h2 id="ct">Level up</h2><div id="deck"></div><p id="cn" aria-live="polite"></p></div>
-<div id="stop" class="over box" hidden><h2>Paused</h2><p id="keys"></p><button class="go" id="resume">Keep playing</button><button class="alt" id="quit">Leave the run</button></div>
+<div id="cards" class="over" hidden role="dialog" aria-label="Level up"><h2 id="ct">Level up</h2><div id="deck"></div><p id="cn" aria-live="polite"></p><button class="alt" id="leave" hidden>Leave the stall</button></div>
+<div id="stop" class="over box" hidden><h2>Paused</h2><p id="keys"></p><p id="legend">On the map: red dots are nests, orange squares are chests, turquoise squares are shrines, white squares are traders.</p><button class="go" id="resume">Keep playing</button><button class="alt" id="quit">Leave the run</button></div>
 <div id="end" class="over box" hidden><h2 id="et"></h2><p id="es"></p><button class="go" id="again">Back to the heroes</button></div>
 <div id="load" class="over">Growing the forest…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="heroes.js"></script><script src="map.js"></script><script src="data.js"></script><script src="net.js"></script><script src="game.js"></script>
+<script src="heroes.js"></script><script src="map.js"></script><script src="data.js"></script><script src="net.js"></script><script src="fx.js"></script><script src="game.js"></script>
 </body></html>

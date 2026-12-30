@@ -35,6 +35,14 @@ function makeMap(diam, top, real) {
   function tileAt(x, z) { const q = 2 / 3 * x / HX, r = (-x / 3 + Q3 / 3 * z) / HX; let a = Math.round(q), b = Math.round(r); const c = Math.round(-q - r), da = Math.abs(a - q), db = Math.abs(b - r), dc = Math.abs(c + q + r); if (da > db && da > dc) a = -b - c; else if (db > dc) b = -a - c; return tiles.get(key(a, b)); }
   function ground(x, z) { const t = tileAt(x, z); if (!t) return null; if (!t.path) return t.y; const dx = x - t.x, dz = z - t.z; let a = Math.atan2(dz, dx); if (a < 0) a += 2 * PI; const i = Math.min(5, Math.floor(a / (PI / 3))), [ax, az] = corner(i), [bx, bz] = corner(i + 1), D = ax * bz - bx * az, u = (dx * bz - bx * dz) / D, v = (ax * dz - dx * az) / D; return t.y + u * (t.c[i] - t.y) + v * (t.c[(i + 1) % 6] - t.y); }
   const group = new THREE.Group(), solid = new Map(), solids = (t, x, z, r) => { if (!solid.has(t)) solid.set(t, []); solid.get(t).push([x, z, r]); };
+  /* fixed places for the run; the same on both players' screens. Their tiles stay free of trees and rocks. */
+  const places = { nest: [], chest: [], shop: [], shrine: [] }; {
+    const all = [], free = [...tiles.values()].filter(t => !t.river && !t.path && !t.clear && [0, 1, 2, 3, 4, 5].filter(i => { const u = nb(t, i); return u && !u.river && Math.abs(u.lv - t.lv) < 2; }).length > 4).sort((a, b) => hash(a.q + 11, a.r + 5) - hash(b.q + 11, b.r + 5));
+    const put = (kind, n, own, other, min, max) => { for (const t of free) { if (places[kind].length >= n) return; if (t.d < min || t.d > max || all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === kind ? own : other))) continue; const o = { kind, x: t.x, z: t.z, t }; t.clear = 1; all.push(o); places[kind].push(o); } };
+    put('nest', 1, 0, 0, 24, 32); put('shop', 3, R * .55, 18, 26, R * .62); put('shrine', 6, R * .38, 20, 34, R * .86); put('nest', 24, R * .24, 17, 40, R * .9); put('chest', 16, R * .2, 13, 14, R * .9);
+    for (const t of tiles.values()) if (all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === 'chest' ? 7 : 11.5))) t.open = 1; // clearing, so trees never hide a place
+    for (const o of all) if (o.kind !== 'nest') solids(o.t, o.x, o.z, { chest: .75, shop: 1.5, shrine: .7 }[o.kind]);
+  }
   buildTerrain(); const spots = decorate();
   function buildTerrain() {
     const p = [], c = [], tri = (a, b, d, ca, cb, cd) => { p.push(...a, ...b, ...d); for (const k of [ca, cb, cd]) c.push(k.r, k.g, k.b); };
@@ -85,9 +93,9 @@ function makeMap(diam, top, real) {
       const h = hash(t.q + 40, t.r + 7), forest = noise(t.x * .035 + 50, t.z * .035); if (t.river || t.clear) continue;
       const slot = i => { const a = i * 2.1 + t.n * 6, d = i ? 1.5 : .3; return [t.x + Math.cos(a) * d, t.z + Math.sin(a) * d]; };
       if (!t.path) {
-        if (t.d > 13 && (forest > .5 ? h < .62 : h < .13)) { const m = forest > .62 ? 1 + Math.floor(t.n * 2.6) : 1; for (let i = 0; i < m; i++) { const [x, z] = slot(i), s = .8 + hash(i, t.n) * .75, k = hash(t.n, i) > .78 ? 'young' : 'fir'; add(k, x, t.y, z, s, t.n * 9 + i); solids(t, x, z, .42 * s); } }
-        else if (t.d > 24 && h > .985 && t.lv < levels * .7) { add('tower', t.x, t.y, t.z, 1, t.n * 6); solids(t, t.x, t.z, 2.2); }
-        else if (h > .9) { const s = .6 + t.n * 1.1; add('rock', t.x, t.y, t.z, s, t.n * 6); solids(t, t.x, t.z, s * .85); }
+        if (!t.open && t.d > 13 && (forest > .5 ? h < .62 : h < .13)) { const m = forest > .62 ? 1 + Math.floor(t.n * 2.6) : 1; for (let i = 0; i < m; i++) { const [x, z] = slot(i), s = .8 + hash(i, t.n) * .75, k = hash(t.n, i) > .78 ? 'young' : 'fir'; add(k, x, t.y, z, s, t.n * 9 + i); solids(t, x, z, .42 * s); } }
+        else if (!t.open && t.d > 24 && h > .985 && t.lv < levels * .7) { add('tower', t.x, t.y, t.z, 1, t.n * 6); solids(t, t.x, t.z, 2.2); }
+        else if (!t.open && h > .9) { const s = .6 + t.n * 1.1; add('rock', t.x, t.y, t.z, s, t.n * 6); solids(t, t.x, t.z, s * .85); }
         else if (h > .87) add('stump', t.x + 1, t.y, t.z, .9, t.n);
         for (let i = 0; i < 3; i++) { const a = hash(i, t.n) * 6.3, d = .6 + hash(t.n, i) * 1.8; add(i === 2 && h > .6 ? 'flower' : 'grass', t.x + Math.cos(a) * d, t.y, t.z + Math.sin(a) * d, .8 + t.n * .5, a); }
       }
@@ -103,7 +111,7 @@ function makeMap(diam, top, real) {
   function blocked(x, z, r) { const t = tileAt(x, z); if (!t) return null; for (let i = -1; i < 6; i++) { const u = i < 0 ? t : nb(t, i), l = u && solid.get(u); if (l) for (const s of l) if (Math.hypot(x - s[0], z - s[1]) < s[2] + r) return s; } return null; }
   function chart(cv) { const x = cv.getContext('2d'), k = cv.width / (diam * 1.1); x.clearRect(0, 0, cv.width, cv.height); for (const t of tiles.values()) { const f = clamp(t.lv / levels, 0, 1); x.fillStyle = t.river ? '#2cc3da' : t.path ? '#e0a48f' : `rgb(${20 + f * 215},${110 + f * 135},${110 + f * 100})`; x.beginPath(); for (let i = 0; i < 6; i++) { const [a, b] = corner(i); x.lineTo(cv.width / 2 + (t.x + a * 1.08) * k, cv.height / 2 + (t.z + b * 1.08) * k); } x.fill(); } return k; }
   let max = 0; for (const t of tiles.values()) max = Math.max(max, t.y);
-  return { group, tiles, ground, tileAt, blocked, nb, chart, peaks, R, diam, max, spots, cull(x, z) { for (const c of spots.cells) c.m.visible = Math.hypot(c.c.x - x, c.c.z - z) - c.r < c.far; }, dispose() { group.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); } };
+  return { group, tiles, ground, tileAt, blocked, nb, chart, peaks, places, R, diam, max, spots, cull(x, z) { for (const c of spots.cells) c.m.visible = Math.hypot(c.c.x - x, c.c.z - z) - c.r < c.far; }, dispose() { group.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); } };
 }
 
 let rip = null;
