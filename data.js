@@ -3,17 +3,19 @@ const RUN_TIME = 480, SPEED = 9; // seconds until the boss, metres per second
 const HERO_STATS = { fox: { w: 'bow', hp: 85, sp: 1.14, jump: 11 }, bear: { w: 'axe', hp: 150, sp: .9, jump: 11 }, otter: { w: 'bubble', hp: 105, sp: 1.02, jump: 11 }, owl: { w: 'storm', hp: 75, sp: 1, jump: 12 }, hare: { w: 'spore', hp: 95, sp: 1.08, jump: 13.5 }, coon: { w: 'cannon', hp: 110, sp: .98, jump: 11 } };
 const HERO_TEXT = { fox: 'Fast and fragile', bear: 'Slow and very tough', otter: 'Not slowed by water', owl: 'Fragile, strong against crowds', hare: 'Jumps highest, heals friends', coon: 'Big explosions' };
 const WEAPONS = {
-  bow: { name: 'Acorn bow', text: 'Fast single shots', cd: .55, d: 10, v: 24, s: .16, c: '#ffd27a' },
-  axe: { name: 'Splitter axes', text: 'Circle around you', cd: .3, d: 9 },
-  cannon: { name: 'Chimney cannon', text: 'Lobbed, big blast', cd: 1.5, d: 26, r: 3 },
-  spore: { name: 'Spore cloud', text: 'Hurts enemies, heals friends', cd: .5, d: 5, r: 3.2 },
-  bubble: { name: 'Bubble harpoon', text: 'Pierces and slows', cd: 1, d: 10, v: 15, s: .34, pierce: 6, slow: 1, c: '#8feaff' },
-  storm: { name: 'Storm feather', text: 'Jumps between enemies', cd: 1.1, d: 14 },
-  log: { name: 'Rolling log', text: 'Flattens a lane', cd: 2.2, d: 24, v: 11, s: .6, pierce: 40, roll: 1, c: '#8a5238' },
-  bees: { name: 'Angry bees', text: 'Find their own targets', cd: .95, d: 5, v: 13, s: .1, home: 1, multi: 3, c: '#ffc928' }
+  bow: { name: 'Acorn bow', text: 'Fast arrows at the nearest enemy', more: '+1 arrow', cd: .55, d: 10, v: 24, s: .16, c: '#ffd27a' },
+  axe: { name: 'Splitter axes', text: 'Two axes circle you and cut what they touch', more: '+1 axe', cd: .3, d: 9 },
+  cannon: { name: 'Chimney cannon', text: 'Bomb that hits everything in its blast', more: '+1 bomb', cd: 1.5, d: 26, r: 3 },
+  spore: { name: 'Spore cloud', text: 'Cloud around you hurts enemies and heals players', cd: .5, d: 5, r: 3.2 },
+  bubble: { name: 'Bubble harpoon', text: 'Goes through 6 enemies and slows them', more: '+1 harpoon', cd: 1, d: 10, v: 15, s: .34, pierce: 6, slow: 1, c: '#8feaff' },
+  storm: { name: 'Storm feather', text: 'Lightning that jumps to 4 enemies, full damage each', more: '+1 enemy hit', cd: 1.1, d: 14 },
+  log: { name: 'Rolling log', text: 'Rolls through everything in its path', more: '+1 log', cd: 2.2, d: 24, v: 11, s: .6, pierce: 40, roll: 1, c: '#8a5238' },
+  bees: { name: 'Angry bees', text: 'Three bees that chase enemies', more: '+1 bee', cd: .95, d: 5, v: 13, s: .1, home: 1, multi: 3, c: '#ffc928' }
 };
-const STATS = { dmg: ['Damage', '+15%'], rate: ['Attack speed', '+12%'], area: ['Area', '+12%'], multi: ['Extra projectile', '+1'], crit: ['Critical hits', '+8% chance'], hp: ['Max health', '+20'], armor: ['Armour', '-1 damage taken'], regen: ['Healing', '+0.5 per second'], speed: ['Move speed', '+8%'], magnet: ['Pickup range', '+25%'], luck: ['Luck', 'Better card rarity'], xp: ['XP gain', '+10%'] };
-const CAP = { multi: 4, speed: 6, crit: 9 }, MAX_WEAPONS = 4, MAX_LEVEL = 6;
+const STATS = { dmg: ['Damage'], rate: ['Attack speed'], area: ['Area'], multi: ['Extra projectile'], crit: ['Critical hits'], hp: ['Max health'], armor: ['Armour'], regen: ['Healing'], speed: ['Move speed'], magnet: ['Pickup range'], luck: ['Luck'], xp: ['XP gain'] };
+const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, area: 100 }, MAX_WEAPONS = 4;
+// How monsters grow per minute: hp, damage. two: extra health with two players. soloBoss: boss health when alone.
+const GROW = { hp: .07, dmg: .04, two: 1.25, soloBoss: .65 };
 const RED = '#ff4a2e', INK = '#241c2e', eyePair = (y, z, g, s) => [['s', RED, -g, y, z, s, s * 1.3, s], ['s', RED, g, y, z, s, s * 1.3, s]], foot = (c, g, s) => [['s', c, -g, .09, .06, s, .1, s * 1.4], ['s', c, g, .09, .06, s, .1, s * 1.4]];
 // a: damage, r: body radius, from: minute it first appears, n: how common
 const ENEMIES = [
@@ -24,7 +26,7 @@ const ENEMIES = [
   { id: 'shard', name: 'Shardback', hp: 80, sp: 2.6, a: 14, r: .8, sc: 1.6, n: 2, from: 3, xp: 4, shell: 1, m: [['b', '#56557a', 0, .42, -.05, .8, .5, .9, .1, .2], ['b', '#6d6c94', -.15, .72, -.15, .5, .45, .6, .3, .5, .2], ['c', '#8886b0', .2, .98, -.2, .2, .6, .2, -.3, 0, -.3], ['c', '#8886b0', -.25, 1.02, -.25, .18, .5, .18, -.3, 0, .3], ['b', '#3c3a58', -.42, .14, .35, .2, .28, .24], ['b', '#3c3a58', .42, .14, .35, .2, .28, .24], ...eyePair(.42, .46, .18, .08)] },
   { id: 'drown', name: 'Drowner', hp: 260, sp: 3.4, a: 16, r: 1, sc: 2.1, n: 0, from: 2.4, xp: 15, elite: 1, slow: 1, m: [['c', '#2a6fb8', 0, .75, 0, .5, 1.5, .45], ['s', '#3f9ad8', 0, 1.05, .02, .36, .4, .34], ['y', '#8fe6f2', 0, .08, 0, .72, .06, .72], ['s', '#2a6fb8', -.5, .8, .25, .12, .42, .14, -.6, 0, -.5], ['s', '#2a6fb8', .5, .8, .25, .12, .42, .14, -.6, 0, .5], ['s', '#1c3c70', 0, .88, .32, .14, .12, .08], ...eyePair(1.14, .32, .15, .085)] },
   { id: 'antler', name: 'Antlerhorn', hp: 380, sp: 4, a: 22, r: 1.1, sc: 2.1, n: 0, from: 3.6, xp: 20, elite: 1, dash: 1, m: [['s', '#4c3a5e', 0, .85, -.1, .36, .36, .62], ['s', '#3c2d4c', 0, 1.05, .3, .3, .4, .3], ['s', '#4c3a5e', 0, 1.35, .55, .2, .2, .34], ['b', '#2c2138', -.2, .3, .25, .11, .6, .11], ['b', '#2c2138', .2, .3, .25, .11, .6, .11], ['b', '#2c2138', -.2, .3, -.45, .11, .6, .11], ['b', '#2c2138', .2, .3, -.45, .11, .6, .11], ['c', '#f3d9a8', -.4, 1.8, .45, .07, .8, .07, 0, 0, .7], ['c', '#f3d9a8', .4, 1.8, .45, .07, .8, .07, 0, 0, -.7], ['c', '#f3d9a8', -.5, 1.98, .45, .06, .5, .06, 0, 0, -.1], ['c', '#f3d9a8', .5, 1.98, .45, .06, .5, .06, 0, 0, .1], ...eyePair(1.42, .8, .13, .07)] },
-  { id: 'fir', name: 'The Hollow Fir', hp: 5200, sp: 2.5, a: 30, r: 2.2, sc: 4.2, n: 0, from: 99, xp: 0, boss: 1, m: [['y', '#4a3148', 0, .6, 0, .36, 1.2, .36], ['c', '#5b3c52', -.5, .14, .2, .16, .8, .16, 1.2, 0, .9], ['c', '#5b3c52', .5, .14, .2, .16, .8, .16, 1.2, 0, -.9], ['c', '#1f4488', 0, 1.45, 0, 1, 1, 1], ['c', '#27549f', 0, 2, 0, .78, .95, .78], ['c', '#3167b4', 0, 2.5, 0, .54, .9, .54], ['s', RED, -.2, .86, .34, .1, .13, .06], ['s', RED, .2, .86, .34, .1, .13, .06], ['b', '#ff8a3c', 0, .5, .35, .34, .12, .06], ['c', INK, -.95, 1.5, .2, .07, .9, .07, 0, 0, 1.2], ['c', INK, .95, 1.5, .2, .07, .9, .07, 0, 0, -1.2]] }];
+  { id: 'fir', name: 'The Hollow Fir', hp: 3000, sp: 2.5, a: 18, r: 2.2, sc: 4.2, n: 0, from: 99, xp: 0, boss: 1, m: [['y', '#4a3148', 0, .6, 0, .36, 1.2, .36], ['c', '#5b3c52', -.5, .14, .2, .16, .8, .16, 1.2, 0, .9], ['c', '#5b3c52', .5, .14, .2, .16, .8, .16, 1.2, 0, -.9], ['c', '#1f4488', 0, 1.45, 0, 1, 1, 1], ['c', '#27549f', 0, 2, 0, .78, .95, .78], ['c', '#3167b4', 0, 2.5, 0, .54, .9, .54], ['s', RED, -.2, .86, .34, .1, .13, .06], ['s', RED, .2, .86, .34, .1, .13, .06], ['b', '#ff8a3c', 0, .5, .35, .34, .12, .06], ['c', INK, -.95, 1.5, .2, .07, .9, .07, 0, 0, 1.2], ['c', INK, .95, 1.5, .2, .07, .9, .07, 0, 0, -1.2]] }];
 
 // Rare drops. p: chance per beaten monster. Hearts are twice as likely while somebody is below 35% health.
 const DROPS = [
@@ -49,19 +51,21 @@ const PLACE_LOOK = {
 
 // Card rarity. p: base chance, cost: price factor at the trader. Luck raises every chance above common.
 const RARE = [{ name: 'Common', cost: 1 }, { name: 'Rare', p: .21, cost: 1.5 }, { name: 'Epic', p: .07, cost: 2 }, { name: 'Legendary', p: .02, cost: 3 }];
-const gain = (t, k, r) => t === 'w' ? r + 1 : k === 'multi' ? (r > 2 ? 2 : 1) : [1, 2, 3, 5][r]; // weapon levels or stat steps on one card
-function rollRarity(luck) { let q = Math.random(); for (let i = 3; i > 0; i--) { const c = RARE[i].p * (1 + .3 * luck); if (q < c) return i; q -= c; } return 0; }
-const STAT_STEP = { dmg: [15, '%', '+'], rate: [12, '%', '+'], area: [12, '%', '+'], multi: [1, '', '+'], crit: [8, '%', '', 5], hp: [20, '', ''], armor: [1, '', ''], regen: [.5, ' / s', ''], speed: [8, '%', '+'], magnet: [25, '%', '+'], luck: [1, '', ''], xp: [10, '%', '+'] };
-const statValue = (k, n, base = STAT_STEP[k][3] || 0) => { const [a, u, sign] = STAT_STEP[k]; return sign + +(base + a * n).toFixed(1) + u; };
-const STAT_HELP = { dmg: 'All weapons hit harder', rate: 'Weapons fire faster', area: 'Bigger blasts and circles', multi: 'More shots at once', crit: 'Chance for double damage', hp: 'Take more hits', armor: 'Less damage per hit', regen: 'Heal over time', speed: 'Run faster', magnet: 'Collect from further away', luck: 'Rarer cards more often', xp: 'Level up sooner' };
+// Lowest and highest gain per rarity, in percent. Health is in points, healing in tenths per second.
+const PCT = [[1, 3], [4, 8], [9, 15], [18, 25]], STAT_GAIN = { dmg: PCT, rate: PCT, area: PCT, magnet: PCT, xp: PCT, luck: PCT, crit: [[1, 2], [3, 5], [6, 9], [12, 15]], hp: [[2, 4], [5, 9], [10, 16], [20, 25]], armor: [[1, 2], [3, 4], [5, 8], [10, 14]], speed: [[1, 2], [3, 4], [5, 7], [9, 12]], regen: [[1, 1], [2, 3], [4, 6], [8, 10]], multi: [null, null, [1, 1], [2, 2]] };
+// Weapons have no levels or rarity: a weapon card adds a new weapon, everything after that is stats.
+function rollRarity(luck) { let q = Math.random(); for (let i = 3; i > 0; i--) { const c = RARE[i].p * (1 + luck / 100); if (q < c) return i; q -= c; } return 0; }
+const STAT_SHOW = { dmg: ['%', '+'], rate: ['%', '+'], area: ['%', '+'], multi: ['', '+'], crit: ['%', ''], hp: ['', ''], armor: ['%', ''], regen: [' / s', ''], speed: ['%', '+'], magnet: ['%', '+'], luck: ['%', '+'], xp: ['%', '+'] };
+const statValue = (k, n, sign = STAT_SHOW[k][1]) => sign + (k === 'regen' ? +(n / 10).toFixed(1) : n) + STAT_SHOW[k][0];
+const STAT_HELP = { dmg: 'All weapons hit harder', rate: 'Weapons fire faster', area: 'Bigger blasts and circles', multi: 'More shots at once', crit: 'Chance for double damage', hp: 'Take more hits', armor: 'Take less damage', regen: 'Heal over time', speed: 'Run faster', magnet: 'Collect from further away', luck: 'Rarer cards more often', xp: 'Level up sooner' };
 const ICONS = {
   storm: [['b', '#8f7bff', 0, .1, 0, .5, 1.2, .1, 0, 0, -.5], ['b', '#b9a8ff', .2, .34, .06, .3, .8, .1, 0, 0, -.5], ['y', '#fff3d6', -.05, 0, .1, .04, 1.9, .04, 0, 0, -.5], ['b', '#ffe04a', .55, -.35, .1, .16, .55, .1, 0, 0, -.5], ['b', '#ffe04a', .5, -.75, .1, .16, .55, .1, 0, 0, -.5]],
   spore: [['y', '#f2e6cf', 0, -.3, 0, .24, .9, .24], ['s', '#8fd45a', 0, .28, 0, .82, .5, .82], ['s', '#eaffa0', .3, .58, .45, .16, .1, .14], ['s', '#eaffa0', -.35, .5, .5, .13, .1, .12], ['s', '#eaffa0', 0, .76, .1, .15, .08, .15], ['s', '#d8ff8a', .85, .8, 0, .1, .1, .1], ['s', '#d8ff8a', -.8, .95, .1, .08, .08, .08]],
-  dmg: [['b', '#e6ecf2', 0, .4, 0, .26, 1.2, .1], ['c', '#e6ecf2', 0, 1.13, 0, .18, .3, .08], ['b', '#ff7a3c', 0, -.25, 0, .8, .15, .2], ['y', '#6d3420', 0, -.55, 0, .09, .5, .09], ['s', '#ff7a3c', 0, -.86, 0, .15, .15, .15]],
+  dmg: [['b', '#ff7a4a', 0, 0, 0, 1.25, .95, .7], ...[0, 1, 2, 3].map(i => ['b', i % 2 ? '#ff8f5c' : '#ffa274', -.47 + i * .315, .1, .4, .29, .8, .3]), ['b', '#ffb38a', .1, -.3, .56, .95, .28, .24, 0, 0, .12], ['b', '#e2572e', 0, -.72, 0, .95, .55, .6], ['b', '#ffd24a', 0, -.98, 0, 1.08, .22, .72]],
   rate: [['y', '#ffd24a', 0, 0, 0, .9, .22, .9, 1.5708], ['y', '#fff8e6', 0, 0, .08, .74, .16, .74, 1.5708], ['b', '#3a2a40', 0, .24, .2, .1, .55, .06], ['b', '#ff5a3c', .19, .02, .2, .42, .1, .06], ['y', '#ffd24a', 0, 1, 0, .14, .26, .14]],
-  area: [['s', '#ffb03a', 0, 0, 0, .42, .42, .42], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ['c', i % 2 ? '#ff6a2e' : '#ffd86a', Math.sin(i * .785) * .75, Math.cos(i * .785) * .75, 0, .17, .55, .17, 0, 0, -i * .785])],
-  multi: [-1, 0, 1].flatMap(i => [['y', '#c98a5a', i * .5, -.15, 0, .06, 1.2, .06, 0, 0, -i * .3], ['c', '#dfe8f0', i * .72, .6, 0, .19, .5, .1, 0, 0, -i * .3], ['b', '#ff5a6a', i * .32, -.72, 0, .3, .3, .06, 0, 0, -i * .3]]),
-  crit: [['y', '#e8505a', 0, 0, 0, .95, .14, .95, 1.5708], ['y', '#fff1dc', 0, 0, .05, .68, .14, .68, 1.5708], ['y', '#e8505a', 0, 0, .1, .42, .14, .42, 1.5708], ['s', '#ffd24a', 0, 0, .2, .17, .17, .12], ['y', '#8a5238', .42, .42, .45, .05, 1.1, .05, .6, 0, -.8]],
+  area: [['y', '#3f7fd0', 0, 0, -.1, .98, .1, .98, 1.5708], ['y', '#7fc4ff', 0, 0, -.02, .7, .1, .7, 1.5708], ['y', '#3f7fd0', 0, 0, .06, .46, .1, .46, 1.5708], ['s', '#ffffff', 0, 0, .14, .2, .2, .12], ...[0, 1, 2, 3].map(i => ['c', '#ffd24a', Math.sin(i * 1.571 + .785) * .82, Math.cos(i * 1.571 + .785) * .82, .12, .2, .36, .12, 0, 0, -i * 1.571 - .785])],
+  multi: [['s', '#ffd24a', -.48, -.38, 0, .4, .4, .4], ['s', '#ffd24a', .48, -.38, 0, .4, .4, .4], ['s', '#ffe89a', 0, .42, .05, .4, .4, .4], ['b', '#ffffff', .72, .62, .1, .44, .14, .14], ['b', '#ffffff', .72, .62, .1, .14, .44, .14]],
+  crit: [['y', '#e8505a', 0, 0, 0, .95, .14, .95, 1.5708], ['y', '#fff1dc', 0, 0, .05, .68, .14, .68, 1.5708], ['y', '#e8505a', 0, 0, .1, .42, .14, .42, 1.5708], ['s', '#ffd24a', 0, 0, .2, .2, .2, .12]],
   armor: [['b', '#8fa3b8', 0, .25, 0, 1.3, .95, .2], ['c', '#8fa3b8', 0, -.55, 0, .75, .8, .14, 3.1416], ['b', '#5fb6e8', 0, .25, .1, .96, .66, .12], ['b', '#ffd24a', 0, .2, .18, .2, .9, .1], ['b', '#ffd24a', 0, .32, .18, .8, .2, .1]],
   regen: [['b', '#5fe08a', 0, 0, 0, .55, 1.6, .36], ['b', '#5fe08a', 0, 0, 0, 1.6, .55, .36], ['b', '#d8ffe2', 0, 0, .15, .2, 1.1, .14], ['b', '#d8ffe2', 0, 0, .15, 1.1, .2, .14]],
   speed: [['b', '#a5653f', -.12, .25, 0, .55, 1, .5], ['b', '#a5653f', .2, -.35, 0, 1.2, .42, .52], ['b', '#3a2a40', .2, -.6, 0, 1.3, .14, .58], ['b', '#ffd24a', -.12, .72, 0, .64, .16, .58], ['b', '#fff8e6', -.62, .4, .1, .6, .13, .1, 0, 0, -.3], ['b', '#fff8e6', -.6, .16, .1, .46, .13, .1, 0, 0, -.3]],
