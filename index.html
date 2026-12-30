@@ -35,12 +35,13 @@ canvas{display:block}
 .cd button:disabled{opacity:.55;cursor:default}#leave{justify-self:center;min-width:200px}
 #boost{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px}#boost span{color:#241014;border-radius:12px;padding:7px 14px;font-weight:700;white-space:nowrap}
 #msg{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:min(80vw,460px);text-align:center;background:#0b2530d9;border-radius:12px;padding:9px 16px;font-weight:600}
+#shr{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:min(78vw,380px);display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 14px 13px;border-radius:14px;background:#0b2530e8;border:3px solid #7dffe0;color:#7dffe0;font-weight:700}#shr[hidden]{display:none}#shr b,#shr span{font:900 24px/1.1 "Londrina Solid",Impact,sans-serif}#shr div{grid-column:1/-1;height:18px;border-radius:9px;background:#ffffff26;overflow:hidden}#shr i{display:block;height:100%;border-radius:9px;background:currentColor;transition:width .12s linear}#shr.lost{color:#ff8a7a;border-color:#ff8a7a}#shr:not([hidden])~#msg{visibility:hidden}body:has(#cards:not([hidden])) #shr{visibility:hidden}
 #boss{position:absolute;left:50%;top:88px;transform:translateX(-50%);width:min(56vw,460px);text-align:center;font-weight:700;text-shadow:0 2px 0 #0008}#boss div{height:14px;border-radius:7px;background:#0b2530d9;overflow:hidden}#boss i{display:block;height:100%;background:#ff5a3c}
 #jump{position:absolute;right:18px;bottom:22px;width:88px;height:88px;border-radius:50%;pointer-events:auto;touch-action:none}
 #stick{position:absolute;left:18px;bottom:20px;width:128px;height:128px;border-radius:50%;border:3px solid #fff9;background:#0b253070;pointer-events:auto;touch-action:none}#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fffd;pointer-events:none}
 #gear b{font-weight:600}.touch #gear{bottom:160px;max-width:min(62vw,300px)}.touch #gear b{display:none}.touch #gear span{padding:3px 6px}
 .touch #boost{bottom:auto;top:104px;flex-direction:column}
-@media(max-height:480px){.touch #gear{left:160px;bottom:12px;max-width:calc(100vw - 290px)}.touch #boost{flex-direction:row;top:92px}#msg{top:36%}}
+@media(max-height:480px){.touch #gear{left:160px;bottom:12px;max-width:calc(100vw - 290px)}.touch #boost{flex-direction:row;top:92px}#msg,#shr{top:36%}#shr{padding:6px 12px 9px}#shr div{height:12px}}
 .over{position:fixed;inset:0;display:grid;overflow-y:auto}
 #menu{align-content:space-between;justify-items:start;gap:16px;padding:clamp(16px,4vw,44px)}
 #menu h1{font-size:clamp(42px,8vw,92px);text-shadow:0 5px 0 #0e4456}
@@ -106,7 +107,7 @@ canvas{display:block}
 .box{place-content:center;justify-items:center;gap:14px;background:#0b2530c8;padding:20px;text-align:center}
 .box button{min-width:220px}
 #load{place-content:center;background:#0e4456;font:900 34px "Londrina Solid",Impact,sans-serif}
-@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#side{width:124px}#msg{top:38%}#menu h1{margin-top:44px}#gear{max-width:calc(100vw - 136px)}#gear span{font-size:13px;padding:3px 7px}.bar small{font-size:13px}#boost{bottom:120px}#boss{top:128px}}
+@media(max-width:620px){#heroes{grid-template-columns:repeat(3,minmax(0,1fr))}#time{font-size:28px}#lvl span{display:none}#side{width:124px}#msg{top:38%}#shr{top:34.5%}#menu h1{margin-top:44px}#gear{max-width:calc(100vw - 136px)}#gear span{font-size:13px;padding:3px 7px}.bar small{font-size:13px}#boost{bottom:120px}#boss{top:128px}}
 @media(max-height:480px){#btns{grid-template-columns:auto auto}#btns .full{grid-column:1/-1}#menu h1{font-size:34px;margin-top:0}#menu .sub{display:none}#heroes{grid-template-columns:repeat(6,minmax(0,1fr))}#heroes small{display:none}}
 @media(max-width:860px){#pickrow{flex-direction:column-reverse;gap:14px;width:calc(100vw - 20px)}#cards{padding:12px 10px}#deck,#deck.four{gap:8px;width:100%}#deck{grid-template-columns:repeat(3,minmax(0,190px))}#stats,#stats.two{flex:none;width:100%;max-width:590px;padding:8px 12px}#stats table{font-size:14px;border-spacing:0}.arms{margin-bottom:4px}.arms img,.arms i{width:26px;height:26px}#stats tbody th img{width:18px;height:18px}}
 @media(max-width:560px){#stats .nil{display:none}#right{gap:9px;width:100%}#trade{padding:7px}.mini{flex-direction:column;text-align:center;gap:2px;padding:5px 3px}.mini img{width:30px;height:30px}.mini b{font-size:14px}#cards h2{font-size:30px}#deck.four{grid-template-columns:repeat(2,minmax(0,170px))}.card{min-height:236px;padding:9px 5px 10px;gap:5px;border-radius:14px}.four .card{min-height:0}.card h3{font-size:21px}.art{height:72px}.art img{width:70px;height:70px}.art:before{width:78px;height:78px}.art.emblem img{width:50px;height:50px}.big2{font-size:24px}.chg{font-size:13px}}
@@ -117,7 +118,7 @@ canvas{display:block}
 <div id="xp"><i></i></div><div id="top"><div id="time" class="big">0:00</div><div id="lvl">Level 1</div></div>
 <div id="side"><div id="bars"></div><div id="coins"></div></div><canvas id="mini" width="220" height="220"></canvas>
 <div id="btns"><button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button><button class="dark full" hidden>Full screen</button></div>
-<div id="boss" hidden>The Hollow Fir<div><i></i></div></div><p id="msg" hidden role="status"></p><div id="boost" hidden></div><div id="gear"></div>
+<div id="boss" hidden>The Hollow Fir<div><i></i></div></div><div id="shr" hidden><b></b><span></span><div><i></i></div></div><p id="msg" hidden role="status"></p><div id="boost" hidden></div><div id="gear"></div>
 <div id="stick" hidden><i></i></div><button id="jump" class="go" hidden>Jump</button></div>
 <div id="menu" class="over" hidden><div class="tools"><button class="dark camera" hidden></button><button class="dark full" hidden>Full screen</button></div><div><h1>Monster Schlacht</h1><p class="sub">Clear monster nests, spend your coins on upgrades, and cut down the Hollow Fir after eight minutes.</p></div>
 <div id="pick"><div id="heroes" role="group" aria-label="Choose your hero"></div><p id="about"></p>
