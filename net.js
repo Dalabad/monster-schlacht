@@ -29,8 +29,8 @@ const pack = v => { v = Math.max(0, Math.min(B * B - 1, Math.round(v))); return 
 const unpack = (s, i) => { const a = ABC.indexOf(s[i]), b = ABC.indexOf(s[i + 1]); return a < 0 || b < 0 ? 0 : a * B + b; };
 const packPos = v => pack((v + 200) * 20), unpackPos = (s, i) => unpack(s, i) / 20 - 200;
 const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
-function cleanBuild(b) { const o = { w: {}, s: {} }; for (const k in WEAPONS) { if (num(b?.w?.[k], 0, 1)) o.w[k] = 1; } for (const k in STATS) { const n = num(b?.s?.[k], 0, CAP[k] || 999); if (n) o.s[k] = Math.floor(n); } return o; }
-function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; if (t === 'w') return { t, k: c.k, r: 0, n: 1 }; const r = Math.floor(num(c.r, 0, 3)), g = t && STAT_GAIN[c.k][r]; return g ? { t, k: c.k, r, n: Math.round(num(c.n, g[0], g[1], g[0])) } : null; }
+function cleanBuild(b) { const o = { w: {}, s: {}, u: {} }; for (const k in WEAPONS) { if (num(b?.w?.[k], 0, 1)) o.w[k] = 1; const n = num(b?.u?.[k], 0, WEAPON_CAP); if (n) o.u[k] = Math.floor(n); } for (const k in STATS) { const n = num(b?.s?.[k], 0, CAP[k] || 999); if (n) o.s[k] = Math.floor(n); } return o; }
+function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 'u' && Object.hasOwn(WEAPONS, c.k) ? 'u' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; if (t === 'w') return { t, k: c.k, r: 0, n: 1 }; const r = Math.floor(num(c.r, 0, 3)), g = t && (t === 'u' ? PCT[r] : STAT_GAIN[c.k][r]); return g ? { t, k: c.k, r, n: Math.round(num(c.n, g[0], g[1], g[0])) } : null; }
 
 /* direct browser-to-browser link with the same calls as the claude.ai room */
 async function directLink() {

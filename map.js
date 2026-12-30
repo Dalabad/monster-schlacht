@@ -44,14 +44,14 @@ function makeMap(diam, top, real, seed = 1) {
   function ground(x, z) { const t = tileAt(x, z); if (!t) return null; if (!t.path) return t.y; const dx = x - t.x, dz = z - t.z; let a = Math.atan2(dz, dx); if (a < 0) a += 2 * PI; const i = Math.min(5, Math.floor(a / (PI / 3))), [ax, az] = corner(i), [bx, bz] = corner(i + 1), D = ax * bz - bx * az, u = (dx * bz - bx * dz) / D, v = (ax * dz - dx * az) / D; return t.y + u * (t.c[i] - t.y) + v * (t.c[(i + 1) % 6] - t.y); }
   const seen = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)]; /* two heroes that trees must not hide, and the camera (three.js does not pass it to this material) */ const group = new THREE.Group(), solid = new Map(), solids = (t, x, z, r) => { if (!solid.has(t)) solid.set(t, []); const e = [x, z, r]; solid.get(t).push(e); return e; };
   /* fixed places for the run; the same on both players' screens. Their tiles stay free of trees and rocks. */
-  const places = { nest: [], chest: [], shop: [], shrine: [] }; {
+  const places = { nest: [], chest: [], shop: [], shrine: [], magnet: [] }; {
     const all = [], free = [...tiles.values()].filter(t => there.has(t) && back.has(t) && !t.river && !t.path && !t.clear && [0, 1, 2, 3, 4, 5].filter(i => { const u = nb(t, i); return u && !u.river && Math.abs(u.lv - t.lv) < 2; }).length > 4).sort((a, b) => hash(a.q + 11, a.r + 5) - hash(b.q + 11, b.r + 5));
     const put = (kind, n, own, other, min, max) => { for (const t of free) { if (places[kind].length >= n) return; if (t.d < min || t.d > max || all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === kind ? own : other))) continue; const o = { kind, x: t.x, z: t.z, t }; t.clear = 1; all.push(o); places[kind].push(o); } };
-    put('nest', 1, 0, 0, 24, 32); put('shop', 3, R * .55, 18, 26, R * .62); put('shrine', 6, R * .38, 20, 34, R * .86); put('nest', 24, R * .24, 17, 40, R * .9); put('chest', 16, R * .2, 13, 14, R * .9);
+    put('nest', 1, 0, 0, 24, 32); put('shop', 3, R * .55, 18, 26, R * .62); put('shrine', 6, R * .38, 20, 34, R * .86); put('nest', 24, R * .24, 17, 40, R * .9); put('chest', 16, R * .2, 13, 14, R * .9); put('magnet', 5, R * .4, 13, 26, R * .85);
     for (const t of tiles.values()) if (all.some(o => Math.hypot(o.x - t.x, o.z - t.z) < (o.kind === 'chest' ? 7 : 11.5))) t.open = 1; // clearing, so trees never hide a place
-    for (const o of all) if (o.kind !== 'nest') o.solid = solids(o.t, o.x, o.z, { chest: .75, shop: 1.5, shrine: .7 }[o.kind]);
+    for (const o of all) if (o.kind !== 'nest') o.solid = solids(o.t, o.x, o.z, { chest: .75, shop: 1.5, shrine: .7, magnet: .9 }[o.kind]);
   }
-  if (places.nest.length < 20 || places.chest.length < 13 || places.shop.length < 3 || places.shrine.length < 5 || !peaks.every(p => p.t.lv > 2)) return null;
+  if (places.nest.length < 20 || places.chest.length < 13 || places.shop.length < 3 || places.shrine.length < 5 || places.magnet.length < 4 || !peaks.every(p => p.t.lv > 2)) return null;
   buildTerrain(); const spots = decorate();
   /* corners below a higher terrace get less light from the sky */
   function shadeAt(t, i, c) { let n = 0; for (const e of [i + 5, i]) { const a = PI / 6 + (e % 6) * PI / 3, u = tileAt(t.x + Math.cos(a) * Q3 * HX, t.z + Math.sin(a) * Q3 * HX); if (u) n += clamp(u.lv - Math.max(0, t.lv), 0, 2); } return n ? c.clone().multiplyScalar(1 - Math.min(.42, n * .15)) : c; }
@@ -85,7 +85,7 @@ function makeMap(diam, top, real, seed = 1) {
   }
   function merged(parts) { const p = [], n = [], c = []; for (const [g, color, m, tint = .7] of parts) { const q = (g.index ? g.toNonIndexed() : g).clone().applyMatrix4(m); q.computeVertexNormals(); q.computeBoundingBox(); const k = col(color), b = q.boundingBox, a = q.attributes; for (let i = 0; i < a.position.count; i++) { p.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); n.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); const s = tint + (1.08 - tint) * (a.position.getY(i) - b.min.y) / (b.max.y - b.min.y || 1); c.push(k.r * s, k.g * s, k.b * s); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; }
   function decorate() {
-    const cone = (r, h, s = 8) => new THREE.ConeGeometry(r, h, s), cyl = (a, b, h, s = 8) => new THREE.CylinderGeometry(a, b, h, s);
+    const bx = (a, b, c) => new THREE.BoxGeometry(a, b, c), cone = (r, h, s = 8) => new THREE.ConeGeometry(r, h, s), cyl = (a, b, h, s = 8) => new THREE.CylinderGeometry(a, b, h, s);
     const jag = (r, h) => { const g = cone(r, h, 12).toNonIndexed(), a = g.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) < 0) { const an = Math.round(Math.atan2(a.getZ(i), a.getX(i)) / (PI / 6)); const s = Math.hypot(a.getX(i), a.getZ(i)) < .01 ? 1 : an % 2 ? .74 : 1.06; a.setXYZ(i, a.getX(i) * s, a.getY(i) - (an % 2 ? 0 : .22), a.getZ(i) * s); } return g; };
     const G = {
       fir: merged([[cyl(.2, .3, 1.6), '#4b3550', M(0, .8, 0)], [jag(1.7, 2.1), '#2454a0', M(0, 2, 0)], [jag(1.4, 1.9), '#2a5dac', M(.05, 3.1, 0, 0, .5)], [jag(1.05, 1.7), '#3269ba', M(0, 4.1, .04, 0, 1)], [jag(.68, 1.5), '#3b78c8', M(0, 5.05, 0, 0, 1.6)]]),
@@ -94,7 +94,13 @@ function makeMap(diam, top, real, seed = 1) {
       stump: merged([[cyl(.42, .52, .6), '#8a5238', M(0, .3, 0)], [cyl(.4, .4, .04), '#f0c592', M(0, .62, 0)], [cyl(.22, .22, .05), '#c98a5c', M(0, .63, 0)]]),
       grass: merged([-.3, .1, .4].map((o, i) => [cone(.05, .5 - i * .07, 4), '#3cc4a4', M(o, .2, o * .7 * (i % 2 ? 1 : -1), .15, i, o * .6)])),
       flower: merged([[cyl(.02, .02, .35, 4), '#1f9f90', M(0, .17, 0)], [new THREE.IcosahedronGeometry(.1, 0), '#ffb79c', M(0, .38, 0), .9]]),
-      tower: merged([[cyl(1.9, 2.1, 4.4, 6), '#f3e9f1', M(0, 2.2, 0)], [cyl(2.3, 2.3, .45, 6), '#d8453e', M(0, 4.5, 0)], [cyl(1.95, 1.95, .2, 6), '#ffffff', M(0, 4.75, 0)], [cyl(.32, .32, 1.2, 8), '#4b3a55', M(.6, 5.3, -.3)], [new THREE.BoxGeometry(.9, 1.7, .3), '#5a3a48', M(0, .85, 1.75)], [new THREE.BoxGeometry(.5, .6, .3), '#46466e', M(.85, 3, 1.5, 0, .3)], [new THREE.BoxGeometry(.5, .6, .3), '#46466e', M(-.85, 3, 1.5, 0, -.3)]])
+      tower: merged([[bx(3.1, .35, 2.7), '#6f6a80', M(0, .1, 0)], [bx(2.7, 1.9, 2.3), '#7a4a30', M(0, 1.2, 0)],
+        ...[.45, .85, 1.25, 1.65, 2.05].flatMap((y, i) => [-1, 1].flatMap(k => [[cyl(.21, .21, 3.05, 6), i % 2 ? '#9a6540' : '#8a5636', M(0, y, k * 1.17, 0, 0, PI / 2)], [cyl(.21, .21, 2.65, 6), i % 2 ? '#8a5636' : '#9a6540', M(k * 1.36, y + .06, 0, PI / 2, 0, 0)]])),
+        [cyl(1.36, 1.36, 2.7, 3).rotateY(PI / 2).scale(.55, 1, 1), '#80502f', M(0, 2.5, 0, 0, 0, PI / 2)],
+        ...[-1, 1].flatMap(k => [[bx(3.7, .16, 2.05), '#5d3a2a', M(0, 2.92, k * .82, k * .72, 0, 0)], [bx(3.75, .1, .5), '#7b9a4a', M(.1, 2.62, k * 1.32, k * .72, 0, 0)], [bx(1.5, .1, .55), '#6b8a42', M(-.8, 3.25, k * .56, k * .72, 0, 0)]]),
+        [cyl(.14, .14, 3.85, 6), '#4a2d22', M(0, 3.56, 0, 0, 0, PI / 2)], [bx(.55, 1.6, .55), '#7d7890', M(.95, 3.45, -.55)], [bx(.7, .18, .7), '#5f5a72', M(.95, 4.25, -.55)],
+        [bx(.8, 1.45, .14), '#4f2f20', M(-.45, 1.02, 1.36)], [bx(.95, .14, .2), '#c08a55', M(-.45, 1.8, 1.38)], [new THREE.IcosahedronGeometry(.06, 0), '#e8ab34', M(-.17, 1, 1.46)], [bx(1.1, .18, .5), '#8d879c', M(-.45, .2, 1.6)],
+        [bx(.68, .62, .12), '#c08a55', M(.72, 1.35, 1.37)], [bx(.5, .44, .14), '#ffd98a', M(.72, 1.35, 1.38)], [bx(.06, .5, .16), '#c08a55', M(.72, 1.35, 1.39)], [bx(.14, .5, .56), '#ffd98a', M(1.56, 1.4, .1)]])
     };
     G.rock = rockGeo();
     const put = {}; for (const k in G) put[k] = [];
