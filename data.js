@@ -115,7 +115,8 @@ const SHRINE_TIME = 6, points = d => d.boss ? 1000 : d.elite ? 150 : d.xp * 10, 
 // a suction machine pulls all XP and drops on the map to itself, once, for a short time
 const MAGNET = { cost: 25, time: 12, reach: 5.6, orbit: 3, speed: 17 };
 const chestPrice = n => 5 * n * n + 15 * n + 30; // 30, 50, 80, 120, 170, 230 … coins for a player's first, second, third … chest
-const priceOf = buys => 12 + 6 * buys; // each purchase makes the next one dearer
+// the trader: the price of a plain common card. It rises with the team's level and with each purchase; the value of the card multiplies it
+const priceOf = (buys, lvl = 1) => 12 + 5 * buys + 1.5 * (lvl - 1);
 const PLACE_LOOK = {
   /* nest 0: a burst hollow trunk, 1: a mud pit, 2: a ring of toadstools, 3: a woven roost with feathers, 4: a broken geode */
   nest0: [['y', '#4a2f2a', 0, .1, 0, 1.75, .2, 1.75], ...around(9, (a, i) => [['b', i % 2 ? '#6a3c2c' : '#8a5238', Math.sin(a) * 1.3, .55 + (i % 3) * .16, Math.cos(a) * 1.3, .85, 1 + (i % 3) * .32, .2, 0, a, 0]]), ...around(6, (a, i) => [['c', '#5a3528', Math.sin(a + .3) * 1.9, .14, Math.cos(a + .3) * 1.9, .24, 1.2, .24, Math.PI / 2, a + .3, 0]]), ['c', '#56a85a', 1.1, 1.5, .7, .14, .5, .1, 0, 0, -.6]],
@@ -151,7 +152,7 @@ const PLACE_LOOK = {
   shop: [...[-1.5, 1.5].flatMap(x => [-1, 1].map(z => ['y', '#6d3f30', x, 1.3, z, .09, 2.6, .09])), ['b', '#8a5238', 0, .55, .85, 3.2, 1.1, .5], ['b', '#c98a5a', 0, 1.14, .85, 3.4, .1, .7], ...[-2, -1, 0, 1, 2].flatMap(i => [['b', i % 2 ? '#fff1dc' : '#e8505a', i * .72, 2.85, .62, .72, .1, 1.5, .42], ['b', i % 2 ? '#fff1dc' : '#e8505a', i * .72, 2.85, -.62, .72, .1, 1.5, -.42]]), ['s', '#6b6f7c', 0, 1.15, -.1, .5, .62, .42], ['s', '#7d8290', 0, 1.85, 0, .4, .36, .38], ['s', '#fff1dc', 0, 1.78, .3, .17, .15, .2], ['s', '#241c2e', 0, 1.83, .5, .07, .06, .05], ['s', '#241c2e', -.17, 1.95, .32, .05, .07, .04], ['s', '#241c2e', .17, 1.95, .32, .05, .07, .04], ['y', '#ffd24a', 0, 2.18, 0, .44, .08, .44], ['c', '#ffd24a', 0, 2.36, 0, .28, .36, .28], ['s', '#ff5a6a', -1, 1.38, .85, .16, .2, .16], ['s', '#7dffe0', -.55, 1.36, .9, .14, .18, .14], ['y', '#ffd24a', .8, 1.24, .9, .2, .1, .2], ['y', '#ffe08a', 1.1, 1.24, .8, .2, .1, .2], ['b', '#8a5238', 2.2, .4, .4, .8, .8, .8, 0, .4], ['s', '#ffcf6a', 1.5, 2.2, 1.15, .15, .2, .15]] };
 
 // Card rarity. p: base chance, cost: price factor at the trader. Luck raises every chance above common.
-const RARE = [{ name: 'Common', cost: 1 }, { name: 'Rare', p: .21, cost: 1.5 }, { name: 'Epic', p: .07, cost: 2 }, { name: 'Legendary', p: .02, cost: 3 }];
+const RARE = [{ name: 'Common', cost: 1 }, { name: 'Rare', p: .21, cost: 1.8 }, { name: 'Epic', p: .07, cost: 3 }, { name: 'Legendary', p: .02, cost: 5 }];
 // Lowest and highest gain per rarity, in percent. Health is in points, healing in tenths per second.
 const PCT = [[3, 6], [8, 13], [15, 23], [30, 42]], STAT_GAIN = { dmg: PCT, rate: PCT, area: PCT, magnet: [[12, 18], [25, 38], [45, 65], [85, 120]], xp: PCT, luck: PCT, crit: [[1, 3], [4, 6], [7, 11], [15, 20]], hp: [[6, 11], [12, 19], [20, 32], [40, 58]], armor: [[2, 3], [4, 6], [7, 10], [13, 18]], speed: [[1, 2], [3, 4], [5, 7], [9, 12]], regen: [[1, 2], [3, 4], [5, 7], [9, 12]], multi: [null, null, [1, 1], [2, 2]] };
 // Weapons have no levels or rarity: a weapon card adds a new weapon, everything after that is stats.
