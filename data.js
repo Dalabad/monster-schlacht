@@ -96,7 +96,7 @@ const DROPS = [
 const DROP_TEXT = { heart: 'Heart: health restored', bomb: 'Blast: everything near you explodes', fury: 'Fury: 60% more damage for 10 seconds', swift: 'Swift: 40% faster for 10 seconds' };
 
 // Places on the map. Monsters come from nests: a nest wakes when a player is near, and stays quiet once its pack is beaten.
-const NEST = { wake: 48, size: 13, perMin: 5, max: 56, sight: 32, coins: 8, grow: .45, breed: 2 };
+const NEST = { wake: 48, size: 13, perMin: 5, max: 56, sight: 32, coins: 8, grow: .45, coGrow: .8, two: 2.5, breed: 2 }; // grow: extra health of the heart per minute, coGrow: the same in a team. two: health with two players, and the same step again for each further one: all of them shoot at the same heart
 // Each nest breeds one kind of monster. foe: index in ENEMIES, size: how many compared to a normal pack, out: how far from the start they may lie (0 centre, 1 edge), guard: the big monster that may protect it
 const NEST_KINDS = [{ foe: 0, size: 1.15, out: 0, guard: 'antler', c: '#ffa040' }, { foe: 1, size: .8, out: 0, guard: 'drown', c: '#ff5a24' }, { foe: 2, size: .85, out: .36, guard: 'antler', c: '#ff4a5a' }, { foe: 3, size: .9, out: .3, guard: 'antler', c: '#8ffff0' }, { foe: 4, size: .5, out: .5, guard: 'drown', c: '#a090ff' }];
 // Roaming packs: while a hero runs, small packs come from ahead whenever fewer than `want` monsters are near. Only every second monster carries something.
