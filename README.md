@@ -1,13 +1,107 @@
-# Monster Schlacht
+<p align="center">
+  <a href="https://dalabad.github.io/monster-schlacht/"><img src="docs/images/logo.png" alt="Monster Schlacht" width="460"></a>
+</p>
 
-A co-op monster survival game in 3D for one to four players, made with [three.js](https://threejs.org).
+<p align="center">
+  <b>A co-op monster survival game in 3D that runs in your browser.</b><br>
+  Pick an animal hero, clear the monster nests and cut down the Hollow Fir. Alone, with a computer partner, or online with up to four players.
+</p>
 
-## Start
+<p align="center">
+  <a href="https://dalabad.github.io/monster-schlacht/"><b>▶ Play now</b></a> ·
+  <a href="#how-to-play">How to play</a> ·
+  <a href="#host-your-own-server">Host your own server</a> ·
+  <a href="#development">Development</a>
+</p>
 
-    npm install
-    npm run dev
+<p align="center">
+  <a href="https://github.com/Dalabad/monster-schlacht/actions/workflows/pages.yml"><img src="https://github.com/Dalabad/monster-schlacht/actions/workflows/pages.yml/badge.svg" alt="Release status"></a>
+  <a href="https://threejs.org"><img src="https://img.shields.io/badge/three.js-0.188-049ef4" alt="Made with three.js 0.188"></a>
+</p>
 
-`npm run dev` opens the game without its own server: players then link their browsers directly. For the leaderboard and the game logs start the server as well, see [server/README.md](server/README.md).
+![Four heroes fight the Hollow Fir, a giant tree with teeth](docs/images/boss.jpg)
+
+No download and no account. The game is in the genre of Vampire Survivors and Megabonk: your weapons attack on their own, and you decide where to run, when to jump and which upgrades to take.
+
+## What you will find
+
+- **12 animal heroes**, each with its own starting weapon and special strength
+- **15 weapons**, from an acorn bow to angry bees, and **14 stats** to improve with cards from common to legendary
+- **23 duo effects** that appear when two heroes with matching weapons stay close to each other
+- **13 kinds of monsters and 2 bosses** on a hilly forest island with nests, chests, shrines and traders
+- **Real teamwork**: revive each other, share XP, start team attacks and carry giant acorns
+- **Progress that stays**: golden acorns unlock weapon slots and let you switch off cards you do not want
+- **Three difficulties** and a leaderboard
+- **Keyboard and mouse or touch**, with graphics levels for slower devices
+
+| | |
+| --- | --- |
+| ![Heroes fight a crowd of monsters](docs/images/fight.jpg) | ![Choosing one of three upgrade cards](docs/images/cards.jpg) |
+| **Fight** your way from nest to nest | **Choose** one upgrade at every level |
+| ![Main menu with twelve heroes](docs/images/menu.jpg) | ![Results of four players after a win](docs/images/end.jpg) |
+| **Pick** one of twelve heroes | **Compare** your results after the run |
+
+## How to play
+
+1. **Destroy monster nests.** Until then they breed more monsters.
+2. **Collect crystals and coins.** Crystals bring the next level and its cards. Coins pay for chests and for the goods of the traders.
+3. **Beat the boss.** It comes after eight minutes. After a win you can stop, or go on to the next valley with everything you have.
+
+To play with friends, choose **Online with friends** and share the game code or the link.
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Run | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrow keys | left joystick |
+| Look around | mouse | right joystick or swipe |
+| Jump | <kbd>Space</kbd> | jump button |
+| Open a chest or trader, revive | <kbd>E</kbd> | tap the button that appears |
+| Pick a card | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or click | tap |
+| Large map | <kbd>Tab</kbd> | tap the small map |
+| Pause | <kbd>Esc</kbd> or <kbd>P</kbd> | pause button |
+
+On an iPhone, add the page to the Home Screen to play in full screen.
+
+<details>
+<summary><b>All heroes</b></summary>
+
+| Hero | Animal | Starting weapon | Special strength |
+| --- | --- | --- | --- |
+| Fenn | Fox | Acorn bow | Attacks 15% faster |
+| Bruna | Bear | Splitter axes | 12% armour |
+| Otto | Otter | River rocks | 20% more luck |
+| Juno | Owl | Storm feather | 20% more XP |
+| Hazel | Hare | Spore cloud | Heals 0.5 health per second |
+| Rocco | Raccoon | Chimney cannon | 20% off every purchase |
+| Pip | Frog | Rope whip | Collects from 60% further away |
+| Magda | Badger | Forge hammer | Hits 12% harder |
+| Iggy | Hedgehog | Quill burst | 8% more critical hits |
+| Tilda | Squirrel | Boomerang | Runs 10% faster |
+| Nils | Penguin | Frost horn | Monsters nearby are 20% slower |
+| Mo | Mole | Fuse mines | 15% bigger blasts and circles |
+
+</details>
+
+## Host your own server
+
+The version on GitHub Pages links the browsers of the players directly, which some networks block. Your own server passes the messages on instead and adds a shared leaderboard. It is one container:
+
+```sh
+curl -O https://raw.githubusercontent.com/Dalabad/monster-schlacht/main/compose.yml
+docker compose up -d
+```
+
+The game then listens on `127.0.0.1:8080`. [server/README.md](server/README.md) explains HTTPS, reverse proxies, backups and game logs.
+
+## Development
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```sh
+git clone https://github.com/Dalabad/monster-schlacht.git
+cd monster-schlacht
+npm install
+npm run dev
+```
 
 | Command | What it does |
 | --- | --- |
@@ -17,34 +111,12 @@ A co-op monster survival game in 3D for one to four players, made with [three.js
 | `npm run lint` | finds mistakes in the code |
 | `npm run format` | formats all files |
 
-## Structure
+The game is plain JavaScript with [three.js](https://threejs.org) for the 3D graphics, [PeerJS](https://peerjs.com) for direct links between players and [Vite](https://vite.dev) for the build. The server runs on Node.js with SQLite. [docs/architecture.md](docs/architecture.md) shows how the code is organised and which conventions it follows.
 
-| Folder | Content |
-| --- | --- |
-| `src/main.js` | starts all parts |
-| `src/config/` | balance numbers and content, no logic that needs a browser |
-| `src/core/` | state of the run, settings, input, game step, loop |
-| `src/render/` | renderer, scene, camera, materials, quality levels |
-| `src/world/` | map, water, sky, chests, shrines, boss bell |
-| `src/entities/` | heroes, monsters, computer partner |
-| `src/weapons/` | aiming, shots and the special weapons |
-| `src/systems/` | rules: damage, health, spawning, cards, coins, revival, logs |
-| `src/effects/` | particles and other short effects |
-| `src/ui/` | menu, lobby, cards, display during a run |
-| `src/net/` | links between players, checks of everything they send, account |
-| `src/audio/` | sounds and music |
-| `src/styles/` | CSS; `index.css` sets the order |
-| `server/` | optional server: game files, rooms, leaderboard, game logs |
-| `tests/` | unit tests |
+Every push to `main` is checked and then released to GitHub Pages and as a container. The version number is the number of commits.
 
-## Conventions
+Found a bug or have an idea? [Open an issue](https://github.com/Dalabad/monster-schlacht/issues).
 
-- One module owns each variable. Other modules read it through the import and change it through its `set…` function.
-- Modules do nothing to the page when they are loaded. Listeners are added in an `init…` function that `main.js` calls.
-- The host simulates the run. Everything that comes from another player goes through `src/net/validate.js`.
-- three.js has a fixed version (0.188.0), because new versions can change colours and light. After an update compare pictures of the game before and after.
-- Colours are screen colours (sRGB) and three.js converts them. `src/render/colors.js` has helpers for the exceptions: lights, shaders that write screen colours, brightness and mixing. Pictures painted on a canvas become textures through `picture()`.
+## Credits
 
-## Release
-
-Every push to `main` runs the linter and the tests, then releases to GitHub Pages and as a container. The version number is the number of commits.
+The recorded sounds are CC0, from [Kenney](https://kenney.nl) and from rubberduck, artisticdude, BMacZero and the pack "Medieval sound effects - Weapon Textures" on [OpenGameArt](https://opengameart.org). The game makes the music and all other sounds itself.
