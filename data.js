@@ -19,11 +19,11 @@ const WEAPONS = {
   storm: { name: 'Storm feather', text: 'Lightning that jumps to 4 enemies, full damage each', more: '+1 enemy hit', cd: 1.1, d: 14 },
   log: { name: 'Rolling log', text: 'Rolls through everything in its path', more: '+1 log', cd: 2.2, d: 24, v: 11, s: .6, pierce: 40, roll: 1, c: '#8a5238' },
   bees: { name: 'Angry bees', text: 'Three bees that chase enemies', more: '+1 bee', cd: .95, d: 5, v: 13, s: .1, home: 1, multi: 3, c: '#ffc928' },
-  whip: { name: 'Rope whip', text: 'Long lash that hits everything in a line', more: '+1 lash to another side', cd: .8, d: 12, reach: 8 },
-  hammer: { name: 'Forge hammer', text: 'Slams the ground and hurts everything around the impact', more: '+1 shock wave', cd: 1.2, d: 12, r: 2.6 },
+  whip: { name: 'Rope whip', text: 'Long lash that hits everything in a line', more: '+1 lash at another enemy', cd: .8, d: 12, reach: 8 },
+  hammer: { name: 'Forge hammer', text: 'Slams the ground and hurts everything around the impact', more: '+1 shock wave at another enemy', cd: 1.2, d: 12, r: 2.6 },
   quill: { name: 'Quill burst', text: 'Eight quills fly out in all directions', more: '+1 pair of quills', cd: 1.05, d: 13, v: 21, r: 9, multi: 8, pierce: 2 },
   twig: { name: 'Boomerang', text: 'Cuts through everything on its way out and back', more: '+1 boomerang', cd: 1.15, d: 8.5, v: 19, s: .55 },
-  frost: { name: 'Frost horn', text: 'Icy breath in a wide cone that slows enemies', more: '+1 breath to another side', cd: 1, d: 12, r: 6.2, wide: .62 },
+  frost: { name: 'Frost horn', text: 'Icy breath in a wide cone that slows enemies', more: '+1 breath at another enemy', cd: 1, d: 12, r: 6.2, wide: .62 },
   mine: { name: 'Fuse mines', text: 'Drops mines that explode when enemies come near', more: '+1 mine', cd: 1.35, d: 11, r: 2.6, max: 8 }
 };
 const STATS = { dmg: ['Damage'], rate: ['Attack speed'], area: ['Area'], multi: ['Extra projectile'], crit: ['Critical hits'], hp: ['Max health'], armor: ['Armour'], regen: ['Healing'], leech: ['Lifesteal'], speed: ['Move speed'], magnet: ['Pickup range'], luck: ['Luck'], xp: ['XP gain'], off: ['Discount'] };
