@@ -81,7 +81,7 @@ export const camText = () =>
   drawGraphics() ||
   camBtns.forEach((b) => {
     b.hidden = !touch;
-    label(b, 'Camera', autoCam, ['swipe to turn', 'follows the hero']);
+    label(b, 'Camera', autoCam, ['right joystick', 'follows the hero']);
   });
 
 const hopBtns = [...document.querySelectorAll('.hop')],

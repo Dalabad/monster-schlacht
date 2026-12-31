@@ -97,6 +97,10 @@ canvas {
 .dark {
   background: #0b2530d9;
 }
+#hud,
+#cards {
+  touch-action: pan-x pan-y; /* two fingers play, they do not zoom */
+}
 #hud {
   position: fixed;
   inset: 0;
@@ -793,17 +797,33 @@ body:has(#cards:not([hidden])) #shr {
 }
 #jump {
   position: absolute;
-  right: 18px;
-  bottom: 22px;
-  width: 88px;
-  height: 88px;
+  right: 42px; /* above the camera joystick, because chest cards open to the left of it */
+  bottom: 158px;
+  width: 80px;
+  height: 80px;
+  padding: 0;
   border-radius: 50%;
+  border: 3px solid #fff9;
+  background: #0b253070;
   pointer-events: auto;
   touch-action: none;
 }
+#jump {
+  -webkit-tap-highlight-color: transparent;
+}
+#jump:active i {
+  background: #ffd24a;
+  transform: scale(0.86);
+}
+#look {
+  right: 18px;
+}
 #stick {
-  position: absolute;
   left: 18px;
+}
+#stick,
+#look {
+  position: absolute;
   bottom: 20px;
   width: 128px;
   height: 128px;
@@ -813,7 +833,18 @@ body:has(#cards:not([hidden])) #shr {
   pointer-events: auto;
   touch-action: none;
 }
-#stick i {
+:is(#look, #jump) svg {
+  position: absolute;
+  inset: 13px;
+  fill: none;
+  stroke: #0b2530;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#stick i,
+#look i,
+#jump i {
   position: absolute;
   left: 50%;
   top: 50%;

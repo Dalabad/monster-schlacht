@@ -7,6 +7,7 @@ import { HERO_STATS } from './config/heroes.js';
 import { build } from './core/build.js';
 import { $ } from './core/dom.js';
 import { initInput } from './core/input.js';
+import { initMultiTouch } from './core/multiTouch.js';
 import { loop } from './core/loop.js';
 import { hero, initSettings, setHero } from './core/settings.js';
 import { warmUp } from './core/warmUp.js';
@@ -51,6 +52,7 @@ const parts = [
   initLobby,
   initReplay,
   initInput,
+  initMultiTouch,
   initMinimap,
   initPause,
   initOptions,

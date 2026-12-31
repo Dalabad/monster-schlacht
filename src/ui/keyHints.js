@@ -89,8 +89,8 @@ const cap = (k, t) =>
 export function keysText() {
   $('keys').innerHTML = touch
     ? autoCam
-      ? 'The joystick runs and the camera follows. Swipe to look around.'
-      : 'The joystick runs. Swipe anywhere else to turn the camera.'
+      ? 'Left joystick: run. The camera follows. Right joystick: look around.'
+      : 'Left joystick: run. Right joystick or a swipe: turn the camera.'
     : cap('W A S D', 'run') +
       cap('Space', 'jump') +
       cap('Mouse', 'look') +

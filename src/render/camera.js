@@ -1,17 +1,24 @@
-import { input, pitch, setPitch, setYaw, yaw } from '../core/controls.js';
+import { input, look, pitch, setPitch, setYaw, yaw } from '../core/controls.js';
 import { calm } from '../core/dom.js';
-import { PI, R } from '../core/math.js';
+import { clamp, PI, R } from '../core/math.js';
 import { autoCam } from '../core/settings.js';
 import { G, me } from '../core/state.js';
 import { cam } from './scene.js';
 import { vh, vw } from './viewport.js';
 import { map } from '../world/activeMap.js';
 
-/* touch camera. Manual (default): only swipes turn it, never the joystick. Automatic: it stays behind the hero, turns with the run and settles after a stop. A swipe takes over for a moment. */
+/* touch camera. Manual (default): only the right joystick and swipes turn it. Automatic: it stays behind the hero, turns with the run and settles after a stop. The right joystick or a swipe takes over for a moment. */
 export let swipeT = 0;
 let stillT = 0;
 
 export function steerCam(dt) {
+  const l = Math.hypot(look.x, look.z);
+  if (l) {
+    /* times l: small movements turn slowly, for aiming */
+    setYaw(yaw - look.x * l * 2.8 * dt);
+    setPitch(clamp(pitch + look.z * l * 1.5 * dt, -0.1, 1.25));
+    swipeT = 1.5;
+  }
   if (!autoCam) return;
   swipeT -= dt;
   stillT = me.mv ? 0 : stillT + dt;

@@ -18,7 +18,8 @@ export function grab(retry = true) {
 }
 
 export const input = { x: 0, z: 0, jump: -9 },
-  keys = {};
+  keys = {},
+  look = { x: 0, z: 0 }; /* the camera joystick on touch screens */
 
 export let yaw = 0.4,
   pitch = 0.36;

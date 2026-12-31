@@ -32,7 +32,12 @@ export function drawStash() {
     l[0]
       .map(
         (c, i) =>
-          `<button class="mini ${cls(c)}" data-i="${i}">${mouse ? `<kbd>${i + 1}</kbd>` : ''}<img src="${icon[c.k]}" alt=""><span><b>${cardName(c)}</b><small>${cardGain(c, me).replace(' upgrade', '')}</small></span></button>`,
+          `<button class="mini ${cls(c)}" data-i="${i}">${mouse ? `<kbd>${i + 1}</kbd>` : ''}<img src="${icon[c.k]}" alt=""><span><b>${cardName(c)}</b><small>${cardGain(
+            c,
+            me,
+          )
+            .replace(' upgrade', '')
+            .replace(/ (\([^()]*→[^()]*\))$/, ' <em>$1</em>')}</small></span></button>`,
       )
       .join('');
 }

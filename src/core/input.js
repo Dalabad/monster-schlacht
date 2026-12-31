@@ -1,4 +1,4 @@
-import { grab, input, keys, pitch, setPitch, setYaw, yaw } from './controls.js';
+import { grab, input, keys, look, pitch, setPitch, setYaw, yaw } from './controls.js';
 import { $, touch } from './dom.js';
 import { clamp } from './math.js';
 import { G, now } from './state.js';
@@ -24,6 +24,44 @@ let unlockedAt = 0;
 
 export function setGrabOnUp(value) {
   return (grabOnUp = value);
+}
+
+/* A fixed joystick that writes its direction to out.x and out.z (each -1 to 1). It keeps its finger even when the thumb slides off it. */
+function joystick(s, out) {
+  const k = s.firstElementChild;
+  let id = null;
+  const move = (e) => {
+      const b = s.getBoundingClientRect(),
+        R0 = b.width / 2;
+      let x = (e.clientX - b.left - R0) / (R0 * 0.72),
+        z = (e.clientY - b.top - R0) / (R0 * 0.72);
+      const l = Math.hypot(x, z),
+        m = Math.max(1, l);
+      x /= m;
+      z /= m;
+      out.x = l < 0.16 ? 0 : x;
+      out.z = l < 0.16 ? 0 : z;
+      k.style.transform = `translate(${x * R0 * 0.62}px,${z * R0 * 0.62}px)`;
+    },
+    end = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      out.x = out.z = 0;
+      k.style.transform = '';
+    };
+  s.onpointerdown = (e) => {
+    if (id !== null) return;
+    e.preventDefault();
+    id = e.pointerId;
+    try {
+      s.setPointerCapture(id);
+    } catch (x) {}
+    move(e);
+  };
+  s.onpointermove = (e) => {
+    if (e.pointerId === id) move(e);
+  };
+  s.onpointerup = s.onpointercancel = s.onlostpointercapture = end;
 }
 
 /* event listeners and first texts, called once by main.js */
@@ -135,44 +173,8 @@ export function initInput() {
   C.onpointerup = C.onpointercancel = (e) => {
     delete ptr[e.pointerId];
   };
-  /* fixed joystick; it keeps its finger even when the thumb slides off it */
-  {
-    const s = $('stick'),
-      k = s.firstElementChild;
-    let id = null;
-    const move = (e) => {
-        const b = s.getBoundingClientRect(),
-          R0 = b.width / 2;
-        let x = (e.clientX - b.left - R0) / (R0 * 0.72),
-          z = (e.clientY - b.top - R0) / (R0 * 0.72);
-        const l = Math.hypot(x, z),
-          m = Math.max(1, l);
-        x /= m;
-        z /= m;
-        input.x = l < 0.16 ? 0 : x;
-        input.z = l < 0.16 ? 0 : z;
-        k.style.transform = `translate(${x * R0 * 0.62}px,${z * R0 * 0.62}px)`;
-      },
-      end = (e) => {
-        if (e.pointerId !== id) return;
-        id = null;
-        input.x = input.z = 0;
-        k.style.transform = '';
-      };
-    s.onpointerdown = (e) => {
-      if (id !== null) return;
-      e.preventDefault();
-      id = e.pointerId;
-      try {
-        s.setPointerCapture(id);
-      } catch (x) {}
-      move(e);
-    };
-    s.onpointermove = (e) => {
-      if (e.pointerId === id) move(e);
-    };
-    s.onpointerup = s.onpointercancel = s.onlostpointercapture = end;
-  }
+  joystick($('stick'), input);
+  joystick($('look'), look);
   document.body.classList.toggle('touch', touch);
   /* in full screen, browsers that allow it leave Escape to the game, so it closes the trader and not the full screen */
   document.addEventListener('fullscreenchange', () => {

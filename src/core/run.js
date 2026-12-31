@@ -167,7 +167,7 @@ export function begin(mode, team, run, tough = hard, soft = easy, seat = 0) {
   $('menu').hidden = true;
   $('opts').hidden = true;
   $('hud').hidden = false;
-  $('jump').hidden = $('stick').hidden = !touch;
+  $('jump').hidden = $('look').hidden = $('stick').hidden = !touch;
   $('boss').hidden = true;
   gear();
   drawBars(true);

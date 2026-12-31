@@ -546,15 +546,20 @@
   }
   .touch #stick {
     left: 14px;
+  }
+  .touch #look {
+    right: 14px;
+  }
+  .touch :is(#stick, #look) {
     bottom: 10px;
     width: 112px;
     height: 112px;
   }
   .touch #jump {
-    right: 16px;
-    bottom: 12px;
-    width: 78px;
-    height: 78px;
+    right: 34px;
+    bottom: 130px;
+    width: 72px;
+    height: 72px;
   }
   .touch #life {
     bottom: 8px;
@@ -566,7 +571,7 @@
   .touch #gear {
     left: 138px;
     bottom: 40px;
-    max-width: calc(100vw - 246px);
+    max-width: calc(100vw - 276px - var(--sl) - var(--sr));
   }
   .touch #gear span {
     font-size: 12px;
@@ -990,7 +995,7 @@ body:not(.touch) #stash:not(.touch *) .mini b {
 }
 @media (max-height: 480px) {
   .touch #stash {
-    width: min(580px, calc(100vw - 260px));
+    width: min(580px, calc(100vw - 264px - 2 * max(var(--sl), var(--sr))));
   }
   .touch #stash .mini img {
     width: 54px;
@@ -1529,5 +1534,97 @@ body:not(.touch):has(#stash:not([hidden])) #use {
   }
   .card .only small {
     display: none;
+  }
+}
+/* a narrow screen: the jump button fits between the two joysticks */
+@media (max-width: 620px) and (min-height: 481px) {
+  .touch :is(#stick, #look) {
+    width: 112px;
+    height: 112px;
+  }
+  .touch #jump {
+    right: calc(50% - 36px);
+    bottom: 40px;
+    width: 72px;
+    height: 72px;
+  }
+}
+/* Chest cards on a phone: one low row above the health bar, so the hero stays visible. The gold frame says enough, only waiting chests are counted. */
+@media (max-width: 620px), (max-height: 480px) {
+  .touch #stash {
+    padding: 5px;
+    gap: 5px;
+    border-radius: 16px;
+  }
+  .touch #stash > b {
+    position: absolute;
+    right: 10px;
+    top: -14px;
+    font-size: 0;
+  }
+  .touch #stash > b small {
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #ffd24a;
+    color: #241014;
+    font-size: 13px;
+  }
+  .touch #stash .mini b {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .touch #stash .mini small {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+}
+@media (max-height: 480px) {
+  .touch #stash .mini {
+    flex-direction: row;
+    gap: 5px;
+    min-height: 56px;
+    padding: 3px 5px;
+    text-align: left;
+  }
+  .touch #stash .mini img {
+    width: 34px;
+    height: 34px;
+  }
+  .touch:has(#stash:not([hidden])) #use {
+    bottom: 130px;
+  }
+}
+@media (max-width: 620px) and (min-height: 481px) {
+  .touch #stash {
+    bottom: 208px;
+  }
+  .touch #stash .mini {
+    padding: 3px 4px 5px;
+    gap: 0;
+  }
+  .touch #stash .mini img {
+    width: 30px;
+    height: 30px;
+  }
+  .touch:has(#stash:not([hidden])) #use {
+    bottom: 310px;
+  }
+}
+#stash em {
+  font-style: normal;
+}
+@media (max-width: 620px), (max-height: 480px) {
+  /* no room for the old and new total next to the gain */
+  .touch #stash em {
+    display: none;
+  }
+}
+/* on a tablet the health bar moves up, so the chest cards do not hide it */
+@media (min-width: 621px) and (min-height: 481px) {
+  .touch:has(#stash:not([hidden])) #life {
+    bottom: 246px;
+  }
+  .touch:has(#stash:not([hidden])) #use {
+    bottom: 290px;
   }
 }
