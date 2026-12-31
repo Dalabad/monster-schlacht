@@ -101,7 +101,7 @@ function idle(r, dt, P, S) {
   for (const k in r.props) for (const m of r.props[k]) m.visible = false; f(r.moveT / secs, r.moveT, P, S, r);
 }
 
-/* ---------- jumps: every hero has an own one ----------
+/* ---------- jumps: every hero has an own special one, and normal ones in between ----------
    q.t seconds in the air, q.up 1 while rising fast to -1 while falling fast, q.fall 0 to 1 how much of the way down has begun.
    P holds the joint angles as above. q.flip: a turn of the whole body [axis, number of turns, seconds]; it is done once per jump. */
 const JUMPS = {
@@ -130,10 +130,43 @@ const JUMPS = {
   /* a drill: claws up, two quick turns */
   mole: (q, P) => { q.flip = ['y', 2, .7]; const u = during(q.t, .04, .7, .12); both(P, 'arm', -.4 - 2.4 * u, 0, .35 - .25 * u); both(P, 'fore', -.3 + .1 * u); both(P, 'leg', -.5 * (1 - u) + .1 * u, 0, .03); both(P, 'shin', .7 * (1 - u) + .1); P.body = [0, 0, 0]; P.head = [-.35 * u, 0, 0]; }
 };
+/* the normal jumps, the same four for everybody. m is 1 or -1: which leg goes first. g is the style of the hero:
+   arm how far the arms go out, knee how high the knees come, lean how far the body bends forwards, sway how much it rolls, tail how high the tail goes */
+const PLAIN = {
+  /* a long step through the air */
+  stride: (q, P, g, m) => { const f = q.fall, a = m > 0 ? 'L' : 'R', b = m > 0 ? 'R' : 'L'; P['leg' + a] = [-1.25 * g.knee * (1 - f) - .4 * f, 0, 0]; P['shin' + a] = [1.15 * (1 - f) + .25 * f, 0, 0]; P['leg' + b] = [.6 * (1 - f) - .05 * f, 0, 0]; P['shin' + b] = [.75 - .4 * f, 0, 0]; P['arm' + a][0] = .55 - .7 * f; P['arm' + b][0] = -1.05 + .6 * f; P.body[1] = m * .22 * (1 - f); P.head[1] = -m * .16 * (1 - f); },
+  /* both knees up */
+  tuck: (q, P, g) => { const f = q.fall, u = 1 - f; both(P, 'leg', -1.35 * g.knee * u - .2, 0, .06 + .1 * u); both(P, 'shin', 1.6 * u + .25); P.armL[0] = P.armR[0] = -.95 * u - .1; P.body[0] += .14 * u; },
+  /* the heels swing up behind, the chest is out */
+  heels: (q, P, g, m) => { const f = q.fall, u = 1 - f; both(P, 'leg', .28 * u - .35 * f, 0, .05); both(P, 'shin', 1.55 * u + .35 * f); P['shin' + (m > 0 ? 'L' : 'R')][0] *= .72; P.armL[0] = P.armR[0] = .45 * u - .35 * f; P.body[0] -= .2 * u; P.head[0] -= .12 * u; },
+  /* the legs run on in the air */
+  pedal: (q, P, g, m) => { const s = SIN(q.t * 9.5 + .6) * m, k = 1 - .5 * q.fall; for (const [n, d] of [['L', 1], ['R', -1]]) { P['leg' + n] = [(-.35 - s * d * .75 * g.knee) * k, 0, 0]; P['shin' + n] = [.35 + Math.max(0, s * d) * .95 * k, 0, 0]; P['arm' + n][0] = s * d * .65 * k - .2; } P.body[1] = s * .12; }
+};
+const STYLE = {
+  fox: { arm: .45, knee: 1, lean: .16, sway: .05, tail: .35 }, bear: { arm: .75, knee: .7, lean: .04, sway: .1, tail: 0 }, otter: { arm: .6, knee: .85, lean: .2, sway: .16, tail: .3 }, owl: { arm: 1.3, knee: .6, lean: .1, sway: .06, tail: -.3 },
+  hare: { arm: .4, knee: 1.1, lean: .02, sway: .04, tail: -.4 }, coon: { arm: .55, knee: .95, lean: .22, sway: .08, tail: .45 }, frog: { arm: .85, knee: 1.15, lean: .12, sway: .06, tail: 0 }, badger: { arm: .55, knee: .75, lean: .18, sway: .07, tail: 0 },
+  hog: { arm: .5, knee: .8, lean: -.04, sway: .03, tail: 0 }, squirrel: { arm: .7, knee: 1, lean: .12, sway: .08, tail: -.5 }, penguin: { arm: .95, knee: .6, lean: 0, sway: .2, tail: 0 }, mole: { arm: .65, knee: .7, lean: .14, sway: .12, tail: 0 }
+};
+/* the wings and the big tail also work in a normal jump */
+const GLIDES = { stride: [.1, .24, 0], tuck: [.12, -.1, -1], heels: [.6, .08, .35], pedal: [.25, -.22, -.35] }; /* lean, roll to the side, legs: a different way down after each jump */
+const WINGS = {
+  owl: (q, P, S) => { const u = Math.max(0, 1 - q.fall * 1.8), w = SIN(q.t * 17); both(P, 'arm', -.05, 0, 1.3 + w * .6 * u); both(P, 'fore', 0, 0, .1 - w * .3 * u); S.wings = .8; const [a, b, c] = GLIDES[q.kind]; S.lean = a * q.fall; S.bank = b * q.side * q.fall; P.head[0] -= a * .7 * q.fall; both(P, 'leg', P.legL[0] * (1 - q.fall) + c * q.fall, 0, .07); if (w > .9 && !q.beat) S.gust = 1; q.beat = w > .9; },
+  squirrel: (q, P, S) => { const f = q.fall; for (const [n, d] of [['L', -1], ['R', 1]]) { P['arm' + n][2] += d * .55 * f; P['leg' + n][2] += d * .28 * f; } const [a, b, c] = GLIDES[q.kind]; S.lean = (a + .1) * f; S.bank = b * .8 * q.side * f; P.head[0] -= (a + .1) * .8 * f; P.legL[0] += c * .8 * f; P.legR[0] += c * .8 * f; },
+  penguin: (q, P, S) => { const w = SIN(q.t * 24); both(P, 'arm', -.1, 0, .95 + w * .45); both(P, 'fore', 0, 0, w * -.18); S.wings = .35; if (w > .9 && !q.beat) S.gust = q.t % .4 < .1; q.beat = w > .9; }
+};
+function plain(q, P, S, id) {
+  const g = STYLE[id]; P.body = [g.lean, 0, wave(q.t, 1.4, g.sway) * q.side]; P.head = [-g.lean * .8, 0, 0]; both(P, 'arm', -.3, 0, g.arm); P.foreL = [-.45, 0, 0]; P.foreR = [-.6, 0, 0]; P.tail = [g.tail - .5 * q.fall * Math.sign(g.tail), wave(q.t, 1.2, .2), 0];
+  PLAIN[q.kind](q, P, g, q.side); WINGS[id]?.(q, P, S);
+}
+/* about every fourth jump is the special one, never two in a row and never more than six without it. No normal jump comes twice in a row. A step off an edge is never special. */
+function pickJump(r, real) {
+  const n = r.plainJumps ?? 1; if (real && n > 0 && (n >= 6 || Math.random() < .3)) { r.plainJumps = 0; return 'own'; }
+  const l = Object.keys(PLAIN).filter(k => k !== r.lastJump); if (real) r.plainJumps = n + 1; return r.lastJump = l[Math.floor(Math.random() * l.length)];
+}
 function leap(r, dt) {
   const y = r.root.position.y, q = r.air ||= { t: 0, y, up: 1, fall: 0 }; q.t += dt; const v = clampTo((y - q.y) / Math.max(dt, .001), -14, 14); if (q.t > dt * 1.5) { q.v = q.v === undefined ? v : q.v + (v - q.v) * Math.min(1, dt * 20); q.up = clampTo(q.v / 8, -1, 1); q.fall += (glide(-q.v, -2.5, 3) - q.fall) * Math.min(1, dt * 12); } q.y = y;
   const P = { body: [.12, 0, 0], head: [-.1, 0, 0], legL: [-.9, 0, 0], legR: [.25, 0, 0], shinL: [1.2, 0, 0], shinR: [.9, 0, 0], armL: [-.4, 0, -1.1], armR: [-.4, 0, 1], foreL: [-.4, 0, 0], foreR: [-.5, 0, 0], tail: [-.5, 0, 0] }, S = {};
-  JUMPS[r.h.id]?.(q, P, S); const k = Math.min(1, dt * 26); for (const n in P) { const a = r.j[n]?.rotation; if (a) { a.x += (P[n][0] - a.x) * k; a.y += (P[n][1] - a.y) * k; a.z += (P[n][2] - a.z) * k; } }
+  if (!q.kind && q.v !== undefined) { q.kind = pickJump(r, q.v > 3); q.side = Math.random() < .5 ? 1 : -1; } if (q.kind === 'own') JUMPS[r.h.id]?.(q, P, S); else if (q.kind) plain(q, P, S, r.h.id); const k = Math.min(1, dt * 26); for (const n in P) { const a = r.j[n]?.rotation; if (a) { a.x += (P[n][0] - a.x) * k; a.y += (P[n][1] - a.y) * k; a.z += (P[n][2] - a.z) * k; } }
   q.S = S; if (S.hop) r.root.position.y += S.hop; if (S.gust) r.gust = 1;
   /* only a real jump turns over, not a step off an edge */
   if (q.flip && !q.done && q.v !== undefined) { q.done = 1; if (q.v > 3 && !r.calm) r.turn = { axis: q.flip[0], to: q.flip[1] * 2 * PI, time: q.flip[2], t: 0 }; }
@@ -141,7 +174,7 @@ function leap(r, dt) {
 const clampTo = (v, a, b) => Math.min(b, Math.max(a, v));
 /* turns and leans of the whole body around its middle. They go on for a moment after the landing, so nothing jumps back. */
 function tumble(r, state, dt) {
-  const air = state === 'jump', o = r.lean ||= { x: 0, z: 0, w: 0 }, S = air && r.air?.S || {}, k = Math.min(1, dt * (air ? 10 : 18)); if (!air && r.air) { if (r.h.id === 'bear' && r.air.t > .35 && state !== 'climb') r.thump = 1; r.air = null; }
+  const air = state === 'jump', o = r.lean ||= { x: 0, z: 0, w: 0 }, S = air && r.air?.S || {}, k = Math.min(1, dt * (air ? 10 : 18)); if (!air && r.air) { if (r.h.id === 'bear' && r.air.kind === 'own' && r.air.t > .35 && state !== 'climb') r.thump = 1; r.air = null; }
   o.x += ((r.calm ? 0 : S.lean || 0) - o.x) * k; o.z += ((r.calm ? 0 : S.bank || 0) - o.z) * k; o.w += ((S.wings || 0) - o.w) * k; if (o.w > .01 || r.wide) { r.wide = o.w > .01; for (const n of ['armL', 'armR']) r.j[n]?.scale.set(1, 1 + .45 * o.w, 1 + .3 * o.w); }
   let x = o.x, y = 0; const q = r.turn; if (q) { q.t += dt * (air ? 1 : 3); const a = q.to * glide(q.t / q.time, 0, 1); if (q.t >= q.time || state === 'climb') r.turn = null; else if (q.axis === 'x') x += a; else y = a; }
   if (Math.abs(x) + Math.abs(o.z) + Math.abs(y) < .002) return; const m = .8 * r.root.scale.y, w = r.root.rotation.y, c = V(0, m, 0), e = new THREE.Euler(x, w, o.z, 'YXZ'); c.applyEuler(e); r.root.position.x -= c.x; r.root.position.y += m - c.y; r.root.position.z -= c.z; r.root.rotation.set(x, w + y, o.z, 'YXZ');
