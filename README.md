@@ -21,7 +21,9 @@
 
 ![Four heroes fight the Hollow Fir, a giant tree with teeth](docs/images/boss.jpg)
 
-No download and no account. The game is in the genre of Vampire Survivors and Megabonk: your weapons attack on their own, and you decide where to run, when to jump and which upgrades to take.
+No download and no account. Your weapons attack on their own, and you decide where to run, when to jump and which upgrades to take.
+
+Monster Schlacht is heavily based on [Megabonk](https://store.steampowered.com/app/3405340/Megabonk/). It is a fan project and has no connection to Megabonk or its developer.
 
 ## What you will find
 
