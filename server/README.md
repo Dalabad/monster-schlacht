@@ -48,7 +48,7 @@ Backup:
 
 ## Game logs
 
-Off by default. With a secret the server collects one log per game and player: heroes, cards, health, damage, monsters, frames per second and the name of the graphics card, but no player names. The newest 3000 are kept in the same database. Players can switch it off for themselves in the settings.
+Off by default. With a secret the server collects one log per game and player: heroes, cards (also the ones that were offered), health, what hurt and healed each hero, damage, monsters, connection gaps, frames per second and the name of the graphics card, but no player names. The newest 3000 are kept in the same database. Players can switch it off for themselves in the settings.
 
     echo LOG_KEY=$(openssl rand -hex 24) >> .env
     docker compose up -d

@@ -11,7 +11,7 @@ const HERO_PERK = { fox: ['rate', 'Attacks 15% faster'], bear: ['armor', '12% ar
 const HERO_TEXT = { fox: 'Fastest runner', bear: 'Slow and very tough', otter: 'Not slowed by water', owl: 'Lightning against crowds', hare: 'Jumps highest, heals the partner', coon: 'Explosions and bargains', frog: 'High jumps and a long reach', badger: 'Tough, and strong up close', hog: 'Quills in every direction', squirrel: 'Quick feet and good jumps', penguin: 'Keeps monsters at bay', mole: 'Leaves surprises behind' };
 const WEAPONS = {
   bow: { name: 'Acorn bow', text: 'Fast arrows that go through 2 enemies', more: '+1 arrow', cd: .48, d: 14, v: 26, s: .2, pierce: 2, c: '#ffd27a' },
-  axe: { name: 'Splitter axes', text: 'Two axes circle you and cut what they touch', more: '+1 axe', cd: .3, d: 17 },
+  axe: { name: 'Splitter axes', text: 'Two axes circle you and cut what they touch', more: '+1 axe', cd: .3, d: 24 },
   cannon: { name: 'Chimney cannon', text: 'Cannonball flies straight and explodes on impact', more: '+1 cannonball', cd: 1.75, d: 20, r: 2.2, v: 30 },
   spore: { name: 'Spore cloud', text: 'Cloud around you hurts enemies. A glowing line heals your partner', cd: .5, d: 6.5, r: 3.2, line: 32, heal: .6 },
   rock: { name: 'River rocks', text: 'Heavy rock that bounces on to 2 more enemies', more: '+1 rock', cd: .85, d: 16, v: 19, s: .3, toss: 24, pierce: 3, c: '#9a9eb3' },
@@ -29,8 +29,8 @@ const WEAPONS = {
 const STATS = { dmg: ['Damage'], rate: ['Attack speed'], area: ['Area'], multi: ['Extra projectile'], crit: ['Critical hits'], hp: ['Max health'], armor: ['Armour'], regen: ['Healing'], leech: ['Lifesteal'], speed: ['Move speed'], magnet: ['Pickup range'], luck: ['Luck'], xp: ['XP gain'], off: ['Discount'] };
 const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, area: 100, off: 50, leech: 40 }, MAX_WEAPONS = 4;
 const LEECH = 4; // lifesteal: each hit has this stat as its chance to give 1 health back, at most this much health per second
-// How monsters grow: per minute, and per minute squared. two: extra health with two players, and the same step again for each further one.
-const GROW = { hp: .12, hp2: .16, dmg: .08, dmg2: .05, from: 2, easy: .6, two: 1.5, coHp: .06, coDmg: .035, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
+// How monsters grow: per minute, and per minute squared. two: extra health with two players, more: what each further one adds (less, because a third hero adds little damage).
+const GROW = { hp: .12, hp2: .16, dmg: .08, dmg2: .05, from: 2, easy: .6, two: 1.5, more: .25, coHp: .06, coDmg: .035, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
 // two heroes are far more than twice as strong late in a run, so monsters grow faster in co-op (coHp, coDmg: added per minute)
 const grown = (min, a, b, hard) => 1 + min * a + Math.max(0, min - GROW.from) ** 2 * b * (hard ? 1 : GROW.easy); // steep from minute 2 on, because the heroes' stats multiply each other. Normal mode: GROW.easy of the steep part
 // Bosses are fixed: health and damage depend only on the valley (and on Hard and the number of players), never on time or level. A strong team kills them at once, a weak one hardly at all.
@@ -42,8 +42,8 @@ const SLOTS = 2, SLOT_COST = [60, 180], acornsFor = (t, won, hard, easy) => Math
 // Items page: with golden acorns a player buys places, and each place switches off one weapon or stat. It is then never offered to this player.
 const BAN_COST = [20, 40, 60, 90, 130, 180];
 // Hard mode: factors on the normal values, plus packs that hunt the heroes wherever they are
-/* Easy: half as many monsters. Each one gives more XP, coins and power for the team attack instead, so the heroes grow as fast as in Normal. */
-const EASY = { count: .5, gain: 2, acorns: .7 };
+/* Easy: half as many monsters, and they hit 30 % weaker. Each one gives more XP, coins and power for the team attack instead, so the heroes grow as fast as in Normal. */
+const EASY = { count: .5, dmg: .7, gain: 2, acorns: .7 };
 const HARD = { hp: 1.3, dmg: 1.35, speed: 1.08, nest: 1.25, hearts: .55, guard: .8, guardFrom: 1, slam: 22, slamEvery: 4, hunt: 45, huntMin: 24, pack: 5, packGrow: 1.8 };
 const INK = '#241c2e', PI2 = Math.PI * 2, two = f => [-1, 1].flatMap(f), around = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * PI2, i)).flat();
 // A model part: shape (s ball, b box, c cone, y cylinder, h half cylinder), colour, position, size, rotation, then for legs and arms: swing direction and pivot height.
