@@ -318,7 +318,8 @@ function pose(r, state, dt) {
   const ease = (n, x = 0, y = 0, z = 0) => { const q = j[n].rotation; q.x += (x - q.x) * k; q.y += (y - q.y) * k; q.z += (z - q.z) * k; };
   let bob = 0; const b = Math.sin(r.t * 2.4);
   if (state === 'run') { bob = Math.abs(Math.cos(t)) * .07; ease('body', .22, s * .12); ease('head', -.16, -s * .1); ease('legL', -s * .95); ease('legR', s * .95); ease('shinL', .35 + Math.max(0, Math.cos(t)) * 1.1); ease('shinR', .35 + Math.max(0, -Math.cos(t)) * 1.1); ease('armL', s * .75, 0, -.2); ease('armR', -s * .45, 0, .2); ease('foreL', -.8); ease('foreR', -.75); ease('tail', .15 + Math.sin(t * 2) * .12, s * .3); }
-  else if (state === 'jump') { ease('body', .12); ease('head', -.1); ease('legL', -.9); ease('legR', .25); ease('shinL', 1.2); ease('shinR', .9); ease('armL', -.4, 0, -1.1); ease('armR', -.4, 0, 1.0); ease('foreL', -.4); ease('foreR', -.5); ease('tail', -.5); }
+  else if (state === 'climb') { ease('body', .12); ease('head', -.1); ease('legL', -.9); ease('legR', .25); ease('shinL', 1.2); ease('shinR', .9); ease('armL', -.4, 0, -1.1); ease('armR', -.4, 0, 1.0); ease('foreL', -.4); ease('foreR', -.5); ease('tail', -.5); }
+  else if (state === 'jump') leap(r, dt);
   else if (state === 'cpr') { /* kneeling, straight arms, the whole upper body pushes */ const u = r.pump || 0; S.sink = .4 + u * .05; ease('body', .62 + u * .2); ease('head', .1); for (const q of ['L', 'R']) { const f = q === 'L' ? 1 : -1; ease('leg' + q, -.45, 0, -f * .16); ease('shin' + q, 2.05); ease('arm' + q, -1.5 - u * .12, 0, f * .3); ease('fore' + q, -.08 - (1 - u) * .16); } ease('tail', .25, Math.sin(r.t * 2) * .15); }
   else if (state === 'attack') { const p = (r.t * 1.5) % 1, a = p < .45 ? p / .45 : 1 - (p - .45) / .55, sw = p > .45 && p < .7 ? 1 : 0; ease('body', sw * .25, -.5 + a * .9); ease('head', 0, .3 - a * .6); ease('legL', -.35); ease('legR', .3); ease('shinL', .35); ease('shinR', .3); ease('armR', sw ? -1.1 : -2.3 * a, 0, .15); ease('foreR', -.5 - a * .4); ease('armL', -1.1, 0, -.1); ease('foreL', -.5); ease('tail', 0, Math.sin(r.t * 6) * .3); }
   else {
@@ -327,7 +328,7 @@ function pose(r, state, dt) {
     for (const k of ['L', 'R']) { const f = k === 'L' ? 1 : -1, up = Math.max(0, S.step * f); P['leg' + k][0] -= bend + up * .7; P['shin' + k][0] += bend * 2 + up * .9; if (S.sit) { P['leg' + k][0] += (-1.45 - P['leg' + k][0]) * S.sit; P['leg' + k][2] -= f * .25 * S.sit; P['shin' + k][0] *= 1 - S.sit; } }
     for (const n in P) ease(n, ...P[n]);
   }
-  if (state !== 'idle' && r.move) stopMove(r);
+  tumble(r, state, dt); if (state !== 'idle' && r.move) stopMove(r);
   const breath = state === 'idle' ? b : 0; j.body.scale.set(1 + breath * .012, 1 + breath * .018, 1 + breath * .012);
   const G0 = r.sway ||= { hop: 0, sink: 0, tip: 0, roll: 0 }; for (const n in G0) G0[n] += ((n === 'sink' ? S.sink + S.sit * .5 : S[n]) - G0[n]) * k; bob -= G0.sink;
   if (S.spin) r.root.rotation.y += S.spin; if (G0.hop > .001 || G0.tip > .001) r.root.position.y += G0.hop + G0.tip * .22; if (G0.tip > .001) { r.root.rotation.order = 'YXZ'; r.root.rotation.x -= G0.tip * PI / 2; r.root.rotation.z = G0.roll; }
