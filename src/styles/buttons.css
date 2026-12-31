@@ -72,28 +72,29 @@
   cursor: default;
 }
 
-/* main menu: how to play */
+/* main menu: how to play. Alone and with friends come first, the computer is the alternative. */
 #modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 10px;
-  width: min(430px, 100%);
+  grid-template-columns: 1fr 1.55fr 0.95fr;
+  gap: 10px;
+  width: 100%;
 }
 #modes .gold {
-  grid-column: 1/-1;
+  min-height: 68px;
+  padding-inline: 10px;
+  font-size: 28px;
+  white-space: nowrap;
+}
+#modes .tile {
+  min-height: 68px;
 }
 @media (max-height: 1000px) {
-  #modes {
-    grid-template-columns: 1.5fr 1fr 1fr;
-    width: min(560px, 100%);
-  }
   #modes .gold {
-    grid-column: auto;
     min-height: 58px;
-    font-size: 24px;
+    font-size: 26px;
     border-radius: 14px;
   }
-  #modes .gold svg {
+  #modes svg {
     width: 26px;
     height: 26px;
   }
