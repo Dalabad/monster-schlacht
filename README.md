@@ -17,6 +17,7 @@
 <p align="center">
   <a href="https://github.com/Dalabad/monster-schlacht/actions/workflows/pages.yml"><img src="https://github.com/Dalabad/monster-schlacht/actions/workflows/pages.yml/badge.svg" alt="Release status"></a>
   <a href="https://threejs.org"><img src="https://img.shields.io/badge/three.js-0.188-049ef4" alt="Made with three.js 0.188"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL 3.0"></a>
 </p>
 
 ![Four heroes fight the Hollow Fir, a giant tree with teeth](docs/images/boss.jpg)
@@ -123,3 +124,11 @@ Found a bug or have an idea? [Open an issue](https://github.com/Dalabad/monster-
 ## Credits
 
 The recorded sounds are CC0, from [Kenney](https://kenney.nl) and from rubberduck, artisticdude, BMacZero and the pack "Medieval sound effects - Weapon Textures" on [OpenGameArt](https://opengameart.org). The game makes the music and all other sounds itself.
+
+## License
+
+Copyright (C) 2026 Dalabad
+
+Monster Schlacht is free software under the [GNU Affero General Public License](LICENSE), version 3 or later. You may use, change and share it. If you publish a changed version or let others play it on your server, you must offer them its source code under the same license.
+
+The recorded sounds stay CC0. three.js, PeerJS and the other packages keep their own licenses.

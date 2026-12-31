@@ -72,4 +72,5 @@ jobs:
             ghcr.io/dalabad/monster-schlacht:${{ steps.v.outputs.n }}
           labels: |
             org.opencontainers.image.source=https://github.com/Dalabad/monster-schlacht
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
             org.opencontainers.image.description=Monster Schlacht, a co-op game for up to four players, with its own server
