@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HEROES } from '../config/heroLooks.js';
 import { M, PI, V } from '../core/math.js';
 import { atlas } from './heroTexture.js';
@@ -1330,19 +1331,19 @@ function heroParts(h, mix) {
 function finish(J, h, mix) {
   let tris = 0;
   const count = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3,
-    map = atlas(h, 1, mix);
-  for (const k in J) {
-    const s = J[k].s;
-    J[k].g = s.done();
-    tris += count(J[k].g);
-    if (s.real && s.real.i.length) {
-      J[k].real = s.real.done();
-      tris += count(J[k].real);
-    }
-    if (s.f.length) {
-      J[k].fur = furGeo(J[k].g, s.f);
-      tris += count(J[k].fur);
-    }
+    map = atlas(h, 1, mix),
+    names = Object.keys(J),
+    layers = { mat: [], real: [], fur: [] },
+    add = (layer, g, k) => {
+      tris += count(g);
+      layers[layer].push(onBone(g, names.indexOf(k)));
+    };
+  for (const k of names) {
+    const s = J[k].s,
+      g = s.done();
+    if (g.attributes.position.count) add('mat', g, k);
+    if (s.real && s.real.i.length) add('real', s.real.done(), k);
+    if (s.f.length) add('fur', furGeo(g, s.f), k);
     delete J[k].s;
   }
   const mats = { mat: new THREE.MeshLambertMaterial({ map }) };
@@ -1353,27 +1354,50 @@ function finish(J, h, mix) {
     mats.real = m;
   }
   if (mix === 2) mats.fur = furMat(map);
-  return { J, tris, mats };
+  const skins = Object.entries(layers)
+    .filter(([, l]) => l.length)
+    .map(([k, l]) => ({ g: mergeGeometries(l), m: mats[k], solid: k !== 'fur' }));
+  return { J, tris, skins };
 }
 
+/* every corner of a part follows one joint completely */
+function onBone(g, i) {
+  const n = g.attributes.position.count,
+    bone = new Uint16Array(n * 4),
+    weight = new Float32Array(n * 4);
+  for (let k = 0; k < n; k++) {
+    bone[k * 4] = i;
+    weight[k * 4] = 1;
+  }
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(bone, 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4));
+  return g;
+}
+
+/* A hero is drawn in one go per material: the joints are bones, and the parts are one mesh that follows them. */
 export function makeHero(id, mix) {
   const h = HEROES.find((x) => x.id === id),
-    { J, tris, mats } = heroParts(h, mix),
+    { J, tris, skins } = heroParts(h, mix),
     root = new THREE.Group(),
     j = {};
   for (const k in J) {
-    const m = new THREE.Mesh(J[k].g, mats.mat);
-    m.castShadow = m.receiveShadow = true;
-    if (J[k].real) {
-      const q = new THREE.Mesh(J[k].real, mats.real);
-      q.castShadow = q.receiveShadow = true;
-      m.add(q);
-    }
-    if (J[k].fur) m.add(new THREE.Mesh(J[k].fur, mats.fur));
-    m.position.set(...J[k].at);
-    j[k] = m;
+    j[k] = new THREE.Bone();
+    j[k].position.set(...J[k].at);
   }
   for (const k in J) (J[k].parent ? j[J[k].parent] : root).add(j[k]);
+  const bones = Object.values(j),
+    /* the parts are modelled around their joint, so nothing has to be taken back before a bone moves them */
+    skeleton = new THREE.Skeleton(
+      bones,
+      bones.map(() => new THREE.Matrix4()),
+    );
+  for (const { g, m, solid } of skins) {
+    const q = new THREE.SkinnedMesh(g, m);
+    q.castShadow = q.receiveShadow = solid;
+    q.frustumCulled = false;
+    q.bind(skeleton, new THREE.Matrix4());
+    root.add(q);
+  }
   if (id === 'otter' && j.foreR) {
     const put = (at, size, x, y, z, a) => {
       const m = stone(size);
@@ -1385,7 +1409,13 @@ export function makeHero(id, mix) {
     put(j.body, 0.13, -h.w * 1.05, 0.08, 0.1, 1);
     put(j.body, 0.12, -h.w * 1.05 - 0.05, 0.07, 0.01, 2);
   } // a rock in the paw and two in the pouch
-  return { h, root, j, tris, t: Math.random() * 9 };
+  return { h, root, j, tris, skeleton, t: Math.random() * 9 };
+}
+
+/* takes a hero out of the scene and frees what belongs to this one alone */
+export function dropHero(r) {
+  r.root.removeFromParent();
+  r.skeleton.dispose();
 }
 
 /* state: idle, run, jump, attack */

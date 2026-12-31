@@ -1,7 +1,7 @@
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { Fx } from '../effects/Fx.js';
-import { ratio } from './quality.js';
+import { pickRatio } from './quality.js';
 import { cam, ren } from './scene.js';
 import { placeHud } from '../ui/screenEdge.js';
 
@@ -15,6 +15,7 @@ export function fit() {
   vw = innerWidth || 1;
   vh = innerHeight || 1;
   placeHud();
+  const ratio = pickRatio(vh);
   ren.setPixelRatio(ratio);
   ren.setSize(vw, vh, false);
   cam.aspect = vw / vh;
@@ -26,6 +27,7 @@ export function fit() {
     if ($('mini').width !== n) $('mini').width = $('mini').height = n;
   }
   Fx.size(vh, ratio);
-  FX.width = vw;
-  FX.height = vh;
+  /* a canvas is made anew even if its size stays the same */
+  if (FX.width !== vw) FX.width = vw;
+  if (FX.height !== vh) FX.height = vh;
 }

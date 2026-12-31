@@ -5,31 +5,45 @@ import { C } from '../core/input.js';
 import {
   autoCam,
   autoHop,
-  gfx,
   keep,
   loud,
   muted,
   runLogs,
   setAutoCam,
   setAutoHop,
-  setGfx,
   setMuted,
   setRunLogs,
   setShowFps,
   showFps,
 } from '../core/settings.js';
 import { G } from '../core/state.js';
-import { GFX, gfxLevel, setLevelValue } from '../render/quality.js';
 import { fit } from '../render/viewport.js';
+import { drawGraphics, initGraphics } from './graphicsPanel.js';
 import { keysText } from './keyHints.js';
 import { EDGE_KEY, edge, placeHud, setEdge } from './screenEdge.js';
+
+/* A switch. In the settings it is a line with the state at its end, in the pause menu a button with both in one text. */
+const label = (b, name, on, states = ['off', 'on']) => {
+  const state = states[+on];
+  if (b.classList.contains('flip')) {
+    const text = document.createElement('span'),
+      pill = document.createElement('em');
+    text.textContent = name;
+    pill.textContent = state[0].toUpperCase() + state.slice(1);
+    b.replaceChildren(text, pill);
+  } else b.textContent = `${name}: ${state}`;
+  b.setAttribute('aria-pressed', on);
+};
 
 const volumes = document.querySelectorAll('[data-v]');
 
 export const muteText = () => {
   for (const v of volumes) v.value = Math.round(loud[v.dataset.v] * 100);
   Sound.set({ ...loud, off: muted });
-  $('mute').textContent = $('mute2').textContent = $('mute3').textContent = muted ? 'Sound off' : 'Sound on';
+  $('mute').textContent = $('mute2').textContent = muted ? 'Sound off' : 'Sound on';
+  $('mute3').textContent = muted ? 'Off' : 'On';
+  $('mute3').setAttribute('aria-pressed', !muted);
+  $('mute3').setAttribute('aria-label', 'Sound');
 };
 
 let edgeT = 0;
@@ -37,20 +51,14 @@ let edgeT = 0;
 const fpsBtns = [...document.querySelectorAll('.fpsb')],
   fpsText = () => {
     $('fps').hidden = !showFps;
-    fpsBtns.forEach((b) => {
-      b.textContent = `Show FPS: ${showFps ? 'on' : 'off'}`;
-      b.setAttribute('aria-pressed', showFps);
-    });
+    fpsBtns.forEach((b) => label(b, 'Show FPS', showFps));
   };
 
-const gfxBtns = [...document.querySelectorAll('.gfxb')],
-  logBtns = [...document.querySelectorAll('.logb')],
-  gfxText = () => {
-    gfxBtns.forEach((b) => (b.textContent = `Graphics: ${GFX[gfx]}`));
+const logBtns = [...document.querySelectorAll('.logb')],
+  logText = () => {
     logBtns.forEach((b) => {
       b.hidden = !window.RUN_LOGS;
-      b.textContent = `Send game logs: ${runLogs ? 'on' : 'off'}`;
-      b.setAttribute('aria-pressed', runLogs);
+      label(b, 'Send game logs', runLogs);
     });
   };
 
@@ -69,17 +77,18 @@ export function countFps(t) {
 const camBtns = [...document.querySelectorAll('.camera')];
 export const camText = () =>
   fpsText() ||
-  gfxText() ||
+  logText() ||
+  drawGraphics() ||
   camBtns.forEach((b) => {
     b.hidden = !touch;
-    b.textContent = `Camera: ${autoCam ? 'follows the hero' : 'swipe to turn'}`;
+    label(b, 'Camera', autoCam, ['swipe to turn', 'follows the hero']);
   });
 
 const hopBtns = [...document.querySelectorAll('.hop')],
   hopText = () =>
     hopBtns.forEach((b) => {
       b.hidden = !touch;
-      b.textContent = `Auto jump: ${autoHop ? 'on' : 'off'}`;
+      label(b, 'Auto jump', autoHop);
     });
 
 /* full screen, for touch devices whose browser allows it (iPhones do not) */
@@ -131,22 +140,13 @@ export function initOptions() {
         fpsText();
       }),
   );
-  gfxBtns.forEach(
-    (b) =>
-      (b.onclick = () => {
-        setGfx((gfx + 1) % GFX.length);
-        if (!gfx) setLevelValue(0);
-        keep();
-        gfxLevel();
-        gfxText();
-      }),
-  );
+  initGraphics();
   logBtns.forEach(
     (b) =>
       (b.onclick = () => {
         setRunLogs(!runLogs);
         keep();
-        gfxText();
+        logText();
       }),
   );
   camBtns.forEach(

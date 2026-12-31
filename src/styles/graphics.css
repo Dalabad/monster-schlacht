@@ -1,0 +1,95 @@
+/* graphics settings: a tile for each level, on the settings page also one row for each detail */
+.gfxp {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.gfxp > b {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.gfxl,
+.gfxd > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.gfxl button,
+.gfxd button {
+  min-height: 40px;
+  padding: 4px 2px;
+  border: 2px solid #2b7486;
+  border-radius: 11px;
+  background: #0a1f2980;
+  font-size: 14px;
+  font-weight: 700;
+}
+.gfxl button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-height: 60px;
+}
+.gfxl svg {
+  width: 28px;
+  height: 17px;
+}
+.gfxl rect {
+  fill: #ffffff2e;
+}
+.gfxl .on {
+  fill: #7dffe0;
+}
+.gfxl button:hover,
+.gfxd button:hover {
+  background: #175a6d;
+}
+.gfxl button[aria-pressed='true'],
+.gfxd button[aria-pressed='true'] {
+  border-color: #ffd24a;
+  background: #1f7084;
+}
+.gfxd {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+/* a detail that the player chose, not the level */
+.gfxd .own::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: #ffd24a;
+  vertical-align: 1px;
+}
+.gfxp .buyb {
+  justify-content: center;
+}
+
+/* loading screen */
+#loadbar {
+  width: min(320px, 70vw);
+  height: 14px;
+  margin: 18px auto 0;
+  border: 2px solid #0a1f29;
+  border-radius: 8px;
+  background: #0a1f29;
+  overflow: hidden;
+}
+#loadbar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(#ffe07a, #ffbe2e);
+}

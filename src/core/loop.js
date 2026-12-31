@@ -6,7 +6,8 @@ import { step } from './step.js';
 import { pose } from '../entities/heroModel.js';
 import { follow } from '../render/camera.js';
 import { drawFoes } from '../render/drawFoes.js';
-import { LEVELS, level, pace, setShadeN, shadeN } from '../render/quality.js';
+import { drawGlow } from '../render/glow.js';
+import { look, pace, setShadeN, shade, shadeN } from '../render/quality.js';
 import { cam, ren, sun, world } from '../render/scene.js';
 import { vh, vw } from '../render/viewport.js';
 import { logFrame, logPace } from '../systems/gameLog.js';
@@ -116,9 +117,10 @@ function render(dt) {
     if (m) S[1].set(m.x, m.y, m.z);
     else S[1].copy(S[0]);
   }
-  map.cull(cam.position.x, cam.position.z, LEVELS[level].view);
+  map.cull(cam.position.x, cam.position.z, look.view);
   setShadeN(shadeN + 1);
-  if (LEVELS[level].every === 1 || shadeN % 2) ren.shadowMap.needsUpdate = true;
+  if (shade.every === 1 || shadeN % 2) ren.shadowMap.needsUpdate = true;
+  drawGlow();
   const w = map.group.userData.water;
   if (w) w.time.value = now;
   ren.render(world, cam);
@@ -142,9 +144,11 @@ export function loop(t) {
     soundScene();
     if (raw < 0.5) {
       slowT += raw;
-      if (++frames === 60) {
-        pace(slowT / 60);
-        logPace(slowT / 60);
+      frames++;
+      /* once per second, not after a number of frames: a slow device has to be helped soon */
+      if (slowT >= 1) {
+        pace(slowT / frames, !!G && !G.hold && !G.over);
+        logPace(slowT / frames);
         frames = slowT = 0;
       }
     }

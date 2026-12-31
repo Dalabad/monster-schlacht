@@ -9,6 +9,7 @@ import { $ } from './core/dom.js';
 import { initInput } from './core/input.js';
 import { loop } from './core/loop.js';
 import { hero, initSettings, setHero } from './core/settings.js';
+import { warmUp } from './core/warmUp.js';
 import { Board } from './net/Board.js';
 import { Net } from './net/Net.js';
 import { meetServer } from './net/account.js';
@@ -55,17 +56,26 @@ const parts = [
   initOptions,
 ];
 
+/* shows how much is done, and lets the browser draw it */
+const loaded = (share) => {
+  $('loadbar').firstElementChild.style.width = `${share * 100}%`;
+  return new Promise((done) => setTimeout(done, 20));
+};
+
 async function openGame() {
   await Promise.race([meetServer().catch(() => {}), new Promise((done) => setTimeout(done, SERVER_WAIT))]);
   try {
-    build();
+    await build(loaded);
     gfxLevel();
+    menuHero();
+    await loaded(0.75);
+    warmUp();
+    await loaded(1);
   } catch (e) {
     console.error(e);
     $('load').textContent = 'This browser cannot show the 3D game.';
     return;
   }
-  menuHero();
   drawMenu();
   muteText();
   camText();

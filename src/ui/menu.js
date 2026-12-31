@@ -8,7 +8,7 @@ import { $, calm } from '../core/dom.js';
 import { begin } from '../core/run.js';
 import { easy, hard, hero, keep, setEasy, setHard, setHero } from '../core/settings.js';
 import { G } from '../core/state.js';
-import { makeHero } from '../entities/heroModel.js';
+import { dropHero, makeHero } from '../entities/heroModel.js';
 import { Board } from '../net/Board.js';
 import { Net } from '../net/Net.js';
 import { icon, photo } from '../render/icons.js';
@@ -23,7 +23,7 @@ import { totTiles } from './statistics.js';
 export const stage = { visible: true, r: null, mates: [] };
 
 export function menuHero() {
-  if (stage.r) world.remove(stage.r.root);
+  if (stage.r) dropHero(stage.r);
   stage.r = makeHero(hero, 1);
   stage.r.calm = calm;
   if (!calm) {
@@ -102,7 +102,7 @@ export function menuMate() {
     world.add(r.root);
     return { id: q.hero, r, q };
   });
-  for (const m of old) world.remove(m.r.root);
+  for (const m of old) dropHero(m.r);
 }
 
 let taken = '';

@@ -741,6 +741,12 @@ export const Fx = (() => {
       return wave;
     },
     sets,
+    get lamps() {
+      return lights.map((q) => q.o);
+    },
+    setRich(share) {
+      rich = share;
+    },
     init(w, low) {
       world = w;
       rich = low ? 0.5 : 1;

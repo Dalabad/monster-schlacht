@@ -7,7 +7,7 @@ import { STATS } from '../config/upgrades.js';
 import { PI, V } from '../core/math.js';
 import { G } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
-import { makeHero, pose } from '../entities/heroModel.js';
+import { dropHero, makeHero, pose } from '../entities/heroModel.js';
 import { raw } from './colors.js';
 import { foeGeo } from './foeMesh.js';
 import { ren } from './scene.js';
@@ -92,6 +92,7 @@ export function portrait(id) {
     for (let i = 0; i < 12; i++) pose(h, 'idle', 0.1);
     st.shot(k, h.root, null, 0, 0.42, 0, true);
     st.done();
+    dropHero(h);
   }
   return icon[k];
 }

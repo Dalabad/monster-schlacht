@@ -452,6 +452,7 @@ function growMap(diam, top, real, seed = 1) {
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
     m.receiveShadow = m.castShadow = true;
+    m.renderOrder = 1; // after everything that stands on it: hidden ground is then not calculated
     group.add(m);
     if (wet.size) {
       const wp = [],

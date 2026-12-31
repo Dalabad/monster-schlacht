@@ -19,6 +19,7 @@ import {
 } from '../render/gemMesh.js';
 import { takeIcons } from '../render/icons.js';
 import { geo, mat, mesh } from '../render/pool.js';
+import { gfxLevel, look } from '../render/quality.js';
 import { envLight, lamps, ren, setRen, setSun, setWorld, sun, world } from '../render/scene.js';
 import { newSeed, plant } from '../world/activeMap.js';
 import { SKY } from '../world/palette.js';
@@ -26,8 +27,16 @@ import { buildArrow } from '../world/placeView.js';
 import { setPlaceMat } from '../world/places.js';
 import { skyDome } from '../world/sky.js';
 
-export function build() {
-  setRen(new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }));
+/* pause: is awaited between the parts, so that the loading screen can show how far it is */
+export async function build(pause) {
+  gfxLevel();
+  setRen(
+    new THREE.WebGLRenderer({
+      canvas: $('c'),
+      antialias: !!look.smooth,
+      powerPreference: 'high-performance',
+    }),
+  );
   ren.shadowMap.enabled = true;
   ren.shadowMap.type = THREE.PCFShadowMap;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
@@ -61,6 +70,7 @@ export function build() {
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.06;
   world.add(sun, sun.target);
+  await pause(0.15);
   const fm = setPlaceMat(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const foeMat = foeMaterial();
   ENEMIES.forEach((e, i) => {
@@ -102,7 +112,9 @@ export function build() {
   );
   for (const m of beams) m.visible = false; /* two for each link between heroes */
   buildArrow();
+  await pause(0.3);
   plant(newSeed());
+  await pause(0.5);
   Fx.init(world, touch);
   takeIcons(fm);
   geo.wave = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2);

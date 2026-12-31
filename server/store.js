@@ -43,6 +43,14 @@ const runsOf = (l) =>
     .filter((r) => r && r.p)
     .sort((a, b) => b.p - a.p)
     .slice(0, 10);
+// the graphics details a player chose alone, each only up to its highest value
+const DETAILS = { shade: 3, lamps: 1, fx: 2, smooth: 1 };
+const detailsOf = (o) =>
+  Object.fromEntries(
+    Object.entries(DETAILS)
+      .filter(([k, most]) => Number.isInteger(o?.[k]) && o[k] >= 0 && o[k] <= most)
+      .map(([k]) => [k, o[k]]),
+  );
 const settingsOf = (o) => ({
   at: int(o.at, 1e14),
   hero: id(o.hero),
@@ -65,6 +73,7 @@ const settingsOf = (o) => ({
   hop: o.hop === true,
   fps: o.fps === true,
   gfx: int(o.gfx, 4),
+  gfxOwn: detailsOf(o.gfxOwn),
   logs: o.logs !== false,
   tot: totOf(o.tot),
 });

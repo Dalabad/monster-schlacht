@@ -459,33 +459,6 @@
 #opts[hidden] {
   display: none;
 }
-.ob {
-  display: grid;
-  gap: 14px;
-  width: min(420px, 100%);
-  padding: 22px 24px;
-  border-radius: 22px;
-  background: #0d3a4a;
-  box-shadow: inset 0 0 0 3px #2a7285;
-}
-.ob header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.ob h2 {
-  margin: 0;
-}
-.ob .vols {
-  gap: 10px;
-}
-.ob .vols input {
-  height: 34px;
-}
-.ob button[hidden] {
-  display: none;
-}
 /* a card is chosen: the others step back, but can still be picked */
 #deck:has(.card.mine) .card:not(.mine) {
   opacity: 0.38;

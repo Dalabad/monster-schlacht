@@ -1,7 +1,6 @@
 /* the menu, the stats and the leaderboard: the same panels, card frames and emblems as in the game */
 #pick,
-.lb,
-.ob {
+.lb {
   background: linear-gradient(160deg, #145064f2, #0b2530f7 60%);
   border: 3px solid #2b7486;
   border-radius: 26px;
@@ -266,13 +265,8 @@
   background: #1f7084;
   border-color: #ffd24a;
 }
-.lb,
-.ob {
+.lb {
   padding: 20px 22px;
-}
-.ob {
-  max-height: 100%;
-  overflow-y: auto;
 }
 #itt {
   display: flex;
@@ -310,8 +304,7 @@
 .lb h2 {
   text-shadow: 0 3px 0 #0a1f29;
 }
-.lb header .go,
-.ob header .go {
+.lb header .go {
   flex: none;
   box-shadow: 0 4px 0 #b96f55;
 }
@@ -959,6 +952,7 @@ button.bn {
   }
   #ll,
   #myl,
+  #optl,
   #itl {
     overflow: visible;
     min-height: auto;

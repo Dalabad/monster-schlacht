@@ -1,3 +1,4 @@
+import { cleanDetails } from '../config/graphics.js';
 import { KEY } from './constants.js';
 import { Sound } from '../audio/Sound.js';
 import { HERO_STATS } from '../config/heroes.js';
@@ -37,6 +38,7 @@ export const cleanBans = (l) =>
     : [];
 
 export let gfx = 0,
+  gfxOwn = {}, // details of the graphics that the player chose apart from the level
   runLogs = true,
   changed = 0;
 
@@ -61,6 +63,7 @@ export const adopt = (o) => {
   autoHop = o.hop === true;
   showFps = o.fps === true;
   gfx = Math.floor(num(o.gfx, 0, 4));
+  gfxOwn = cleanDetails(o.gfxOwn);
   runLogs = o.logs !== false;
   setTot(o.tot && typeof o.tot === 'object' ? o.tot : {});
   if (ren) gfxLevel();
@@ -88,6 +91,7 @@ export const settings = () => ({
   hop: autoHop,
   fps: showFps,
   gfx,
+  gfxOwn,
   logs: runLogs,
   tot,
 });
@@ -169,6 +173,10 @@ export function setShowFps(value) {
 
 export function setGfx(value) {
   return (gfx = value);
+}
+
+export function setGfxOwn(value) {
+  return (gfxOwn = value);
 }
 
 export function setRunLogs(value) {

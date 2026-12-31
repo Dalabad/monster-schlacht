@@ -3,7 +3,7 @@ import { SLOTS } from '../config/progress.js';
 import { COL } from '../core/constants.js';
 import { bans, slots, slotsOff } from '../core/settings.js';
 import { G } from '../core/state.js';
-import { makeHero } from './heroModel.js';
+import { dropHero, makeHero } from './heroModel.js';
 import { free, mesh } from '../render/pool.js';
 import { world } from '../render/scene.js';
 import { map } from '../world/activeMap.js';
@@ -84,7 +84,7 @@ export function dropPlayer(p) {
   }
   p.line?.forEach((o) => o.l.forEach(free));
   p.line = null;
-  world.remove(p.r.root);
+  dropHero(p.r);
   free(p.ring);
   p.orb.forEach(free);
   free(p.cloud);

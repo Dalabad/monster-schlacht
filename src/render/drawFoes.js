@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { G, now } from '../core/state.js';
 import { foeFar, foeMesh } from './foeMesh.js';
 import { dropMesh, gemCol, gemEdge, gemGlow, gemMesh, gemTier, glowMesh } from './gemMesh.js';
-import { LEVELS, level } from './quality.js';
+import { look } from './quality.js';
 import { cam } from './scene.js';
 import { map } from '../world/activeMap.js';
 
@@ -14,7 +14,7 @@ export const pv = new THREE.Vector3();
 const sv = new THREE.Vector3();
 
 export function drawFoes() {
-  const lod = LEVELS[level].lod;
+  const lod = look.lod;
   [...foeMesh, ...foeFar].forEach((m) => m && (m.count = 0));
   for (const f of G.foes) {
     const m =
