@@ -755,20 +755,8 @@ body:has(#cards:not([hidden])) #msg {
 }
 @media (max-width: 620px) {
   #menu .sub,
-  #lt,
-  #slots .gd {
+  #lt {
     display: none;
-  }
-  #slots {
-    gap: 8px;
-  }
-  #slots i {
-    width: 20px;
-    height: 20px;
-  }
-  #slots button {
-    padding: 5px 10px;
-    font-size: 13px;
   }
   #ll li {
     grid-template-columns: 22px 40px minmax(0, 1fr) 66px;

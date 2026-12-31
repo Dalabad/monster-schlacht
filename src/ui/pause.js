@@ -9,7 +9,7 @@ import { G, me } from '../core/state.js';
 import { portrait } from '../render/icons.js';
 import { purse } from '../systems/economy.js';
 import { keysText } from './keyHints.js';
-import { drawSlots } from './menu.js';
+import { drawPauseSlots } from './weaponSlots.js';
 import { drawMap, largePic, signImg, wideMap } from './minimap.js';
 import { map } from '../world/activeMap.js';
 
@@ -32,7 +32,7 @@ function drawPause() {
   ]
     .map(([a, b]) => `<div><b>${a}</b><small>${b}</small></div>`)
     .join('');
-  drawSlots();
+  drawPauseSlots();
   $('legend').innerHTML =
     row('nest', 'Nests destroyed', bits(G.cleared), P.nest.length) +
     row('chest', 'Chests opened', bits(G.chests), P.chest.length) +

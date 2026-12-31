@@ -401,7 +401,6 @@
   background: #5b6b73;
   color: #fff;
 }
-#slots .sw,
 #pslots .sw {
   min-width: 44px;
   min-height: 32px;
@@ -412,13 +411,11 @@
   background: var(--acc);
   color: #3a1c12;
 }
-#slots .sw[aria-pressed='false'],
 #pslots .sw[aria-pressed='false'] {
   background: transparent;
   color: inherit;
   box-shadow: inset 0 0 0 2px var(--soft, #9fb4bd);
 }
-#slots span,
 #pslots span {
   align-items: center;
 }

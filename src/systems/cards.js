@@ -16,7 +16,7 @@ export const lootRarity = (loot, luck) => Math.max(+loot || 0, luckyRarity(luck)
   barred = (p, k) =>
     p.ban.includes(
       k,
-    ); /* switched off by this player on the Items page: never offered to them, but still to the partner */
+    ); /* switched off by this player on the Unlocks page: never offered to them, but still to the partner */
 
 export function roll(p, loot, all = false) {
   /* all: nothing else is left, so offer the switched off ones too */ const may = (k) =>

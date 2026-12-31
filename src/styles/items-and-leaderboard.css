@@ -552,3 +552,47 @@
     display: none;
   }
 }
+
+/* weapon slots on the Unlocks page */
+.wslots {
+  margin-bottom: 10px;
+}
+.wslots p b {
+  display: block;
+  font:
+    900 20px/1.1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.wslots .bl {
+  align-items: center;
+  gap: 8px;
+}
+.wslots i:not(.nut) {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px solid #7fc4d2;
+  background: var(--plate);
+}
+.wslots i.lock {
+  border-color: #2b7486;
+  background: #0a1f29
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237f9aa3'%3E%3Cpath d='M6 10V8a6 6 0 0112 0v2h1v11H5V10zm3 0h6V8a3 3 0 00-6 0z'/%3E%3C/svg%3E")
+    center/55% no-repeat;
+}
+.wslots .sw {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 6px;
+  border: 2px solid #7fc4d2;
+  border-radius: 12px;
+  background: var(--plate);
+  color: #7dffe0;
+  font-weight: 700;
+}
+.wslots .sw[aria-pressed='false'] {
+  border-color: #2b7486;
+  background: #0a1f29;
+  color: var(--soft);
+}
