@@ -1,4 +1,5 @@
 import { R } from '../core/math.js';
+import { raw } from '../render/colors.js';
 import { sun, world } from '../render/scene.js';
 import { mapPic, setMapPic } from '../ui/minimap.js';
 import { bell, buildBell, setBell } from './bossBell.js';
@@ -19,9 +20,9 @@ export function plant(seed, to = 0) {
   if (to !== look) {
     setLook(to);
     world.fog.color.set(SKY.haze);
-    sun.color.set(SKY.sun);
-    world.air.color.set(SKY.air);
-    world.air.groundColor.set(SKY.soil);
+    sun.color.copy(raw(SKY.sun));
+    world.air.color.copy(raw(SKY.air));
+    world.air.groundColor.copy(raw(SKY.soil));
     const d = skyDome(),
       a = world.sky.material,
       b = d.material;

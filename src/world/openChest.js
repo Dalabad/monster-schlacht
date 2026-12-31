@@ -6,6 +6,7 @@ import { G, me, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
 import { up } from '../entities/player.js';
+import { picture } from '../render/colors.js';
 import { world } from '../render/scene.js';
 import { plateOf } from '../systems/revive.js';
 import { map } from './activeMap.js';
@@ -55,7 +56,7 @@ function runePic() {
     x.stroke();
     x.restore();
   }
-  return new THREE.CanvasTexture(c);
+  return picture(c);
 }
 
 export function chestMagic(dt) {

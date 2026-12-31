@@ -43,8 +43,13 @@ export function drawFoes() {
       m.visible = m.count > 0;
       if (!m.count) continue;
       const q = m.geometry.attributes.inst;
-      m.instanceMatrix.updateRange.count = m.count * 16;
-      q.updateRange.count = m.count * 2;
+      for (const [a, n] of [
+        [m.instanceMatrix, 16],
+        [q, 2],
+      ]) {
+        a.clearUpdateRanges();
+        a.addUpdateRange(0, m.count * n);
+      }
       m.instanceMatrix.needsUpdate = q.needsUpdate = true;
     }
   for (const m of [gemMesh, gemEdge, gemGlow, ...dropMesh, ...glowMesh]) m.count = 0;

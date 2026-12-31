@@ -5,6 +5,7 @@ import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
 import { maxHp } from '../entities/player.js';
+import { tone } from '../render/colors.js';
 import { fxc, vh, vw } from '../render/viewport.js';
 import { hitT, setHitT } from './hud.js';
 
@@ -80,9 +81,9 @@ export function painLook(p, dt) {
   for (const [m, c] of p.red) {
     m.color.copy(c);
     if (on) {
-      m.color.r = c.r * (1 + 1.2 * u);
-      m.color.g = c.g * (1 - 0.85 * u);
-      m.color.b = c.b * (1 - 0.8 * u);
+      m.color.r = c.r * tone(1 + 1.2 * u);
+      m.color.g = c.g * tone(1 - 0.85 * u);
+      m.color.b = c.b * tone(1 - 0.8 * u);
     }
   }
   const s = calm ? 0 : Math.sin(u * PI) * 0.2;

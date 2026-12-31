@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { picture } from '../render/colors.js';
 
 export let seed = 1;
 
@@ -500,7 +501,7 @@ export function atlas(h, L, mix) {
     P[c]();
     x.restore();
   });
-  const t = new THREE.CanvasTexture(cv);
+  const t = picture(cv);
   t.magFilter = L > 1 ? THREE.LinearFilter : THREE.NearestFilter;
   t.minFilter = THREE.LinearFilter;
   t.generateMipmaps = false;

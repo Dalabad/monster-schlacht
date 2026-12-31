@@ -42,7 +42,8 @@ A co-op monster survival game in 3D for one to four players, made with [three.js
 - One module owns each variable. Other modules read it through the import and change it through its `set…` function.
 - Modules do nothing to the page when they are loaded. Listeners are added in an `init…` function that `main.js` calls.
 - The host simulates the run. Everything that comes from another player goes through `src/net/validate.js`.
-- three.js stays at version 0.128, because later versions change colours and light.
+- three.js has a fixed version (0.188.0), because new versions can change colours and light. After an update compare pictures of the game before and after.
+- Colours are screen colours (sRGB) and three.js converts them. `src/render/colors.js` has helpers for the exceptions: lights, shaders that write screen colours, brightness and mixing. Pictures painted on a canvas become textures through `picture()`.
 
 ## Release
 

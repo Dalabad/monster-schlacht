@@ -1,10 +1,10 @@
 import * as THREE from 'three';
+import { mix, picture, raw, tone } from '../render/colors.js';
 
 // The dice roll for a card that both heroes want: two twenty-sided low-poly dice in the colours of the heroes, in the style of the cards: flat faces, chunky numbers, a hexagon emblem behind each.
 // Everything is a function of the time since the roll began, so both devices show the same roll. The rolled face always ends up facing the viewer.
 export const Dice = (() => {
-  const T = THREE,
-    TAU = Math.PI * 2,
+  const TAU = Math.PI * 2,
     HOPS = [
       [0, 0.31, 2.1],
       [0.31, 0.53, 1.05],
@@ -25,19 +25,18 @@ export const Dice = (() => {
     c.width = w;
     c.height = h;
     draw(c.getContext('2d'));
-    const t = new T.CanvasTexture(c);
-    t.encoding = T.sRGBEncoding;
+    const t = picture(c);
     t.anisotropy = 4;
     return t;
   };
   /* the numbers 1 to 20 on the faces, opposite faces add up to 21 */
   const ORDER = [20, 8, 14, 2, 17, 5, 11, 6, 3, 9];
   function shape() {
-    const g = new T.IcosahedronGeometry(1, 0),
+    const g = new THREE.IcosahedronGeometry(1, 0),
       p = g.attributes.position,
       uv = new Float32Array(120),
       faces = [],
-      v = (i) => new T.Vector3().fromBufferAttribute(p, i);
+      v = (i) => new THREE.Vector3().fromBufferAttribute(p, i);
     for (let f = 0; f < 20; f++) {
       const a = v(f * 3),
         n = a
@@ -65,20 +64,29 @@ export const Dice = (() => {
         uv[i * 6 + j * 2 + 1] = 1 - (r + 1 - y) / 4;
       });
     });
-    g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return { g, faces };
   }
   /* all twenty faces in one picture: each face in its own shade of the hero's colour, with a lighter rim, like the low-poly things in the game */
   const FONT = '"Londrina Solid",Impact,sans-serif',
     shade = (c, t) => {
-      /* t below 0: towards a dark tone of the colour, above 0: towards white */ const k = new T.Color(c),
-        h = k.getHSL({});
+      /* t below 0: towards a dark tone of the colour, above 0: towards white */ const k = new THREE.Color(c),
+        h = k.getHSL({}, THREE.SRGBColorSpace);
       return (
         '#' +
-        k
-          .lerp(t < 0 ? new T.Color().setHSL(h.h, h.s * 0.7, 0.13) : new T.Color('#fff'), Math.abs(t))
-          .getHexString()
+        mix(
+          k,
+          t < 0
+            ? new THREE.Color().setHSL(h.h, h.s * 0.7, 0.13, THREE.SRGBColorSpace)
+            : new THREE.Color('#fff'),
+          Math.abs(t),
+        ).getHexString()
       );
+    },
+    /* a colour in the pictures on the dice, deeper than on the cards, because the light in front of the dice is strong */
+    ink = (c, t = 0) => {
+      const k = new THREE.Color(shade(c, t));
+      return '#' + k.setRGB(tone(k.r), tone(k.g), tone(k.b)).getHexString();
     };
   const number = (x, n, X, Y, size, fill, line) => {
     x.font = `900 ${size}px ${FONT}`;
@@ -106,19 +114,19 @@ export const Dice = (() => {
     };
   const atlas = (color) =>
     canvas(Z * 5, Z * 4, (x) => {
-      x.fillStyle = shade(color, 0.4);
+      x.fillStyle = ink(color, 0.4);
       x.fillRect(0, 0, Z * 5, Z * 4);
       for (let n = 1; n <= 20; n++) {
         const X = (((n - 1) % 5) + 0.5) * Z,
           Y = Math.floor((n - 1) / 5) * Z + Z * 0.575,
           q = x.createLinearGradient(0, Y - Z * 0.4, 0, Y + Z * 0.25),
           l = -0.3 + noise(n, 3) * 0.14;
-        q.addColorStop(0, shade(color, l + 0.14));
-        q.addColorStop(1, shade(color, l - 0.08));
+        q.addColorStop(0, ink(color, l + 0.14));
+        q.addColorStop(1, ink(color, l - 0.08));
         tri(x, X, Y, Z * 0.455);
         x.fillStyle = q;
         x.fill();
-        number(x, n, X, Y, Z * 0.36, '#ffffff', shade(color, -0.85));
+        number(x, n, X, Y, Z * 0.36, '#ffffff', ink(color, -0.85));
       }
     });
   /* the face that counts: bright, with a dark number and a golden rim */
@@ -127,12 +135,12 @@ export const Dice = (() => {
     return (n) => {
       x.clearRect(0, 0, 256, 256);
       tri(x, 128, 128, 126);
-      x.fillStyle = '#ffc23c';
+      x.fillStyle = ink('#ffc23c');
       x.fill();
       tri(x, 128, 128, 104);
-      x.fillStyle = '#fffaf0';
+      x.fillStyle = ink('#fffaf0');
       x.fill();
-      number(x, n, 128, 130, 92, '#0b2530');
+      number(x, n, 128, 130, 92, ink('#0b2530'));
     };
   };
   /* the emblem behind a die, the same hexagon as on the cards */
@@ -148,15 +156,15 @@ export const Dice = (() => {
         x.closePath();
       };
       hex(120);
-      x.fillStyle = shade(color, -0.95);
+      x.fillStyle = ink(color, -0.95);
       x.fill();
       hex(114);
-      x.strokeStyle = shade(color, -0.1);
+      x.strokeStyle = ink(color, -0.1);
       x.lineWidth = 7;
       x.stroke();
       const q = x.createRadialGradient(128, 110, 8, 128, 128, 104);
-      q.addColorStop(0, shade(color, -0.45));
-      q.addColorStop(1, shade(color, -0.85));
+      q.addColorStop(0, ink(color, -0.45));
+      q.addColorStop(1, ink(color, -0.85));
       hex(100);
       x.fillStyle = q;
       x.fill();
@@ -164,25 +172,29 @@ export const Dice = (() => {
   function stage(colors) {
     if (S !== null) return S;
     try {
-      const ren = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-      ren.outputEncoding = T.sRGBEncoding;
+      const ren = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
       ren.setClearColor(0, 0);
       ren.domElement.className = 'dgl';
-      const scene = new T.Scene(),
-        cam = new T.PerspectiveCamera(28, 1, 0.1, 60);
+      const scene = new THREE.Scene(),
+        cam = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
       cam.position.z = 12;
-      scene.add(new T.HemisphereLight('#e6f6ff', '#4a5a80', 0.85));
-      const key = new T.DirectionalLight('#fff2e0', 1.7);
+      scene.add(new THREE.HemisphereLight(raw('#e6f6ff'), raw('#4a5a80'), 0.85 * Math.PI));
+      const key = new THREE.DirectionalLight(raw('#fff2e0'), 1.7 * Math.PI);
       key.position.set(-3, 6, 7);
       scene.add(key);
       const { g, faces } = shape(),
         edges = [],
-        add = T.AdditiveBlending;
+        /* adds light without making the see-through canvas more solid */
+        add = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor };
       const p = g.attributes.position;
       for (let f = 0; f < 20; f++)
         for (let e = 0; e < 3; e++) {
-          const a = new T.Vector3().fromBufferAttribute(p, f * 3 + e),
-            b = new T.Vector3().fromBufferAttribute(p, f * 3 + ((e + 1) % 3));
+          const a = new THREE.Vector3().fromBufferAttribute(p, f * 3 + e),
+            b = new THREE.Vector3().fromBufferAttribute(p, f * 3 + ((e + 1) % 3));
           if (
             !edges.some(
               ([c, d]) =>
@@ -192,56 +204,57 @@ export const Dice = (() => {
           )
             edges.push([a, b]);
         }
-      const rod = new T.CylinderGeometry(0.03, 0.03, 1, 6),
-        knob = new T.IcosahedronGeometry(0.05, 0),
+      const rod = new THREE.CylinderGeometry(0.03, 0.03, 1, 6),
+        knob = new THREE.IcosahedronGeometry(0.05, 0),
         corners = [];
       for (const [a, b] of edges)
         for (const v of [a, b]) if (!corners.some((c) => c.distanceTo(v) < 0.01)) corners.push(v);
       const dice = colors.map((color) => {
-        const die = new T.Group(),
+        const die = new THREE.Group(),
           skin = atlas(color),
-          body = new T.MeshLambertMaterial({
+          shine = new THREE.CanvasTexture(
+            skin.image,
+          ) /* the same picture as amounts of light: the die glows a little */,
+          body = new THREE.MeshLambertMaterial({
             map: skin,
-            emissiveMap: skin,
+            emissiveMap: shine,
             emissive: '#ffffff',
             emissiveIntensity: 0.2,
           }),
-          rim = new T.Color(shade(color, 0.45)),
-          metal = new T.MeshLambertMaterial({ color: rim });
-        die.add(new T.Mesh(g, body));
-        const rods = new T.InstancedMesh(rod, metal, 30),
-          knobs = new T.InstancedMesh(knob, metal, 12),
-          m = new T.Matrix4(),
-          q = new T.Quaternion(),
-          up = new T.Vector3(0, 1, 0);
+          rim = new THREE.Color(shade(color, 0.45)),
+          metal = new THREE.MeshLambertMaterial({ color: rim });
+        die.add(new THREE.Mesh(g, body));
+        const rods = new THREE.InstancedMesh(rod, metal, 30),
+          knobs = new THREE.InstancedMesh(knob, metal, 12),
+          m = new THREE.Matrix4(),
+          q = new THREE.Quaternion(),
+          up = new THREE.Vector3(0, 1, 0);
         edges.forEach(([a, b], i) => {
           const d = b.clone().sub(a),
             l = d.length();
           q.setFromUnitVectors(up, d.normalize());
-          rods.setMatrixAt(i, m.compose(a.clone().add(b).multiplyScalar(0.5), q, new T.Vector3(1, l, 1)));
+          rods.setMatrixAt(i, m.compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, l, 1)));
         });
         corners.forEach((c, i) => knobs.setMatrixAt(i, m.makeTranslation(c.x, c.y, c.z)));
         const face = document.createElement('canvas');
         face.width = face.height = 256;
-        const pic = new T.CanvasTexture(face);
-        pic.encoding = T.sRGBEncoding;
+        const pic = picture(face);
         pic.anisotropy = 4;
-        const mark = new T.Mesh(
-          new T.CircleGeometry(0.6, 3, Math.PI / 2),
-          new T.MeshBasicMaterial({ map: pic, transparent: true, depthWrite: false, opacity: 0 }),
+        const mark = new THREE.Mesh(
+          new THREE.CircleGeometry(0.6, 3, Math.PI / 2),
+          new THREE.MeshBasicMaterial({ map: pic, transparent: true, depthWrite: false, opacity: 0 }),
         );
         die.add(mark);
         rods.frustumCulled = knobs.frustumCulled = false;
         die.add(rods, knobs);
         scene.add(die);
-        const flat = (geo, map) => {
-            const o = new T.Mesh(
+        const flat = (geo) => {
+            const o = new THREE.Mesh(
               geo,
-              new T.MeshBasicMaterial({
+              new THREE.MeshBasicMaterial({
                 color,
-                map,
                 transparent: true,
-                blending: add,
+                ...add,
                 depthWrite: false,
                 opacity: 0,
                 toneMapped: false,
@@ -250,16 +263,16 @@ export const Dice = (() => {
             scene.add(o);
             return o;
           },
-          dg = new T.BufferGeometry();
-        dg.setAttribute('position', new T.BufferAttribute(new Float32Array(DUST * 3), 3));
-        dg.setAttribute('color', new T.BufferAttribute(new Float32Array(DUST * 3), 3));
-        const dust = new T.Points(
+          dg = new THREE.BufferGeometry();
+        dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST * 3), 3));
+        dg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(DUST * 3), 3));
+        const dust = new THREE.Points(
           dg,
-          new T.PointsMaterial({
+          new THREE.PointsMaterial({
             size: 0.13,
             vertexColors: true,
             transparent: true,
-            blending: add,
+            ...add,
             depthWrite: false,
             map: canvas(32, 32, (x) => {
               const q = x.createRadialGradient(16, 16, 0, 16, 16, 16);
@@ -273,9 +286,14 @@ export const Dice = (() => {
         );
         dust.frustumCulled = false;
         scene.add(dust);
-        const badge = new T.Mesh(
-          new T.PlaneGeometry(3.3, 3.3),
-          new T.MeshBasicMaterial({ map: hexagon(color), transparent: true, depthWrite: false, opacity: 0 }),
+        const badge = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.3, 3.3),
+          new THREE.MeshBasicMaterial({
+            map: hexagon(color),
+            transparent: true,
+            depthWrite: false,
+            opacity: 0,
+          }),
         );
         scene.add(badge);
         return {
@@ -287,7 +305,7 @@ export const Dice = (() => {
           write: plate(face),
           pic,
           badge,
-          ring: flat(new T.RingGeometry(0.93, 1, 48)),
+          ring: flat(new THREE.RingGeometry(0.93, 1, 48)),
           dust,
         };
       });
@@ -329,10 +347,10 @@ export const Dice = (() => {
       unit = (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z) / H,
       done = a >= end,
       since = (a - end) / 1000,
-      Q = new T.Quaternion(),
-      M = new T.Matrix4(),
-      X = new T.Vector3(),
-      N = new T.Vector3();
+      Q = new THREE.Quaternion(),
+      M = new THREE.Matrix4(),
+      X = new THREE.Vector3(),
+      N = new THREE.Vector3();
     list.forEach((d, i) => {
       const o = s.dice[d.die],
         side = i ? 1 : -1,
@@ -368,23 +386,25 @@ export const Dice = (() => {
       o.mark.material.opacity = still ? 1 : u < 1 ? 0 : clamp1((a - d.ms) / 90);
       Q.invert();
       N.copy(cam.position).sub(o.die.position).normalize();
-      const face = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), N).multiply(Q);
+      const face = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), N).multiply(Q);
       const left = (1 - u) ** (d.late ? 2 : 2.6),
-        spin = new T.Quaternion().setFromAxisAngle(
-          new T.Vector3(0.5 + i * 0.3, -side, 0.35).normalize(),
+        spin = new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(0.5 + i * 0.3, -side, 0.35).normalize(),
           left * (d.late ? 19 : 14),
         );
-      spin.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0.2, 0).normalize(), left * 8));
+      spin.multiply(
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0.2, 0).normalize(), left * 8),
+      );
       if (done && d.win && !still)
         spin.multiply(
-          new T.Quaternion().setFromAxisAngle(
-            new T.Vector3(Math.sin(since * 2.3), Math.cos(since * 2.3), 0),
+          new THREE.Quaternion().setFromAxisAngle(
+            new THREE.Vector3(Math.sin(since * 2.3), Math.cos(since * 2.3), 0),
             0.1,
           ),
         );
       o.die.quaternion.copy(spin.multiply(face));
       o.body.emissiveIntensity = done && d.win ? 0.32 + Math.sin(since * 7) * 0.1 : 0.2 + hot * 0.5;
-      const dim = done && !d.win ? 1 - 0.6 * clamp1(since * 2.5) : 1;
+      const dim = tone(done && !d.win ? 1 - 0.6 * clamp1(since * 2.5) : 1);
       o.body.color.setScalar(dim);
       o.mark.material.color.setScalar(dim);
       o.metal.color.copy(o.rim).multiplyScalar(dim);
@@ -406,7 +426,7 @@ export const Dice = (() => {
       o.ring.material.opacity = Math.max(0, 1 - hit / 280) * 0.8;
       /* sparks along the way */
       const P = o.dust.geometry.attributes,
-        c = new T.Color();
+        c = new THREE.Color();
       o.dust.visible = !still;
       for (let j = 0; j < DUST; j++) {
         const born = (j / DUST) * d.ms * 0.92,
@@ -420,7 +440,7 @@ export const Dice = (() => {
           cy + (y + (noise(j, 2) - 0.5) * (1.5 + w * 2.4) - w * w * 1.1) * R,
           (0.4 + noise(j, 3)) * R,
         );
-        c.set(j % 3 ? colors[d.die] : '#ffffff').multiplyScalar(l * l);
+        c.set(j % 3 ? colors[d.die] : '#ffffff').multiplyScalar(tone(l * l));
         P.color.setXYZ(j, c.r, c.g, c.b);
       }
       P.position.needsUpdate = P.color.needsUpdate = true;

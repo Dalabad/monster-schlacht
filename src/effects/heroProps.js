@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { picture } from '../render/colors.js';
 
 /* small things that appear only during a move */
 let zMat, puffGeo, puffMat, wingGeo, wingMat;
@@ -16,7 +17,7 @@ export function sleepZ() {
     x.fillStyle = '#fff';
     x.fillText('Z', 32, 54);
     zMat = new THREE.SpriteMaterial({
-      map: new THREE.CanvasTexture(c),
+      map: picture(c),
       depthWrite: false,
       toneMapped: false,
     });

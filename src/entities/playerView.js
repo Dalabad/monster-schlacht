@@ -10,6 +10,7 @@ import { pose } from './heroModel.js';
 import { perform } from './idle.js';
 import { bed, sink } from './movement.js';
 import { up } from './player.js';
+import { picture } from '../render/colors.js';
 import { world } from '../render/scene.js';
 import { map } from '../world/activeMap.js';
 
@@ -34,7 +35,7 @@ function beacon(p) {
       l.addColorStop(1, '#ffffff');
       x.fillStyle = l;
       x.fillRect(0, 0, 4, 256);
-      beaconPic = new THREE.CanvasTexture(c);
+      beaconPic = picture(c);
     }
     p.bea = new THREE.Group();
     for (const [c, r, o] of [

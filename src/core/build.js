@@ -4,6 +4,7 @@ import { ENEMIES } from '../config/enemies.js';
 import { $, touch } from './dom.js';
 import { PI } from './math.js';
 import { Fx } from '../effects/Fx.js';
+import { raw } from '../render/colors.js';
 import { MAXF, foeFar, foeGeo, foeMaterial, foeMesh, partFar } from '../render/foeMesh.js';
 import {
   beams,
@@ -28,8 +29,7 @@ import { skyDome } from '../world/sky.js';
 export function build() {
   setRen(new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }));
   ren.shadowMap.enabled = true;
-  ren.shadowMap.type = THREE.PCFSoftShadowMap;
-  ren.outputEncoding = THREE.sRGBEncoding;
+  ren.shadowMap.type = THREE.PCFShadowMap;
   ren.toneMapping = THREE.ACESFilmicToneMapping;
   ren.toneMappingExposure = 1.12;
   envLight();
@@ -42,12 +42,12 @@ export function build() {
   world.sky.rotation.y = -1.33;
   /* the painted sun stands where the light comes from */ world.add(
     world.sky,
-    (world.air = new THREE.HemisphereLight('#a9d4ff', '#7a6a72', 0.62)),
+    (world.air = new THREE.HemisphereLight(raw('#a9d4ff'), raw('#7a6a72'), 0.62 * PI)),
   );
-  setSun(new THREE.DirectionalLight('#ffd2a0', 2));
+  setSun(new THREE.DirectionalLight(raw('#ffd2a0'), 2 * PI));
   if (!touch)
     for (let i = 0; i < 2; i++) {
-      const l = new THREE.PointLight('#ffffff', 0, 15, 2);
+      const l = new THREE.PointLight('#ffffff', 0, 12, 0.45);
       world.add(l);
       lamps.push(l);
     } /* nests, shrines and stalls light their surroundings */

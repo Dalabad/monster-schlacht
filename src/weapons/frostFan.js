@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { WEAPONS } from '../config/weapons.js';
 import { PI } from '../core/math.js';
 import { hash } from '../core/noise.js';
+import { picture } from '../render/colors.js';
 import { pool } from '../render/pool.js';
 import { world } from '../render/scene.js';
 
@@ -55,7 +56,7 @@ export function frostFan() {
     }
     fanGeo = new THREE.CircleGeometry(1, 20, -PI / 2 - W, 2 * W).rotateX(-PI / 2);
     fanMat = new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(c),
+      map: picture(c),
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,

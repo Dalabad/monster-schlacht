@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { picture } from './colors.js';
 import { setENV } from './materials.js';
 
 export let lamps = [],
@@ -29,7 +30,7 @@ export function envLight() {
   sc.add(
     new THREE.Mesh(
       new THREE.SphereGeometry(500, 24, 24),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.BackSide }),
+      new THREE.MeshBasicMaterial({ map: picture(c), side: THREE.BackSide }),
     ),
   );
   const s = new THREE.Mesh(

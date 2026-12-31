@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DROPS } from '../config/drops.js';
 import { ICONS } from '../config/icons.js';
 import { PI } from '../core/math.js';
+import { picture, tone } from './colors.js';
 import { foeGeo } from './foeMesh.js';
 import { col } from '../world/palette.js';
 
@@ -19,12 +20,12 @@ export const GEMS = [
   };
 
 export function gemMeshes() {
-  const g = new THREE.OctahedronGeometry(1).toNonIndexed(),
+  const g = new THREE.OctahedronGeometry(1),
     c = [],
     P = g.attributes.position;
   for (let i = 0; i < P.count; i += 3) {
     const top = P.getY(i) + P.getY(i + 1) + P.getY(i + 2) > 0,
-      k = (top ? 1.15 : 0.7) + ((i / 3) % 2 ? 0.45 : 0);
+      k = tone((top ? 1.15 : 0.7) + ((i / 3) % 2 ? 0.45 : 0));
     for (let j = 0; j < 3; j++) c.push(k, k, k);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -51,7 +52,7 @@ export function gemMeshes() {
   gemGlow = inst(
     new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2),
     new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(pic),
+      map: picture(pic),
       transparent: true,
       opacity: 0.75,
       depthWrite: false,
@@ -80,7 +81,7 @@ export function dropGeos() {
       bevelThickness: 0.08,
       bevelSegments: 1,
       curveSegments: 5,
-    }).toNonIndexed();
+    });
     g.center();
     g.computeVertexNormals();
     const k = col(c),

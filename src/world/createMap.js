@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { NEST_KINDS } from '../config/nests.js';
 import { M, PI, V, clamp } from '../core/math.js';
 import { hash, hash0, noise0 } from '../core/noise.js';
+import { mix, tone } from '../render/colors.js';
 import { DIR, HX, Q3, STEP, corner, key } from './hex.js';
 import { LOOKS, SKY, col, look, setSwap } from './palette.js';
 import { waterMat } from './water.js';
@@ -333,7 +334,7 @@ function growMap(diam, top, real, seed = 1) {
         u = tileAt(t.x + Math.cos(a) * Q3 * HX, t.z + Math.sin(a) * Q3 * HX);
       if (u) n += clamp(u.lv - Math.max(0, t.lv), 0, 2);
     }
-    return n ? c.clone().multiplyScalar(1 - Math.min(0.42, n * 0.15)) : c;
+    return n ? c.clone().multiplyScalar(tone(1 - Math.min(0.42, n * 0.15))) : c;
   }
   function buildTerrain() {
     const p = [],
@@ -361,7 +362,7 @@ function growMap(diam, top, real, seed = 1) {
     for (const t of tiles.values()) {
       const bed = real && t.river && !t.bridge ? 1 : 0,
         base = bed
-          ? sand.clone().lerp(sand2, t.n)
+          ? mix(sand, sand2, t.n)
           : t.bridge
             ? wood
             : t.path
@@ -370,7 +371,7 @@ function growMap(diam, top, real, seed = 1) {
                 : path2
               : t.river
                 ? water
-                : gs[Math.floor(t.n * 3)].clone().lerp(hi, clamp(t.lv / levels, 0, 1) * 0.55),
+                : mix(gs[Math.floor(t.n * 3)], hi, clamp(t.lv / levels, 0, 1) * 0.55),
         C = (i) => {
           const [a, b] = corner(i);
           return [t.x + a, t.c[(i + 6) % 6] - bed, t.z + b];
@@ -410,8 +411,8 @@ function growMap(diam, top, real, seed = 1) {
         if (A[1] <= na + 0.01 && B[1] <= nb2 + 0.01) continue;
         const bands = t.river
           ? [
-              [-14, water, water.clone().lerp(ab, 0.6)],
-              [-46, water.clone().lerp(ab, 0.6), low],
+              [-14, water, mix(water, ab, 0.6)],
+              [-46, mix(water, ab, 0.6), low],
             ]
           : t.path
             ? [
@@ -536,7 +537,7 @@ function growMap(diam, top, real, seed = 1) {
       for (let i = 0; i < a.position.count; i++) {
         p.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i));
         n.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i));
-        const s = tint + ((1.08 - tint) * (a.position.getY(i) - b.min.y)) / (b.max.y - b.min.y || 1);
+        const s = tone(tint + ((1.08 - tint) * (a.position.getY(i) - b.min.y)) / (b.max.y - b.min.y || 1));
         c.push(k.r * s, k.g * s, k.b * s);
       }
     }
@@ -787,6 +788,9 @@ function growMap(diam, top, real, seed = 1) {
         }
         const m = new THREE.InstancedMesh(g, k === 'fir' || k === 'young' ? treeMat : mat, l.length);
         l.forEach((a, i) => m.setMatrixAt(i, a));
+        /* the space all of them take up, with room for the tallest trees: what is out of view is not drawn */
+        m.boundingSphere = g.boundingSphere.clone();
+        m.boundingSphere.radius += 8;
         m.castShadow = !['grass', 'flower'].includes(k);
         m.receiveShadow = true;
         group.add(m);
@@ -896,7 +900,7 @@ function rockGeo() {
     for (let i = 0; i < quads.length; i += 3) {
       const t = quads.slice(i, i + 3),
         n = b.copy(t[1]).sub(t[0]).cross(a.copy(t[2]).sub(t[0])).normalize().clone(),
-        k = stone[Math.floor(hash(i, sd) * 4)].clone().lerp(moss, n.y > 0.72 ? 0.6 : 0);
+        k = mix(stone[Math.floor(hash(i, sd) * 4)], moss, n.y > 0.72 ? 0.6 : 0);
       for (const v of t) {
         p.push(v.x * size + ox, v.y * size + 0.3 * size, v.z * size + oz);
         c.push(k.r, k.g, k.b);

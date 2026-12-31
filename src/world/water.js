@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { PI, V } from '../core/math.js';
 import { hash } from '../core/noise.js';
-import { SKY, SUN, col } from './palette.js';
+import { raw } from '../render/colors.js';
+import { SKY, SUN } from './palette.js';
 
 let rip = null;
 
@@ -55,7 +56,7 @@ export function waterMat(riv) {
     uniforms: {
       time: { value: 0 },
       rip: { value: ripples() },
-      haze: { value: col(SKY.haze) },
+      haze: { value: raw(SKY.haze) },
       sun: { value: V(...SUN).normalize() },
       riv: { value: new THREE.Vector4(...riv) },
     },

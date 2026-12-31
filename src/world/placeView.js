@@ -8,6 +8,7 @@ import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
 import { near } from '../entities/foes.js';
 import { geo, mat, mesh } from '../render/pool.js';
+import { raw } from '../render/colors.js';
 import { lamps } from '../render/scene.js';
 import { shrineTeam } from '../systems/shrine.js';
 import { map } from './activeMap.js';
@@ -181,11 +182,11 @@ export function drawPlaces() {
       p.intensity =
         d > 50
           ? 0
-          : { nest: 3.2, shrine: 2.2, shop: 2.4, magnet: 2.2 }[k] *
+          : { nest: 9.9, shrine: 6.8, shop: 7.4, magnet: 6.8 }[k] *
             (k === 'shrine' ? 1 : 0.88 + Math.sin(now * 9 + i) * 0.07 + Math.sin(now * 23) * 0.05);
       if (o) {
-        p.color.set(
-          { nest: NEST_KINDS[o.breed]?.c, shrine: '#4dffe0', shop: '#ffc070', magnet: '#c58bff' }[k],
+        p.color.copy(
+          raw({ nest: NEST_KINDS[o.breed]?.c, shrine: '#4dffe0', shop: '#ffc070', magnet: '#c58bff' }[k]),
         );
         p.position.set(o.x, o.t.y + 2, o.z);
       }

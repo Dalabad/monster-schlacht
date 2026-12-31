@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { M, PI, V } from '../core/math.js';
 import { Fx } from '../effects/Fx.js';
 import { Shape } from './Shape.js';
+import { raw } from './colors.js';
 import { ENV } from './materials.js';
 
 // Pictures of the upgrades, modelled with the same materials as the weapons: polished metal, leather, wood and glossy paint.
@@ -18,6 +19,7 @@ export function upgradeModels() {
         envMap: ENV,
         envMapIntensity: o.metalness === 1 ? 1 : 0.45,
         ...o,
+        ...(o.emissive && { emissive: raw(o.emissive) }),
       }));
   const GOLD = paint('#ffc23a', { metalness: 1, roughness: 0.24 }),
     STEEL = paint('#d3dde6', { metalness: 1, roughness: 0.26 }),

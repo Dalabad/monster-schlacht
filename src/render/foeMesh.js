@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLOW } from '../config/enemies.js';
 import { touch } from '../core/dom.js';
 import { PI, V, clamp } from '../core/math.js';
+import { tone } from './colors.js';
 import { ENV } from './materials.js';
 import { col } from '../world/palette.js';
 
@@ -49,8 +50,9 @@ export function foeGeo(m, parts = partGeo) {
       p.push(P.getX(i), P.getY(i), P.getZ(i));
       gl.push(GLOW.has(k) ? 1 : 0);
       lb.push(sw, pv);
-      const t = GLOW.has(k) ? 1 : clamp(0.62 + ((P.getY(i) - y + b) / (2 * b || 1)) * 0.34, 0.6, 0.96);
-      c.push(q.r * t, q.g * t, q.b * t);
+      const t = GLOW.has(k) ? 1 : clamp(0.62 + ((P.getY(i) - y + b) / (2 * b || 1)) * 0.34, 0.6, 0.96),
+        l = tone(t);
+      c.push(q.r * l, q.g * l, q.b * l);
     }
   }
   const g = new THREE.BufferGeometry();

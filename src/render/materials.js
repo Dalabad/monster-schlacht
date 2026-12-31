@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FUR, RC, REAL, RR, rnd, setSeed } from '../entities/heroTexture.js';
+import { picture } from './colors.js';
 
 export let ENV = null; // sky reflections, set by scene.js
 
@@ -221,16 +222,16 @@ export function realMat(h) {
     }
     all.forEach((x) => x.restore());
   });
-  const T = (x) => {
-    const t = new THREE.CanvasTexture(x.canvas);
+  const T = (x, painted) => {
+    const t = painted ? picture(x.canvas) : new THREE.CanvasTexture(x.canvas);
     t.anisotropy = 4;
     return t;
   };
   return new THREE.MeshStandardMaterial({
-    map: T(C),
+    map: T(C, true),
     roughnessMap: T(S),
     bumpMap: T(B),
-    bumpScale: 0.004,
+    bumpScale: 0.5, // looks right at the distance of the menu and of a run
     emissiveMap: T(E),
     emissive: '#ffffff',
     roughness: 1,
@@ -292,7 +293,7 @@ export function furMat(map) {
       'varying vec3 vF;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
-        '#include <map_fragment>\nvec2 q=vF.xy*95.;vec2 c=floor(q);float h=hs(c);vec2 w=fract(q)-.5-(vec2(hs(c+3.),hs(c+7.))-.5)*.4;if(h<vF.z*.92||length(w)>.62*(1.-vF.z)+.12)discard;diffuseColor.rgb*=(.62+.62*vF.z)*(.86+.28*hs(c+11.));',
+        '#include <map_fragment>\nvec2 q=vF.xy*95.;vec2 c=floor(q);float h=hs(c);vec2 w=fract(q)-.5-(vec2(hs(c+3.),hs(c+7.))-.5)*.4;if(h<vF.z*.92||length(w)>.62*(1.-vF.z)+.12)discard;diffuseColor.rgb*=pow((.62+.62*vF.z)*(.86+.28*hs(c+11.)),2.2);',
       );
   };
   return m;

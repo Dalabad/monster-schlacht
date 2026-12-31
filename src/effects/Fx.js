@@ -3,6 +3,7 @@ import { HEROES } from '../config/heroLooks.js';
 import { M, PI, V } from '../core/math.js';
 import { hash } from '../core/noise.js';
 import { Shape } from '../render/Shape.js';
+import { picture, raw, tone } from '../render/colors.js';
 import { realMat, stone } from '../render/materials.js';
 
 // Attack visuals: weapon models in the heroes' real materials, soft particles, lightning, explosions.
@@ -81,7 +82,7 @@ export const Fx = (() => {
     return { o, g, pos, col4, dat, l: [] };
   }
   const cc = {},
-    rgb = (c) => (cc[c] ||= new THREE.Color(c));
+    rgb = (c) => (cc[c] ||= raw(c));
   // o: velocity v, start/end size s/e, life l, colour c to c2, alpha a, gravity g, drag d, picture k (0 smoke, 1 glow, 2 spark, 3 flame), add
   function puff(x, y, z, o) {
     const S = sets[o.add ? 1 : 0];
@@ -117,7 +118,7 @@ export const Fx = (() => {
     const q = lights.reduce((a, b) => (a.t < b.t ? a : b), lights[0]);
     if (!q) return;
     q.o.position.set(x, y, z);
-    q.o.color.set(c);
+    q.o.color.copy(rgb(c));
     q.p = power;
     q.t = q.T = l;
   }
@@ -213,7 +214,7 @@ export const Fx = (() => {
             [a, -1],
           ];
           for (const [v, s] of q) p.push(v.x + S.x * s, v.y + S.y * s, v.z + S.z * s);
-          for (const e of [0, 1, 1, 0, 1, 0]) c.push(...(e ? k2 : k));
+          for (const e of [0, 1, 1, 0, 1, 0]) c.push(...(e ? k2 : k).map(tone));
         }
       };
     const arc = (a, b, n, j, w) => {
@@ -286,7 +287,7 @@ export const Fx = (() => {
             const q = w * m * (1 - (e / n) * 0.8),
               l = g * (0.35 + (0.65 * e) / n);
             p.push(v.x + S.x * s * q, v.y + S.y * s * q, v.z + S.z * s * q);
-            c.push(k.r * l, k.g * l, k.b * l);
+            c.push(tone(k.r * l), tone(k.g * l), tone(k.b * l));
           }
       }
     }
@@ -746,7 +747,7 @@ export const Fx = (() => {
       const t = atlasTex();
       sets = [system(t, false), system(t, true)];
       for (let i = 0; i < (low ? 1 : 2); i++) {
-        const o = new THREE.PointLight('#ffffff', 0, 16, 1.6);
+        const o = new THREE.PointLight('#ffffff', 0, 14, 0.4);
         world.add(o);
         lights.push({ o, t: 0, T: 1, p: 0 });
       }
@@ -770,7 +771,7 @@ export const Fx = (() => {
         c = [];
       for (let i = 0; i < a.count; i++) {
         const k = Math.pow(1 - Math.abs(Math.atan2(a.getZ(i), a.getX(i))) / 1.05, 1.6) * 0.5;
-        c.push(k * 0.85, k * 0.95, k);
+        c.push(tone(k * 0.85), tone(k * 0.95), tone(k));
       }
       arcGeo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
       lightMat = arcMat = new THREE.MeshBasicMaterial({
@@ -801,7 +802,7 @@ export const Fx = (() => {
         x.fillStyle = g;
         x.fillRect(0, 0, 128, 128);
       }
-      const dt = new THREE.CanvasTexture(dc),
+      const dt = picture(dc),
         pg = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2);
       for (let i = 0; i < 10; i++) {
         const m = new THREE.Mesh(
@@ -826,7 +827,7 @@ export const Fx = (() => {
       ].forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`));
       x.fillStyle = g;
       x.fillRect(0, 0, 256, 256);
-      wave = new THREE.CanvasTexture(wc);
+      wave = picture(wc);
     },
     size(h, ratio) {
       H.value = h * ratio * 0.9;
@@ -835,7 +836,8 @@ export const Fx = (() => {
       bubMat.uniforms.t.value = now;
       for (const q of lights) {
         q.t = Math.max(0, q.t - dt);
-        q.o.intensity = (q.p * q.t) / q.T;
+        /* pi times the power, because three.js counts light per direction; the rest fits the way the light fades */
+        q.o.intensity = (3.27 * q.p * q.t) / q.T;
       }
       for (const d of decals)
         if (d.t > 0) {

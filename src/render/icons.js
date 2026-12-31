@@ -1,12 +1,14 @@
 import * as THREE from 'three';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ENEMIES } from '../config/enemies.js';
 import { ICONS } from '../config/icons.js';
 import { PLACE_LOOK } from '../config/places.js';
 import { STATS } from '../config/upgrades.js';
-import { V } from '../core/math.js';
+import { PI, V } from '../core/math.js';
 import { G } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { makeHero, pose } from '../entities/heroModel.js';
+import { raw } from './colors.js';
 import { foeGeo } from './foeMesh.js';
 import { ren } from './scene.js';
 import { upgradeModels } from './upgradeModels.js';
@@ -16,13 +18,15 @@ export const icon = {};
 
 function studio() {
   const N = 256,
-    rt = new THREE.WebGLRenderTarget(N, N, { encoding: THREE.sRGBEncoding }),
+    rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType }) /* amounts of light */,
+    out = new THREE.WebGLRenderTarget(N, N) /* screen colours */,
+    develop = new OutputPass() /* tone mapping and colours as on the screen */,
     sc = new THREE.Scene(),
     cm = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
     buf = new Uint8Array(N * N * 4),
-    key = new THREE.DirectionalLight('#fff2e0', 0.85);
+    key = new THREE.DirectionalLight(raw('#fff2e0'), 0.85 * PI);
   key.position.set(2, 4, 5);
-  sc.add(new THREE.HemisphereLight('#e0f4ff', '#6a5a80', 0.75), key);
+  sc.add(new THREE.HemisphereLight(raw('#e0f4ff'), raw('#6a5a80'), 0.75 * PI), key);
   cm.position.set(0, 0, 8);
   const old = new THREE.Color();
   ren.getClearColor(old);
@@ -51,7 +55,8 @@ function studio() {
     ren.setRenderTarget(rt);
     ren.clear();
     ren.render(sc, cm);
-    ren.readRenderTargetPixels(rt, 0, 0, N, N, buf);
+    develop.render(ren, out, rt);
+    ren.readRenderTargetPixels(out, 0, 0, N, N, buf);
     sc.remove(p);
     const cv = document.createElement('canvas'),
       x = cv.getContext('2d'),
@@ -72,6 +77,8 @@ function studio() {
       ren.setRenderTarget(null);
       ren.setClearColor(old, oa);
       rt.dispose();
+      out.dispose();
+      develop.dispose();
     },
   };
 }

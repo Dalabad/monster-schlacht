@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PI } from '../core/math.js';
 import { hash } from '../core/noise.js';
+import { picture } from '../render/colors.js';
 import { SKY, dye } from './palette.js';
 
 export function skyDome() {
@@ -85,7 +86,7 @@ export function skyDome() {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(500, 40, 24),
     new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(cv),
+      map: picture(cv),
       side: THREE.BackSide,
       fog: false,
       depthWrite: false,
