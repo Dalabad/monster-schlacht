@@ -24,7 +24,7 @@ const Board = {
   KEY: 'monster-schlacht-runs', MAX: 10, db: null, id: null, rows: new Map(), note: '', ready: null, seen: () => {}, busy: Promise.resolve(),
   nick(v) { return String(typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g, '').trim().slice(0, 16); },
   esc(v) { return String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); },
-  run(r) { if (!r || typeof r !== 'object' || !Object.hasOwn(HERO_STATS, r.h)) return null; const mate = Object.hasOwn(HERO_STATS, r.m) ? r.m : ''; return { at: Math.round(num(r.at, 0, 1e14)), h: r.h, p: Math.round(num(r.p, 0, 1e7)), k: Math.round(num(r.k, 0, 1e6)), t: Math.round(num(r.t, 0, 1e5)), hard: !!r.hard, won: !!r.won, m: mate, mn: this.nick(r.mn), bot: !!r.bot }; },
+  run(r) { if (!r || typeof r !== 'object' || !Object.hasOwn(HERO_STATS, r.h)) return null; const mate = Object.hasOwn(HERO_STATS, r.m) ? r.m : ''; return { at: Math.round(num(r.at, 0, 1e14)), h: r.h, p: Math.round(num(r.p, 0, 1e7)), k: Math.round(num(r.k, 0, 1e6)), t: Math.round(num(r.t, 0, 1e5)), hard: !!r.hard, easy: !r.hard && !!r.easy, won: !!r.won, m: mate, mn: this.nick(r.mn), bot: !!r.bot }; },
   merge(...lists) { const by = new Map(); for (const l of lists) for (const q of Array.isArray(l) ? l.slice(0, 50) : []) { const r = this.run(q); if (r && r.p) by.set(r.at, r); } return [...by.values()].sort((a, b) => b.p - a.p).slice(0, this.MAX); },
   local() { try { return this.merge(JSON.parse(localStorage.getItem(this.KEY) || '[]')); } catch (e) { return []; } },
   init(seen) {

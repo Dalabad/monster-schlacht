@@ -37,10 +37,12 @@ const BOSS_FIX = { hp: [30000, 150000, 450000], dmg: [2.2, 6, 14], moreHp: 2.5, 
 const bossOf = (l, stage, more) => l[Math.min(stage, l.length - 1)] * more ** Math.max(0, stage - l.length + 1), bossHp = (stage, hard, two) => Math.round(bossOf(BOSS_FIX.hp, stage, BOSS_FIX.moreHp) * (hard ? HARD.hp : 1) * (two ? BOSS_FIX.two : 1)), bossHit = stage => bossOf(BOSS_FIX.dmg, stage, BOSS_FIX.moreDmg);
 // Weapon slots: every player starts with SLOTS and unlocks the rest for good with golden acorns, up to MAX_WEAPONS
 const PICKUP = 2; /* as far as a hero is tall, the same for all: metres around a hero from which crystals and drops fly to them */
-const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : 1));
+const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard, easy) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : easy ? EASY.acorns : 1));
 // Items page: with golden acorns a player buys places, and each place switches off one weapon or stat. It is then never offered to this player.
 const BAN_COST = [20, 40, 60, 90, 130, 180];
 // Hard mode: factors on the normal values, plus packs that hunt the heroes wherever they are
+/* Easy: half as many monsters. Each one gives more XP, coins and power for the team attack instead, so the heroes grow as fast as in Normal. */
+const EASY = { count: .5, gain: 2, acorns: .7 };
 const HARD = { hp: 1.3, dmg: 1.35, speed: 1.08, nest: 1.25, hearts: .55, guard: .8, guardFrom: 1, slam: 22, slamEvery: 4, hunt: 45, huntMin: 24, pack: 5, packGrow: 1.8 };
 const INK = '#241c2e', PI2 = Math.PI * 2, two = f => [-1, 1].flatMap(f), around = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * PI2, i)).flat();
 // A model part: shape (s ball, b box, c cone, y cylinder, h half cylinder), colour, position, size, rotation, then for legs and arms: swing direction and pivot height.
