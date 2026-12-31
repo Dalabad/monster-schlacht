@@ -12,7 +12,7 @@ import { num } from '../net/validate.js';
 import { logged } from '../systems/gameLog.js';
 import { online } from '../systems/teamDraft.js';
 import { setTeamKey } from './deck.js';
-import { crew, drawMenu, swapped, uniqueHero } from './menu.js';
+import { crew, drawLevel, drawMenu, swapped, uniqueHero } from './menu.js';
 import { say } from './message.js';
 import {
   CLEAR_RUN,
@@ -155,7 +155,7 @@ export function roomPanel(role) {
   const code = Net.code;
   $('online').hidden = false;
   $('online').innerHTML =
-    `<div class="row"><div class="big">${code}</div><p id="ls" role="status" style="flex:1 1 200px"></p></div><p id="verw" role="alert" hidden></p><div class="row" style="margin-top:10px"><button class="dark" id="bk">Back</button><button class="alt" id="cl" hidden>Copy link for your friends</button><button class="go" id="gg" hidden></button><button class="go" id="pl" disabled hidden>Play</button></div>${role === 'host' ? `<div id="jr"><p>Got a code from a friend instead?</p><div class="row"><input id="code" maxlength="4" placeholder="Code" aria-label="Code from a friend" autocomplete="off"><button class="alt" id="jn">Join</button><p id="jt" role="status"></p></div>${Net.api.direct ? '' : '<p>Your friends must be signed in to claude.ai and have access to this page.</p><claude-share></claude-share>'}</div>` : ''}`;
+    `<div class="row"><div class="big">${code}</div><p id="ls" role="status" style="flex:1 1 200px"></p></div><p id="verw" role="alert" hidden></p><div class="row" style="margin-top:10px"><button class="dark" id="bk">Back</button><button class="alt" id="cl" hidden>Copy link for your friends</button><button class="go" id="gg" hidden></button><button class="gold" id="pl" disabled hidden><svg aria-hidden="true"><use href="#i-play" /></svg><span>Play</span></button></div>${role === 'host' ? `<div id="jr"><p>Got a code from a friend instead?</p><div class="row"><input id="code" maxlength="4" placeholder="Code" aria-label="Code from a friend" autocomplete="off"><button class="alt" id="jn">Join</button><p id="jt" role="status"></p></div>${Net.api.direct ? '' : '<p>Your friends must be signed in to claude.ai and have access to this page.</p><claude-share></claude-share>'}</div>` : ''}`;
   if (role === 'host') {
     $('jn').onclick = joinCode;
     $('code').onkeydown = (e) => {
@@ -165,7 +165,7 @@ export function roomPanel(role) {
   }
   setReady(false);
   setMateSet(0);
-  $('cl').hidden = role !== 'host' || !Net.api.direct;
+  $('cl').hidden = !Net.api.direct;
   $('cl').onclick = async () => {
     const u = location.href.split('#')[0] + '#join-' + code;
     try {
@@ -215,6 +215,7 @@ export function roomPanel(role) {
       if (o?.lobby && hostLvl !== lvlOf(o)) {
         setHostLvl(lvlOf(o));
         setReady(false);
+        drawLevel();
       }
       const L = crew(),
         here = L.filter((q) => q.lobby),
@@ -242,11 +243,12 @@ export function roomPanel(role) {
                 : role === 'host'
                   ? 'Everybody is ready. Press Play to start.'
                   : 'Everybody is ready. Waiting for the host to press Play.';
+      const n = L.length + 1,
+        count = `${n} of ${MAX_TEAM} players${n < MAX_TEAM ? ', more can join with this code' : ''}.`;
       if (role === 'host') {
-        const n = L.length + 1;
         $('ls').textContent = !L.length
           ? Net.trouble() || 'Give your friends this code. Up to four can play.'
-          : `${text || `${listOf(away.map(whoIs))} ${away.length > 1 ? 'are' : 'is'} still in the last run and will come back here.`} ${n} of ${MAX_TEAM} players${n < MAX_TEAM ? ', more can join with this code' : ''}.`;
+          : `${text || `${listOf(away.map(whoIs))} ${away.length > 1 ? 'are' : 'is'} still in the last run and will come back here.`} ${count}`;
         tryStart();
         return;
       }
@@ -257,7 +259,7 @@ export function roomPanel(role) {
         : started && !(seat && o.run !== lastRun)
           ? 'The others are still in a run. You can join when they come back here.'
           : o
-            ? `${text || 'Starting…'} Difficulty: ${['', 'normal', 'hard', 'easy'][lvlOf(o)]}.${swapped}`
+            ? `${text || 'Starting…'} ${count}${swapped}`
             : Net.peer
               ? 'The host is away for a moment. Waiting for them to come back.'
               : Net.trouble() || 'Looking for this game.';

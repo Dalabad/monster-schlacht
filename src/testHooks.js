@@ -9,7 +9,7 @@ import { ren, world } from './render/scene.js';
 import { harm } from './systems/health.js';
 import { choose, deck } from './ui/deck.js';
 import { drawDeck } from './ui/deckView.js';
-import { drawSlots, stage } from './ui/menu.js';
+import { stage } from './ui/menu.js';
 import { map, mapSeed, plant } from './world/activeMap.js';
 
 /** Lets the browser tests look into a run and move the time forward. The game itself never uses window.game. */
@@ -61,7 +61,6 @@ export function exposeTestHooks() {
     },
     set slots(value) {
       setSlots(value);
-      drawSlots();
     },
     set acorns(value) {
       setAcorns(value);

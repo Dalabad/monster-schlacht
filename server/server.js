@@ -38,7 +38,13 @@ const put = (name, type, body, cache) =>
     tag: `"${createHash('sha256').update(body).digest('hex').slice(0, 20)}"`,
     cache,
   });
-const TYPES = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', mp3: 'audio/mpeg' };
+const TYPES = {
+  js: 'text/javascript; charset=utf-8',
+  css: 'text/css; charset=utf-8',
+  mp3: 'audio/mpeg',
+  svg: 'image/svg+xml',
+  png: 'image/png',
+};
 /* the names in assets/ hold a hash of the content, so browsers may keep these files for good */
 for (const f of readdirSync(`${DIR}/assets`)) {
   const type = TYPES[f.split('.').pop()];

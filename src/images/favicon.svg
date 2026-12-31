@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="118 -7 142 142">
+  <!-- the monster head of the logo in index.html -->
+  <defs><path id="lgm" d="M152 62l10-23-7-15 15 9 18-9 5-17 7 16 20 6 16-10-5 17 10 24-2 27-14 18-28 7-28-7-15-17z" /></defs>
+  <use href="#lgm" y="4" fill="#0a1f29" stroke="#0a1f29" stroke-width="14" stroke-linejoin="round" />
+  <use href="#lgm" y="6" fill="#4a261a" />
+  <use href="#lgm" fill="#94603f" />
+  <path d="M160 44l28-10 26 4 14 16-6 10-30-8-30 8z" fill="#b87c52" />
+  <path d="M158 88l12 14 22 6 24-6 10-13-4 18-28 9-26-8z" fill="#6a3c2c" />
+  <path d="M193 22c-2-12 4-20 17-21 0 12-6 19-17 21z" fill="#7fd66a" />
+  <path d="M163 56l26 11-3 13-17-2z" fill="#ffc02e" />
+  <path d="M227 56l-28 11 3 13 18-2z" fill="#ffc02e" />
+  <path d="M177 63l7 4-1 10-7-2z" fill="#241c2e" />
+  <path d="M213 62l-8 5 1 10 7-2z" fill="#241c2e" />
+  <path d="M158 47l34 15v8l-33-12zM232 47l-36 15v8l35-12z" fill="#241c2e" />
+  <path d="M168 86h52l-7 18-19 5-19-5z" fill="#241c2e" />
+  <path
+  d="M170 86h11l-5 10zM184 86h10l-5 11zM198 86h9l-5 10zM210 86h9l-5 9zM178 105l5-9 5 12zM196 108l5-10 5 8z"
+  fill="#fff6e4"
+  />
+</svg>

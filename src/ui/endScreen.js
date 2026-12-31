@@ -1,17 +1,12 @@
 import { ENEMIES, FIR, GRIM } from '../config/enemies.js';
-import { heroOf } from '../config/heroLooks.js';
 import { SLOTS, SLOT_COST, acornsFor } from '../config/progress.js';
 import { RUN_TIME } from '../config/rules.js';
-import { STATS } from '../config/upgrades.js';
-import { WEAPONS } from '../config/weapons.js';
-import { $ } from '../core/dom.js';
+import { $, label } from '../core/dom.js';
 import { bits, clockText } from '../core/format.js';
 import { acorns, best, bestEasy, bestHard, slots } from '../core/settings.js';
 import { G, me } from '../core/state.js';
-import { st } from '../entities/player.js';
-import { icon, portrait } from '../render/icons.js';
-import { statNow, upChips } from './deckView.js';
-import { battle, totTiles } from './statistics.js';
+import { heroPanel } from './heroPanel.js';
+import { totTiles } from './statistics.js';
 import { map } from '../world/activeMap.js';
 
 export function endScreen(won, rec) {
@@ -60,27 +55,16 @@ export function endScreen(won, rec) {
   }
   $('tots').innerHTML = totTiles();
   $('end').classList.remove('stats');
-  $('eswap').textContent = 'Show the stats';
+  label('eswap', 'Stats');
+  /* mine is always the first panel; on wide screens they stand in turn left and right of the result */
   const top = Math.max(...G.players.map((p) => p.pts)),
-    duo = G.players.length > 1;
-  $('who').className = G.players.length > 2 ? 'many' : '';
-  $('who').style.setProperty('--k', G.players.length);
-  $('who').innerHTML = [me, ...G.players.filter((p) => p !== me)]
-    .map(
-      (p, i) =>
-        `<div class="hero" style="--c:var(--p${p.i + 1});--n:${i}"><img class="face" src="${portrait(p.id)}" alt=""><div class="nm"><h3>${heroOf(p.id).name}</h3><small>${p === me ? 'You' : 'Partner'}</small>${duo && top && p.pts === top ? '<span class="best">Most points</span>' : ''}</div><div class="num"><span><b>${p.kills}</b> kills</span><span><b>${p.pts}</b> points</span></div><div class="kit"><div class="arm"><b>Weapons</b>${Object.keys(
-          p.w,
-        )
-          .map(
-            (k) =>
-              `<img src="${icon[k]}" alt="${WEAPONS[k].name}" title="${WEAPONS[k].name}">${p.u[k] ? upChips(k, p.u[k]) : ''}`,
-          )
-          .join('')}</div>${battle(p)}<ul>${Object.keys(STATS)
-          .map(
-            (k) =>
-              `<li class="${st(p, k) ? 'has' : ''}"><img src="${icon[k]}" alt=""><span>${STATS[k][0]}</span><b>${statNow(k, st(p, k), p)}</b></li>`,
-          )
-          .join('')}</ul></div></div>`,
-    )
-    .join('');
+    list = [me, ...G.players.filter((p) => p !== me)],
+    left = Math.ceil(list.length / 2),
+    panel = (p, n) => heroPanel(p, n, list.length > 1 && top > 0 && p.pts === top);
+  $('who').className = ['', '', '', 'many', 'many four'][list.length];
+  $('who').innerHTML =
+    `<div class="side l">${list.slice(0, left).map(panel).join('')}</div><div class="side r">${list
+      .slice(left)
+      .map((p, n) => panel(p, n + left))
+      .join('')}</div>`;
 }

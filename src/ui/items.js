@@ -5,9 +5,9 @@ import { WEAPONS } from '../config/weapons.js';
 import { $ } from '../core/dom.js';
 import { acorns, banSlots, bans, keep, setAcorns, setBanSlots } from '../core/settings.js';
 import { icon } from '../render/icons.js';
-import { drawSlots } from './menu.js';
+import { buySlot, flipSlot, slotPanel } from './weaponSlots.js';
 
-/* the Items page: everything the game can offer, and what this player does not want to be offered */
+/* the Unlocks page: weapon slots, everything the game can offer, and what this player does not want to be offered */
 let itemSays = '',
   itemTab = 'w';
 
@@ -25,7 +25,7 @@ function drawItems() {
   $('itn').innerHTML =
     `<i class="nut"></i><span><b>${acorns.toLocaleString('en')}</b> golden acorn${acorns === 1 ? '' : 's'}</span>`;
   $('itl').innerHTML =
-    `<div class="bans"><div class="bl" aria-label="${bans.length} of ${banSlots} places used">${BAN_COST.map((_, i) => (bans[i] ? `<button class="bn" data-k="${bans[i]}" title="Switch on again" aria-label="Switch ${(WEAPONS[bans[i]] || { name: STATS[bans[i]]?.[0] }).name} on again"><img src="${icon[bans[i]]}" alt=""><i></i></button>` : `<i class="bn${i < banSlots ? '' : ' lock'}"></i>`)).join('')}</div><p role="status">${itemSays || (banSlots ? `${bans.length} of ${banSlots} places used. Tap an item to switch it off or on.` : 'Buy a place, then tap an item you do not want.')}</p>${cost ? `<button class="buyb" id="banbuy"${acorns < cost ? ' disabled' : ''}><i class="nut"></i>${acorns < cost ? `Next place: ${acorns} of ${cost} acorns` : `Buy a place for ${cost} acorns`}</button>` : ''}</div>
+    `${slotPanel()}<div class="bans"><div class="bl" aria-label="${bans.length} of ${banSlots} places used">${BAN_COST.map((_, i) => (bans[i] ? `<button class="bn" data-k="${bans[i]}" title="Switch on again" aria-label="Switch ${(WEAPONS[bans[i]] || { name: STATS[bans[i]]?.[0] }).name} on again"><img src="${icon[bans[i]]}" alt=""><i></i></button>` : `<i class="bn${i < banSlots ? '' : ' lock'}"></i>`)).join('')}</div><p role="status">${itemSays || (banSlots ? `${bans.length} of ${banSlots} places used. Tap an item to switch it off or on.` : 'Buy a place, then tap an item you do not want.')}</p>${cost ? `<button class="buyb" id="banbuy"${acorns < cost ? ' disabled' : ''}><i class="nut"></i>${acorns < cost ? `Next place: ${acorns} of ${cost} acorns` : `Buy a place for ${cost} acorns`}</button>` : ''}</div>
 <div id="itt" role="tablist">${[
       ['w', 'Weapons', WEAPONS],
       ['s', 'Upgrades', STATS],
@@ -73,6 +73,19 @@ export function initItems() {
   });
   $('itl').onclick = (e) => {
     wakeSound();
+    if (e.target.closest('#unlock')) {
+      buySlot();
+      drawItems();
+      ($('unlock') || $('itx')).focus();
+      return;
+    }
+    const s = e.target.closest('[data-s]')?.dataset.s;
+    if (s) {
+      flipSlot(+s);
+      drawItems();
+      $('itl').querySelector(`[data-s="${s}"]`).focus();
+      return;
+    }
     if (e.target.closest('#banbuy')) {
       const cost = BAN_COST[banSlots];
       if (!cost || acorns < cost) return;
@@ -82,7 +95,6 @@ export function initItems() {
       keep();
       snd('rare');
       drawItems();
-      drawSlots();
       $('banbuy')?.focus();
       return;
     }

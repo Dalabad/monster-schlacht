@@ -1,31 +1,14 @@
-import { snd, wakeSound } from '../audio/playback.js';
+import { wakeSound } from '../audio/playback.js';
 import { HEROES, heroOf } from '../config/heroLooks.js';
 import { HERO_PERK, HERO_STATS, HERO_TEXT } from '../config/heroes.js';
-import { SLOTS, SLOT_COST } from '../config/progress.js';
-import { MAX_WEAPONS } from '../config/upgrades.js';
 import { WEAPONS } from '../config/weapons.js';
 import { MAX_TEAM } from '../core/constants.js';
 import { grab } from '../core/controls.js';
 import { $, calm } from '../core/dom.js';
 import { begin } from '../core/run.js';
-import {
-  acorns,
-  easy,
-  hard,
-  hero,
-  keep,
-  setAcorns,
-  setEasy,
-  setHard,
-  setHero,
-  setSlots,
-  setSlotsOff,
-  slots,
-  slotsOff,
-} from '../core/settings.js';
-import { G, me } from '../core/state.js';
+import { easy, hard, hero, keep, setEasy, setHard, setHero } from '../core/settings.js';
+import { G } from '../core/state.js';
 import { makeHero } from '../entities/heroModel.js';
-import { openSlots, slotOn } from '../entities/player.js';
 import { Board } from '../net/Board.js';
 import { Net } from '../net/Net.js';
 import { icon, photo } from '../render/icons.js';
@@ -33,7 +16,7 @@ import { world } from '../render/scene.js';
 import { cleanTot, setTot, tot } from '../systems/tally.js';
 import { drawTop } from './leaderboard.js';
 import { lobby } from './lobby.js';
-import { lobbySend, mateReady, setReady } from './ready.js';
+import { hostLvl, lobbySend, mateReady, setReady } from './ready.js';
 import { totTiles } from './statistics.js';
 
 /* ---------- menu ---------- */
@@ -164,57 +147,29 @@ export function drawMenu() {
       `<span class="hb"><em>${n}</em><i><u style="width:${Math.round(18 + ((v - lo) / (hi - lo)) * 82)}%"></u></i><b>${t}</b></span>`;
   $('about').innerHTML =
     `<div class="hw"><h2>${h.name} <small>${h.role}</small></h2><p>${HERO_TEXT[hero]}.</p><div class="hbs">${bar('Health', q.hp, 85, 150, q.hp)}${bar('Speed', q.sp, 0.9, 1.14, Math.round(q.sp * 100) + '%')}${bar('Jump', q.jump ** 2, 121, 182, (q.jump ** 2 / 52).toFixed(1) + ' m')}</div></div><div class="hc rw"><span class="em"><img src="${icon[q.w]}" alt=""></span><p><small>Starting weapon</small><b>${w.name}</b><span>${w.text}</span></p></div><div class="hc r3"><span class="em">${icon[pk] ? `<img src="${icon[pk]}" alt="">` : '<i class="cn"></i>'}</span><p><small>Special strength</small><b>${pt}</b></p></div>`;
-  drawSlots();
-  const guest = Net.role === 'guest';
-  $('level').hidden = guest;
-  for (const b of $('level').querySelectorAll('button'))
-    b.setAttribute('aria-pressed', b.dataset.l === (hard ? 'hard' : easy ? 'easy' : 'normal'));
-  $('lt').textContent = hard
-    ? 'Stronger, faster monsters and packs that hunt you.'
-    : easy
-      ? 'Half as many monsters, weaker hits. Fewer golden acorns.'
-      : 'A fair fight for a first run.';
+  drawLevel();
 }
 
-const slotRow = () =>
-  `<span>${Array.from({ length: MAX_WEAPONS }, (_, i) => (i >= SLOTS && i < slots ? `<button class="sw" data-s="${i}" aria-pressed="${slotOn(i)}" aria-label="Weapon slot ${i + 1}">${slotOn(i) ? 'On' : 'Off'}</button>` : `<i class="${i < slots ? '' : 'lock'}"></i>`)).join('')}</span>`;
-
-export function drawSlots() {
-  const cost = SLOT_COST[slots - SLOTS];
-  $('slots').innerHTML =
-    `<b>Weapon slots</b>${slotRow()}${cost ? `<button id="unlock"${acorns < cost ? ' disabled' : ''}>Unlock slot ${slots + 1}: ${acorns} of ${cost} <span class="gd">golden </span>acorns</button>` : slotsOff ? '' : '<small>All unlocked</small>'}`;
-  $('pslots').hidden = slots <= SLOTS;
-  $('pslots').innerHTML = `<b>Weapon slots</b>${slotRow()}<small>Off: no new weapon for this slot</small>`;
-}
-
-function flipSlot(e) {
-  const q = e.target.closest('[data-s]');
-  if (!q) return;
-  const id = e.currentTarget.id,
-    i = +q.dataset.s;
-  setSlotsOff(slotsOff ^ (1 << i));
-  if (G && me) me.slots = openSlots();
-  keep();
-  drawSlots();
-  $(id).querySelector(`[data-s="${i}"]`)?.focus();
+/* The difficulty. In a lobby everybody sees the choice of the host, but only the host can change it. */
+export function drawLevel() {
+  const guest = Net.role === 'guest',
+    now = guest ? ['', 'normal', 'hard', 'easy'][hostLvl] : hard ? 'hard' : easy ? 'easy' : 'normal';
+  for (const b of $('level').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', b.dataset.l === now);
+    b.disabled = guest;
+  }
+  $('lt').textContent =
+    {
+      hard: 'Stronger, faster monsters and packs that hunt you.',
+      easy: 'Half as many monsters, weaker hits. Fewer golden acorns.',
+      normal: 'A fair fight for a first run.',
+    }[now] + (guest ? ' The host chooses.' : '');
 }
 
 const mateFor = () => ['bear', 'fox', 'otter'].find((i) => i !== hero);
 
 /* event listeners and first texts, called once by main.js */
 export function initMenu() {
-  $('pslots').onclick = flipSlot;
-  $('slots').addEventListener('click', flipSlot);
-  $('slots').onclick = (e) => {
-    const cost = SLOT_COST[slots - SLOTS];
-    if (!e.target.closest('#unlock') || !cost || acorns < cost) return;
-    setAcorns(acorns - cost);
-    setSlots(slots + 1);
-    keep();
-    wakeSound();
-    snd('rare');
-    drawSlots();
-  };
   $('level').onclick = (e) => {
     const l = e.target.closest('[data-l]')?.dataset.l;
     if (!l) return;

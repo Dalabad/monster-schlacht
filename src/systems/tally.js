@@ -1,4 +1,4 @@
-import { ENEMIES } from '../config/enemies.js';
+import { ENEMIES, FIR, GRIM } from '../config/enemies.js';
 import { HERO_STATS } from '../config/heroes.js';
 import { WEAPONS } from '../config/weapons.js';
 import { G, me } from '../core/state.js';
@@ -50,6 +50,17 @@ export function cleanTot(o) {
   };
 }
 
+/* what hurt a hero, as damage per monster. The host keeps every kind of hit, all those of a boss count as the boss. */
+export const painOf = (p) => {
+  if (p.pain) return p.pain;
+  const l = {};
+  for (const [k, [, d]] of Object.entries(p.hurtBy || {})) {
+    const id = isFoe(k) ? k : k.startsWith('boss') ? ENEMIES[G.stage % 2 ? GRIM : FIR].id : '';
+    if (id) l[id] = Math.round((l[id] || 0) + d);
+  }
+  return l;
+};
+
 export function readTally(l) {
   if (Array.isArray(l))
     G.players.forEach((p, i) => {
@@ -61,6 +72,7 @@ export function readTally(l) {
       p.slain = cleanCount(q[1], isFoe);
       p.dealt = num(q[2], 0, 1e12);
       p.taken = num(q[3], 0, 1e12);
+      p.pain = cleanCount(q[4], isFoe);
     });
 }
 

@@ -1,0 +1,786 @@
+/* The end of a run: headline above, one panel per hero, and the result with the buttons. On wide screens the panels
+   stand at both sides and the middle stays free for the scene, on tablets everything is one column. */
+#end {
+  overflow-x: hidden;
+  --a: #ff8f7a;
+  --sky: #2a1440;
+  align-content: space-between;
+  justify-items: center;
+  gap: 18px;
+  padding: clamp(18px, 5vh, 48px) 16px 0;
+  text-align: center;
+  background: linear-gradient(
+    color-mix(in srgb, var(--sky) 94%, #0000),
+    color-mix(in srgb, var(--sky) 30%, #0000) 42%,
+    color-mix(in srgb, var(--sky) 92%, #0000) 78%
+  );
+}
+#end.won {
+  --a: #ffd24a;
+  --sky: #0d4552;
+}
+#end[hidden] {
+  display: none;
+}
+#end :is(.top, .low) {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(1000px, 100%);
+}
+#end h2 {
+  margin: 0;
+  font:
+    900 clamp(42px, 8.4vw, 92px) / 1.05 'Londrina Solid',
+    Impact,
+    sans-serif;
+  color: var(--a);
+  text-shadow:
+    0 2px 0 #fff5,
+    0 6px 0 #0a1c26,
+    0 14px 34px #000a;
+  animation: drop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+#end.won .top::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  height: 900px;
+  margin: -450px;
+  z-index: -1;
+  background: repeating-conic-gradient(#ffd24a2e 0 9deg, #0000 9deg 20deg);
+  -webkit-mask: radial-gradient(#000, #0000 62%);
+  mask: radial-gradient(#000, #0000 62%);
+  animation: turn 50s linear infinite;
+}
+#es {
+  font-size: 18px;
+  font-weight: 600;
+  text-shadow: 0 2px 6px #000a;
+}
+#tots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+/* the result: time, level, nests and golden acorns */
+#sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(400px, 100%);
+}
+#sum > div {
+  --c: #ffd24a;
+  position: relative; /* holds the bar along its lower edge */
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  padding: 8px;
+  border-radius: 14px;
+  background: #0b2530e0;
+  line-height: 1.2;
+}
+#sum b {
+  font:
+    900 28px/1.05 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+#sum small {
+  color: var(--soft);
+  font-size: 14px;
+}
+#sum .mw {
+  height: 6px;
+}
+#sum .rec {
+  --c: #a4521c;
+  background: var(--a);
+  color: #33200a;
+}
+#sum .rec small {
+  color: inherit;
+  font-weight: 700;
+}
+#sum .nutbox {
+  grid-column: 1/-1;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  align-items: center;
+  border: 2px solid #ffd24a;
+  background: #3a2408;
+  color: #ffe9ac;
+  text-align: left;
+}
+.nutbox .nut {
+  width: 30px;
+  height: 33px;
+}
+.nutbox p {
+  margin: 0;
+  font-weight: 700;
+}
+#sum .nutbox p b {
+  font-size: 26px;
+  color: #ffd24a;
+}
+.nutbox > :is(.nb, small) {
+  grid-column: 1/-1;
+}
+.nb {
+  height: 12px;
+  border-radius: 6px;
+  background: #0008;
+  overflow: hidden;
+}
+.nb i {
+  display: block;
+  width: var(--b);
+  height: 100%;
+  background: #ffd24a;
+  animation: nbar 1.4s 0.5s backwards;
+}
+
+.ebtn {
+  display: grid;
+  gap: 14px;
+  width: min(400px, 100%);
+}
+.ebtn > div {
+  display: flex;
+  gap: 10px;
+}
+.ebtn .tile {
+  flex: 1;
+}
+
+/* one panel per hero */
+#who {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+}
+.hero {
+  --face: 104px;
+  --pic: 76px;
+  container-type: inline-size;
+  padding: 18px;
+  border-radius: 20px;
+  border: 3px solid var(--c);
+  background: #0b2530ee;
+  text-align: left;
+  animation: rise 0.5s calc(0.25s + var(--n) * 0.12s) backwards cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.hero.full {
+  --pic: 62px;
+}
+.hero > div {
+  display: grid;
+  gap: 12px;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.who .face {
+  flex: none;
+  width: var(--face);
+  height: var(--face);
+  border-radius: 14px;
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--c) 75%, #fff),
+    color-mix(in srgb, var(--c) 45%, #0b2530)
+  );
+}
+.who > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.nm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.nm > * {
+  display: block;
+  line-height: 26px;
+}
+.nm h3 {
+  margin: 0;
+  font-size: 32px;
+  color: var(--c);
+}
+.nm small {
+  color: var(--soft);
+  font-size: 15px;
+}
+.nm .best {
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--c);
+  color: #33200a;
+  font-size: 14px;
+  font-weight: 700;
+}
+.num {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+.num b {
+  font:
+    900 32px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+
+/* each weapon once: picture, damage bar and its own upgrades */
+.loads {
+  display: grid;
+  gap: 12px;
+}
+.arm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.arm > .pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--pic);
+  height: var(--pic);
+  border-radius: 16px;
+  border: 2px solid color-mix(in srgb, var(--c) 70%, #0b2530);
+  background: var(--plate);
+}
+.arm > .pic img {
+  width: 87%;
+  height: 87%;
+  filter: var(--lift);
+}
+.arm > div {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.arm p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.2;
+}
+.arm p > b {
+  margin-right: auto;
+  color: #fff;
+  font-size: 18px;
+}
+.arm p span b {
+  color: #fff;
+  font:
+    900 22px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.arm > div > i {
+  height: 10px;
+  border-radius: 5px;
+  background: #0008;
+  overflow: hidden;
+}
+.arm > div > i u {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--c);
+}
+.arm .ups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.arm .ups span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px 2px 5px;
+  border-radius: 9px;
+  background: #15424f;
+  color: #8ff5dc;
+  font-size: 15px;
+  font-weight: 700;
+}
+.arm .ups img {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.more span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.more em {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.more b {
+  color: #fff;
+}
+
+/* monsters: defeated ones, and what they did to the hero */
+.hero h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 7px;
+  color: var(--soft);
+  font:
+    700 15px/1.2 Figtree,
+    sans-serif;
+}
+.hero h4 b {
+  color: #ff9c8f;
+  font:
+    900 22px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.prey {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.prey span {
+  display: grid;
+  justify-items: center;
+  padding: 4px 4px 6px;
+  border-radius: 12px;
+  background: #15424f;
+}
+.prey img {
+  width: min(62px, 100%);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 2px #0008);
+}
+.prey b {
+  font:
+    900 22px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.pain {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+/* the tile itself fills up with red: full would be all the damage */
+.pain span {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 58px;
+  border-radius: 12px;
+  background: #3a1f2b;
+}
+.pain span::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: var(--v);
+  border-top: 2px solid #ff9c8f;
+  background: linear-gradient(#e2505a, #a32d42);
+}
+.pain img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 3px 2px #0008);
+}
+.pain b {
+  font:
+    900 22px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+  text-shadow: 0 1px 3px #000a;
+}
+.pain .calm {
+  grid-column: 1/-1;
+  background: #15424f;
+  font-weight: 600;
+}
+.pain .calm::before {
+  display: none;
+}
+.traits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.traits > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #15424f;
+}
+.traits img {
+  width: 34px;
+  height: 34px;
+}
+.traits span span {
+  display: grid;
+  line-height: 1.1;
+}
+.traits b {
+  color: #8ff5dc;
+  font:
+    900 21px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.traits small {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+/* narrow panels: tablets, and three or four heroes side by side */
+@container (max-width: 430px) {
+  .hero > div {
+    --face: 76px;
+    --pic: 60px;
+    gap: 9px;
+  }
+  .who {
+    gap: 12px;
+  }
+  .nm h3 {
+    font-size: 27px;
+  }
+  .num b {
+    font-size: 25px;
+  }
+  .arm {
+    gap: 10px;
+  }
+  .arm p {
+    gap: 0 9px;
+    font-size: 13px;
+  }
+  .arm p > b {
+    font-size: 16px;
+  }
+  .arm p span b {
+    font-size: 19px;
+  }
+  .arm .ups span {
+    padding: 1px 7px 1px 4px;
+    font-size: 13px;
+  }
+  .arm .ups img {
+    width: 18px;
+    height: 18px;
+  }
+  .prey,
+  .pain {
+    gap: 5px;
+  }
+  .prey b {
+    font-size: 18px;
+  }
+  .pain span {
+    height: 48px;
+    gap: 3px;
+  }
+  .pain img {
+    width: 34px;
+    height: 34px;
+  }
+  .pain b {
+    font-size: 18px;
+  }
+  .traits {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 5px;
+  }
+  .traits img {
+    width: 26px;
+    height: 26px;
+  }
+  .traits b {
+    font-size: 18px;
+  }
+}
+@container (max-width: 290px) {
+  .hero > div {
+    --face: 56px;
+    --pic: 46px;
+  }
+  .arm p > b {
+    flex-basis: 100%;
+  }
+  .num {
+    font-size: 14px;
+  }
+  .num b {
+    font-size: 21px;
+  }
+  .prey {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .prey span {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .prey img {
+    width: 30px;
+  }
+  .pain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .traits {
+    grid-template-columns: 1fr 1fr;
+  }
+  .traits > span {
+    gap: 4px;
+    padding: 4px;
+  }
+  .traits small {
+    font-size: 12px;
+  }
+  .arm {
+    align-items: start;
+  }
+  .arm p {
+    gap: 2px 7px;
+    font-size: 12px;
+  }
+  .arm p span b {
+    font-size: 17px;
+  }
+  .arm .ups {
+    gap: 4px;
+  }
+  .arm .ups span {
+    gap: 2px;
+    padding: 1px 5px 1px 3px;
+    font-size: 12px;
+  }
+  .arm .ups img {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* The stats take the place of the battle, except on tall screens with room for both. */
+.fight {
+  display: grid;
+  gap: 12px;
+}
+@media (max-width: 1179px), (max-height: 1199px) {
+  #end.stats .fight,
+  #end:not(.stats) .traitbox {
+    display: none;
+  }
+}
+
+@media (min-width: 1180px) and (min-height: 560px) {
+  #end {
+    padding-bottom: 30px;
+  }
+  #end .low {
+    width: 100%;
+    min-height: 0;
+  }
+  #sum,
+  .ebtn,
+  #askn {
+    grid-column: 2;
+  }
+  #end .low {
+    grid-template-columns: 1fr 400px 1fr;
+    grid-template-rows: 1fr auto auto auto;
+    align-items: end;
+    justify-items: stretch;
+    gap: 12px 24px;
+  }
+  #sum {
+    grid-row: 2;
+  }
+  #askn {
+    grid-row: 3;
+    justify-self: center;
+  }
+  #askn .gx {
+    display: none;
+  }
+  .ebtn {
+    grid-row: 4;
+  }
+  #who {
+    display: contents;
+  }
+  .side {
+    grid-row: 1/-1;
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    min-width: 0;
+  }
+  .side.l {
+    grid-column: 1;
+  }
+  .side.r {
+    grid-column: 3;
+    justify-content: end;
+  }
+  .side .hero {
+    flex: 0 1 640px;
+    min-width: 0;
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (min-width: 1180px) and (min-height: 1200px) {
+  #eswap {
+    display: none;
+  }
+}
+@media (min-width: 1180px) and (max-height: 939px) {
+  .hero {
+    padding: 13px;
+  }
+  .hero > div,
+  .hero.full > div {
+    --face: 72px;
+    --pic: 56px;
+    gap: 9px;
+  }
+  .loads {
+    gap: 9px;
+  }
+  .prey img {
+    width: 46px;
+  }
+  .pain span {
+    height: 48px;
+  }
+  .pain img {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (min-width: 1180px) and (max-height: 820px) {
+  #end {
+    padding-top: 14px;
+  }
+  #end h2 {
+    font-size: 66px;
+  }
+  #end .top {
+    gap: 5px;
+  }
+  .more {
+    display: none;
+  }
+  .side .hero {
+    max-height: calc(100vh - 215px);
+  }
+}
+/* three or four narrow panels: the monsters move over to the stats */
+@media (min-width: 1180px) and (max-width: 1899px) and (max-height: 1199px) {
+  #end:not(.stats) .many .foebox {
+    display: none;
+  }
+}
+/* low windows: the same for everybody */
+@media (min-width: 1180px) and (max-height: 720px) {
+  #end:not(.stats) .foebox {
+    display: none;
+  }
+}
+@media (max-width: 1179px), (max-height: 559px) {
+  #who.four {
+    grid-template-columns: 1fr 1fr;
+  }
+  .side {
+    display: contents;
+  }
+  .ebtn {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr);
+    width: 100%;
+    padding: 10px 12px 26px;
+    border-radius: 18px 18px 0 0;
+    background: color-mix(in srgb, var(--sky) 92%, #000);
+  }
+  .ebtn .gold {
+    min-height: 62px;
+    font-size: 28px;
+  }
+  .ebtn .gold.long {
+    font-size: 20px;
+  }
+  .ebtn .tile {
+    min-height: 62px;
+  }
+}
+/* low screens need the room for the heroes; the same totals are under "My stats" */
+@media (max-height: 739px) {
+  #tots {
+    display: none;
+  }
+}
+@media (max-height: 559px) {
+  #end h2 {
+    font-size: 34px;
+  }
+  #end {
+    gap: 8px;
+    padding-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #end *,
+  #end .top::before {
+    animation: none !important;
+  }
+}

@@ -3,7 +3,7 @@ import { acornsFor } from '../config/progress.js';
 import { RUN_TIME } from '../config/rules.js';
 import { MAX_TEAM } from './constants.js';
 import { setPitch, setYaw } from './controls.js';
-import { $, touch } from './dom.js';
+import { $, label, touch } from './dom.js';
 import {
   acorns,
   best,
@@ -303,7 +303,7 @@ export function finish(won) {
   endScreen(won, rec);
   $('hud').hidden = true;
   $('end').hidden = false;
-  $('again').textContent = Net.room ? 'Back to the lobby' : 'Back to the heroes';
+  label('again', Net.room ? 'Lobby' : 'Heroes');
   $('askn').hidden = !!nick || !me.pts;
   /* the button is not focused and sleeps for a moment: a jump or a tap meant for the game must not close this screen */ document.activeElement?.blur?.();
   $('again').disabled = true;

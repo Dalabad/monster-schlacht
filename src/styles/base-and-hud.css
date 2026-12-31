@@ -3,6 +3,10 @@
   --card: #175a6d;
   --ink: #f2fffc;
   --soft: #b9e2e2;
+  /* behind pictures of weapons and of upgrades, and what makes the pictures stand out there */
+  --plate: radial-gradient(circle at 50% 40%, #4b7f8d, #143a47 75%);
+  --plate-up: radial-gradient(circle at 50% 40%, #6573b8, #232c58 75%);
+  --lift: brightness(1.18) saturate(1.15) drop-shadow(0 0 1px #fff) drop-shadow(0 4px 3px #0009);
   --acc: #ffb79c;
   --accink: #3a1a1c;
   --p1: #ffd24a;
@@ -455,11 +459,6 @@ canvas {
     center/64% no-repeat !important;
   opacity: 0.8;
 }
-.arm small {
-  color: #8ff5dc;
-  font-weight: 700;
-  margin-left: -3px;
-}
 .art.better:after {
   content: '';
   position: absolute;
@@ -472,38 +471,6 @@ canvas {
   background: var(--r)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2530' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V5M5 11l7-7 7 7'/%3E%3C/svg%3E")
     center/66% no-repeat;
-}
-#slots {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 10px;
-  font-size: 14px;
-}
-#slots span {
-  display: flex;
-  gap: 4px;
-}
-#slots .gd {
-  display: inline;
-}
-#slots i {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--acc);
-}
-#slots button {
-  padding: 6px 14px;
-  min-height: 0;
-  background: #ffd24a;
-  color: #3a2408;
-}
-#slots button:disabled {
-  background: var(--card);
-  color: var(--soft);
-  cursor: default;
 }
 #lead {
   z-index: 9;
@@ -679,17 +646,6 @@ canvas {
   padding: 18px;
   text-align: center;
 }
-.ebtn {
-  display: flex;
-  gap: 10px;
-  flex-wrap: nowrap;
-  justify-content: center;
-}
-#end .ebtn button {
-  min-width: 0;
-  padding-inline: 18px;
-  white-space: nowrap;
-}
 #level {
   display: flex;
   align-items: center;
@@ -731,19 +687,8 @@ canvas {
   #mate b {
     font-size: 24px;
   }
-  #level,
-  #slots {
+  #level {
     margin-bottom: 5px;
-  }
-  #slots {
-    font-size: 13px;
-  }
-  #slots i {
-    width: 18px;
-    height: 18px;
-  }
-  #slots button {
-    padding: 2px 10px;
   }
   #level button {
     padding: 4px 14px;

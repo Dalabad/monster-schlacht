@@ -108,59 +108,6 @@ button.bn i {
     animation: none;
   }
 }
-/* the end of a run with three or four heroes: narrow cards next to each other, on upright tablets two by two */
-#who.many {
-  display: grid;
-  grid-template-columns: repeat(var(--k), minmax(0, 1fr));
-  align-items: stretch;
-  gap: 10px;
-}
-#who.many .hero {
-  grid-template-columns: 60px 1fr;
-  padding: 10px 11px;
-  gap: 4px 10px;
-}
-#who.many .face {
-  width: 60px;
-  height: 60px;
-}
-#who.many .num {
-  grid-column: 1/-1;
-}
-#who.many .kit ul {
-  grid-template-columns: 1fr;
-  font-size: 13px;
-  gap: 1px;
-}
-#who.many .kit li img {
-  width: 17px;
-  height: 17px;
-}
-@media (max-width: 860px) {
-  #who.many {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #who.many .kit ul {
-    grid-template-columns: 1fr 1fr;
-    gap: 1px 12px;
-    font-size: 12px;
-  }
-  #who.many .kit li {
-    gap: 4px;
-  }
-}
-@media (min-width: 1180px) and (min-height: 560px) {
-  #who.many {
-    grid-template-columns: 1fr 1fr 400px 1fr 1fr;
-    align-items: end;
-  }
-  #who.many .hero:nth-child(n + 3) {
-    grid-column: 4;
-  }
-  #who.many .hero:nth-child(4) {
-    grid-column: 5;
-  }
-}
 #rdy,
 .rit {
   display: contents;

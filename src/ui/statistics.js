@@ -1,7 +1,7 @@
 import { ENEMIES } from '../config/enemies.js';
 import { heroOf } from '../config/heroLooks.js';
 import { WEAPONS } from '../config/weapons.js';
-import { $ } from '../core/dom.js';
+import { $, label } from '../core/dom.js';
 import { hero, nick } from '../core/settings.js';
 import { Board } from '../net/Board.js';
 import { icon, photo } from '../render/icons.js';
@@ -13,17 +13,6 @@ export const short = (v) =>
     : v >= 1e4
       ? Math.round(v / 1e3) + 'k'
       : Math.round(v).toLocaleString('en');
-
-export function battle(p) {
-  const l = Object.entries(p.by || {})
-      .sort((a, b) => b[1][1] - a[1][1])
-      .slice(0, 5),
-    top = l[0]?.[1][1] || 1,
-    f = Object.entries(p.slain || {})
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6);
-  return `<div class="btl"><div class="bh"><b>Weapon</b><span>Kills</span><span>Damage</span></div>${l.map(([k, [n, v]]) => `<div class="bw"><i style="width:${(v / top) * 100}%"></i>${icon[k] ? `<img src="${icon[k]}" alt="">` : `<em style="background:${TALLY[k]?.[1] || '#fff'}"></em>`}<b>${WEAPONS[k]?.name || TALLY[k]?.[0]}</b><span>${n}</span><span>${short(v)}</span></div>`).join('') || '<p>No damage done.</p>'}<p class="sl">${f.map(([k, n]) => `<span><b>${n}</b> ${ENEMIES.find((e) => e.id === k)?.name}</span>`).join('')}</p><p class="tk">Damage taken: <b>${short(p.taken || 0)}</b></p></div>`;
-}
 
 /* the totals of all games as small tiles with pictures: below the logo and on the end screen */
 export function totTiles() {
@@ -114,6 +103,6 @@ export function initStatistics() {
   });
   $('eswap').onclick = () => {
     const on = $('end').classList.toggle('stats');
-    $('eswap').textContent = on ? 'Show the battle' : 'Show the stats';
+    label('eswap', on ? 'Battle' : 'Stats');
   };
 }
