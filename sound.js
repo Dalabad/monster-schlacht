@@ -23,6 +23,12 @@ const Sound = (() => {
     shotlog: o => { sample('w_log', { ...o, rate: .7, v: .55 * o.v }); sample('w_log', { ...o, at: .19, rate: .8, v: .25 * o.v }); sample('w_log', { ...o, at: .36, rate: .75, v: .16 * o.v }); },
     shotbees: o => { sample('w_throw', { ...o, rate: .65, v: .14 * o.v }); for (let i = 0; i < 4; i++) { const f = vary(205, .16); tone(f, { ...o, at: i * .035, type: 'sawtooth', wob: 5 + R() * 6, deep: .05, a: .08, d: .3, v: .012 * o.v, low: 900, pan: (o.pan || 0) + (R() - .5) * .5 }); } },
     shot: o => sample('w_throw', { ...o, v: .26 * o.v }),
+    shotwhip: o => { sample('w_throw', { ...o, rate: 1.35, v: .24 * o.v, vary: .12 }); sample('w_wood', { ...o, at: .07, rate: 1.7, v: .17 * o.v, vary: .12, cut: .09 }); },
+    shothammer: o => { sample('w_log', { ...o, rate: .8, v: .42 * o.v, low: 2600 }); sample('w_stone', { ...o, at: .02, rate: .75, v: .26 * o.v }); },
+    shotquill: o => { for (const at of [0, .035, .07]) sample('w_throw', { ...o, at, rate: 1.55, v: .11 * o.v, vary: .15 }); },
+    shottwig: o => { for (const at of [0, .16, .32]) sample('w_throw', { ...o, at, rate: 1.05 + at, v: (.24 - at * .4) * o.v, vary: .06 }); },
+    shotfrost: o => { sample('w_bubble', { ...o, rate: .55, v: .2 * o.v, low: 2600 }); sample('w_throw', { ...o, rate: .5, v: .2 * o.v, vary: .1, low: 3000 }); },
+    shotmine: o => { sample('w_wood', { ...o, rate: 1.25, v: .15 * o.v }); sample('click', { ...o, at: .06, v: .12 * o.v, rate: .8 }); },
     swing: o => { sample('slice', { ...o, rate: 1.25, v: .16 * o.v }); noise({ ...o, type: 'bandpass', f: 500, to: 1600, d: .18, v: .12 * o.v, a: .05, q: 2 }); },
     boomer: o => sample('w_cannon', { ...o, rate: .85, v: .3 * o.v, low: 3200 }),
     bang: o => { sample('w_blast', { ...o, rate: .9, v: .8 * o.v, low: 3800 }); sample('w_stone', { ...o, at: .16, rate: .9, v: .12 * o.v }); }, blast: o => boom({ ...o, v: o.v * 1.25 }, 1.4),
@@ -59,7 +65,7 @@ const Sound = (() => {
     win: o => { [[62, 66, 69], [67, 71, 74], [69, 73, 76], [74, 78, 81]].forEach((c, i) => c.forEach(m => tone(hz(m), { type: 'sawtooth', low: 1800, v: .07, at: i * .26, a: .02, hold: i === 3 ? 1.2 : .12, d: i === 3 ? 2 : .3, echo: .4 }))); chime([86, 90, 93, 98], { at: .8, v: .1, d: 1.6 }); for (const at of [0, .26, .52, .78]) sample('thud', { v: .7, at, rate: .6 }); }, lose: o => { [[62, 65, 69], [60, 63, 67], [58, 62, 65], [50, 57, 62]].forEach((c, i) => c.forEach(m => tone(hz(m - 12), { type: 'triangle', v: .13, at: i * .42, a: .04, hold: i === 3 ? 1 : .2, d: i === 3 ? 2.4 : .6, echo: .5 }))); sample('bell', { v: .3, rate: .5, at: 1.3, echo: .6 }); },
     roar: o => { for (const k of [1, 1.03, .5]) tone(95 * k, { type: 'sawtooth', to: 42, d: 1.6, a: .15, hold: .5, v: .2, low: 700, wob: 17, deep: .09, echo: .4 }); noise({ f: 800, to: 150, d: 1.8, a: .2, v: .35, echo: .4 }); sample('creak', { v: .7, rate: .4 }); }
   };
-  const GAP = { hit: .08, pop: .07, bark: .09, knock: .08, shotbow: .09, shotrock: .09, step: .1, gem: .03, crit: .08, shotbees: .12, swing: .12, over: .04, bang: .07, heal: .5 };
+  const GAP = { hit: .08, pop: .07, bark: .09, knock: .08, shotbow: .09, shotrock: .09, step: .1, gem: .03, crit: .08, shotbees: .12, shotwhip: .1, shothammer: .1, shotquill: .1, shottwig: .12, shotfrost: .15, shotmine: .12, swing: .12, over: .04, bang: .07, heal: .5 };
   const WEAPON = /^(shot|boomer|bang|zap|hit|crit|knock|bark|pop|swing)/;
   let gemN = 0, gemT = 0, lately = 0;
   /* at: { v, pan } from the game, how far away and on which side it happens */

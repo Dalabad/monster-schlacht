@@ -1,10 +1,12 @@
 // Numbers and content. Balance lives here.
 const RUN_TIME = 480, SPEED = 9; // seconds until the boss, metres per second
-const HERO_STATS = { fox: { w: 'bow', hp: 85, sp: 1.14, jump: 11 }, bear: { w: 'axe', hp: 150, sp: .9, jump: 11 }, otter: { w: 'rock', hp: 105, sp: 1.02, jump: 11 }, owl: { w: 'storm', hp: 85, sp: 1, jump: 12 }, hare: { w: 'spore', hp: 110, sp: 1.08, jump: 13.5 }, coon: { w: 'cannon', hp: 110, sp: .98, jump: 11 } };
-// What each hero can do from the start, in the units of the stat cards. It counts on top of the cards. off: percent off every purchase
-const HERO_BASE = { fox: { rate: 15 }, bear: { armor: 12 }, otter: { luck: 20 }, owl: { xp: 20 }, hare: { regen: 5 }, coon: { off: 20 } };
-const HERO_PERK = { fox: ['rate', 'Attacks 15% faster'], bear: ['armor', '12% armour'], otter: ['luck', '20% more luck'], owl: ['xp', '20% more XP, in co-op 10% for both'], hare: ['regen', 'Heals 0.5 health per second'], coon: ['coin', '20% off every purchase'] };
-const HERO_TEXT = { fox: 'Fastest runner', bear: 'Slow and very tough', otter: 'Not slowed by water', owl: 'Lightning against crowds', hare: 'Jumps highest, heals the partner', coon: 'Explosions and bargains' };
+const HERO_STATS = { fox: { w: 'bow', hp: 85, sp: 1.14, jump: 11 }, bear: { w: 'axe', hp: 150, sp: .9, jump: 11 }, otter: { w: 'rock', hp: 105, sp: 1.02, jump: 11, swims: 1 }, owl: { w: 'storm', hp: 85, sp: 1, jump: 12 }, hare: { w: 'spore', hp: 110, sp: 1.08, jump: 13.5 }, coon: { w: 'cannon', hp: 110, sp: .98, jump: 11 },
+  frog: { w: 'whip', hp: 95, sp: 1.05, jump: 13, swims: 1 }, badger: { w: 'hammer', hp: 140, sp: .93, jump: 11 }, hog: { w: 'quill', hp: 100, sp: 1.04, jump: 11 }, squirrel: { w: 'twig', hp: 90, sp: 1.02, jump: 12.5 }, penguin: { w: 'frost', hp: 125, sp: .95, jump: 11, swims: 1 }, mole: { w: 'mine', hp: 120, sp: .96, jump: 11 } }; // swims: not slowed by water
+// What each hero can do from the start, in the units of the stat cards. It counts on top of the cards. off: percent off every purchase, chill: how much slower monsters are within CHILL_RANGE metres
+const CHILL_RANGE = 7;
+const HERO_BASE = { fox: { rate: 15 }, bear: { armor: 12 }, otter: { luck: 20 }, owl: { xp: 20 }, hare: { regen: 5 }, coon: { off: 20 }, frog: { magnet: 60 }, badger: { dmg: 12 }, hog: { crit: 8 }, squirrel: { speed: 10 }, penguin: { chill: 20 }, mole: { area: 15 } };
+const HERO_PERK = { fox: ['rate', 'Attacks 15% faster'], bear: ['armor', '12% armour'], otter: ['luck', '20% more luck'], owl: ['xp', '20% more XP, in co-op 10% for both'], hare: ['regen', 'Heals 0.5 health per second'], coon: ['coin', '20% off every purchase'], frog: ['magnet', 'Collects from 60% further away'], badger: ['dmg', 'Hits 12% harder'], hog: ['crit', '8% more critical hits'], squirrel: ['speed', 'Runs 10% faster'], penguin: ['chill', 'Monsters nearby are 20% slower'], mole: ['area', '15% bigger blasts and circles'] };
+const HERO_TEXT = { fox: 'Fastest runner', bear: 'Slow and very tough', otter: 'Not slowed by water', owl: 'Lightning against crowds', hare: 'Jumps highest, heals the partner', coon: 'Explosions and bargains', frog: 'High jumps and a long reach', badger: 'Tough, and strong up close', hog: 'Quills in every direction', squirrel: 'Quick feet and good jumps', penguin: 'Keeps monsters at bay', mole: 'Leaves surprises behind' };
 const WEAPONS = {
   bow: { name: 'Acorn bow', text: 'Fast arrows that go through 2 enemies', more: '+1 arrow', cd: .48, d: 14, v: 26, s: .2, pierce: 2, c: '#ffd27a' },
   axe: { name: 'Splitter axes', text: 'Two axes circle you and cut what they touch', more: '+1 axe', cd: .3, d: 17 },
@@ -14,7 +16,13 @@ const WEAPONS = {
   bubble: { name: 'Bubble harpoon', text: 'Goes through 6 enemies and slows them', more: '+1 harpoon', cd: 1, d: 10, v: 15, s: .34, pierce: 6, slow: 1, c: '#8feaff' },
   storm: { name: 'Storm feather', text: 'Lightning that jumps to 4 enemies, full damage each', more: '+1 enemy hit', cd: 1.1, d: 14 },
   log: { name: 'Rolling log', text: 'Rolls through everything in its path', more: '+1 log', cd: 2.2, d: 24, v: 11, s: .6, pierce: 40, roll: 1, c: '#8a5238' },
-  bees: { name: 'Angry bees', text: 'Three bees that chase enemies', more: '+1 bee', cd: .95, d: 5, v: 13, s: .1, home: 1, multi: 3, c: '#ffc928' }
+  bees: { name: 'Angry bees', text: 'Three bees that chase enemies', more: '+1 bee', cd: .95, d: 5, v: 13, s: .1, home: 1, multi: 3, c: '#ffc928' },
+  whip: { name: 'Rope whip', text: 'Long lash that hits everything in a line', more: '+1 lash to another side', cd: .8, d: 12, reach: 8 },
+  hammer: { name: 'Forge hammer', text: 'Slams the ground and hurts everything around the impact', more: '+1 shock wave', cd: 1.2, d: 12, r: 2.6 },
+  quill: { name: 'Quill burst', text: 'Eight quills fly out in all directions', more: '+1 pair of quills', cd: 1.05, d: 13, v: 21, r: 9, multi: 8, pierce: 2 },
+  twig: { name: 'Boomerang', text: 'Cuts through everything on its way out and back', more: '+1 boomerang', cd: 1.15, d: 8.5, v: 19, s: .55 },
+  frost: { name: 'Frost horn', text: 'Icy breath in a wide cone that slows enemies', more: '+1 breath to another side', cd: 1, d: 12, r: 6.2, wide: .62 },
+  mine: { name: 'Fuse mines', text: 'Drops mines that explode when enemies come near', more: '+1 mine', cd: 1.35, d: 11, r: 2.6, max: 8 }
 };
 const STATS = { dmg: ['Damage'], rate: ['Attack speed'], area: ['Area'], multi: ['Extra projectile'], crit: ['Critical hits'], hp: ['Max health'], armor: ['Armour'], regen: ['Healing'], speed: ['Move speed'], magnet: ['Pickup range'], luck: ['Luck'], xp: ['XP gain'] };
 const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, area: 100 }, MAX_WEAPONS = 4;
@@ -28,6 +36,8 @@ const bossOf = (l, stage, more) => l[Math.min(stage, l.length - 1)] * more ** Ma
 // Weapon slots: every player starts with SLOTS and unlocks the rest for good with golden acorns, up to MAX_WEAPONS
 const PICKUP = 2; /* as far as a hero is tall, the same for all: metres around a hero from which crystals and drops fly to them */
 const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : 1));
+// Items page: with golden acorns a player buys places, and each place switches off one weapon or stat. It is then never offered to this player.
+const BAN_COST = [20, 40, 60, 90, 130, 180];
 // Hard mode: factors on the normal values, plus packs that hunt the heroes wherever they are
 const HARD = { hp: 1.3, dmg: 1.35, speed: 1.08, nest: 1.25, hearts: .55, guard: .8, guardFrom: 1, slam: 22, slamEvery: 4, hunt: 45, huntMin: 24, pack: 5, packGrow: 1.8 };
 const INK = '#241c2e', PI2 = Math.PI * 2, two = f => [-1, 1].flatMap(f), around = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * PI2, i)).flat();
@@ -107,7 +117,17 @@ const DUO_RANGE = 15, DUOS = [
   { a: 'log', b: 'cannon', name: 'Burning log', text: 'The log sets enemies on fire', do: 'burn', c: '#ff8a3c' },
   { a: 'log', b: 'rock', name: 'Avalanche', text: 'The log throws up bursts of stone', do: 'blast', c: '#c8ccd8' },
   { a: 'bees', b: 'spore', name: 'Poison bees', text: 'Stings poison enemies', do: 'burn', c: '#9fd66a' },
-  { a: 'bees', b: 'axe', name: 'Splinter bees', text: 'Stings burst', do: 'blast', c: '#ffc928' }
+  { a: 'bees', b: 'axe', name: 'Splinter bees', text: 'Stings burst', do: 'blast', c: '#ffc928' },
+  { a: 'whip', b: 'storm', name: 'Live wire', text: 'Lashes send lightning to 3 more enemies', do: 'chain', c: '#d8ccff' },
+  { a: 'whip', b: 'hammer', name: 'Red-hot rope', text: 'Lashes set enemies on fire', do: 'burn', c: '#ff8a3c' },
+  { a: 'hammer', b: 'frost', name: 'Ice breaker', text: 'Hammer hits burst', do: 'blast', c: '#b8f4ff' },
+  { a: 'quill', b: 'spore', name: 'Poison quills', text: 'Quills poison enemies', do: 'burn', c: '#9fd66a' },
+  { a: 'quill', b: 'frost', name: 'Icicles', text: 'Quills slow enemies and cut deeper', do: 'chill', c: '#b8f4ff' },
+  { a: 'twig', b: 'mine', name: 'Burning boomerang', text: 'The boomerang sets enemies on fire', do: 'burn', c: '#ff8a3c' },
+  { a: 'twig', b: 'bow', name: 'Splinter boomerang', text: 'Boomerang hits burst', do: 'blast', c: '#ffd27a' },
+  { a: 'frost', b: 'bubble', name: 'Ice bubbles', text: 'The icy breath cuts deeper', do: 'chill', c: '#8feaff' },
+  { a: 'mine', b: 'rock', name: 'Stone mines', text: 'Mines throw up bursts of stone', do: 'blast', c: '#c8ccd8' },
+  { a: 'mine', b: 'storm', name: 'Thunder mines', text: 'Mines send lightning to 3 more enemies', do: 'chain', c: '#b9a8ff' }
 ];
 // Team attack: kills near each other fill a shared bar, then both heroes press the key within `time` seconds
 const POWER = { near: 15, kill: .014, elite: .09, time: 2.2, r: 17 };
@@ -180,5 +200,6 @@ const ICONS = {
   magnet: [['b', '#e8505a', -.5, .1, 0, .36, 1, .36], ['b', '#e8505a', .5, .1, 0, .36, 1, .36], ['b', '#e8505a', 0, -.5, 0, 1.1, .4, .36], ['b', '#e6ecf2', -.5, .72, 0, .38, .32, .38], ['b', '#e6ecf2', .5, .72, 0, .38, .32, .38]],
   luck: [...[0, 1, 2, 3].map(i => ['s', '#4fd07a', Math.sin(i * 1.571 + .785) * .47, .2 + Math.cos(i * 1.571 + .785) * .47, 0, .42, .42, .14]), ['y', '#2f9a58', .1, -.6, -.05, .06, .9, .06, 0, 0, .2], ['s', '#d8ffe2', 0, .2, .12, .12, .12, .08]],
   xp: [['c', '#7dffe0', 0, .45, 0, .62, .9, .62], ['c', '#3fd0c0', 0, -.45, 0, .62, .9, .62, 3.1416], ['c', '#d8fff6', .72, .75, 0, .16, .34, .16]],
+  chill: [...[0, 1, 2].flatMap(i => [['b', i % 2 ? '#d8f6ff' : '#a8e4ff', 0, 0, i * .03, .17, 1.9, .16, 0, 0, i * 1.0472]]), ...[0, 1, 2, 3, 4, 5].flatMap(i => two(k => [['b', '#ffffff', Math.sin(i * 1.0472) * .62 + Math.cos(i * 1.0472) * k * .15, Math.cos(i * 1.0472) * .62 - Math.sin(i * 1.0472) * k * .15, .06, .12, .42, .13, 0, 0, -i * 1.0472 - k * .8]])), ['s', '#5fc4f0', 0, 0, .12, .24, .24, .16]],
   soup: [['s', '#c98a5a', 0, -.15, 0, .9, .55, .9], ['y', '#8a5238', 0, .16, 0, .95, .14, .95], ['y', '#ff9a4a', 0, .22, 0, .78, .08, .78], ['s', '#ffe08a', .25, .27, .2, .16, .05, .14], ['s', '#7fd45a', -.25, .27, .1, .14, .05, .12], ['y', '#e6ecf2', .6, .6, -.1, .05, 1, .05, 0, 0, -.6]]
 };

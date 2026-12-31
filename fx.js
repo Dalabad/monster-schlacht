@@ -37,6 +37,11 @@ const Fx = (() => {
     for (let i = 1; i < pts.length; i++) { arc(pts[i - 1], pts[i], Math.max(5, Math.min(12, Math.round(pts[i].distanceTo(pts[i - 1]) * 1.1))), .42, .045); const e = pts[i]; puff(e.x, e.y, e.z, { s: 2.2, e: .6, l: .2, c: '#cbbcff', k: 1, add: 1, a: .9 }); sparks(e.x, e.y, e.z, 4, '#e6deff', 5); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const m = new THREE.Mesh(g, lightMat); m.frustumCulled = false; m.renderOrder = 5; world.add(m); strikes.push({ m, t: .2 }); const f = pts[1] || pts[0]; flash(f.x, f.y + 1, f.z, '#b9a8ff', 2.4, .2);
   }
+  /* a lash: a bright ribbon through a list of points, thick at the hand and thin at the tip */
+  function lash(pts, color, w = .16) {
+    const p = [], c = [], k = rgb(color), D = V(0, 0, 0), S = V(0, 0, 0), n = pts.length - 1; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[i + 1]; D.copy(b).sub(a).normalize(); for (const u of [V(0, 1, 0), V(1, .2, 0)]) { S.crossVectors(D, u).normalize(); for (const [m, g] of [[1, .95], [3.2, .22]]) for (const [v, e, s] of [[a, i, 1], [b, i + 1, 1], [b, i + 1, -1], [a, i, 1], [b, i + 1, -1], [a, i, -1]]) { const q = w * m * (1 - e / n * .8), l = g * (.35 + .65 * e / n); p.push(v.x + S.x * s * q, v.y + S.y * s * q, v.z + S.z * s * q); c.push(k.r * l, k.g * l, k.b * l); } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const m = new THREE.Mesh(g, lightMat); m.frustumCulled = false; m.renderOrder = 5; world.add(m); strikes.push({ m, t: .17, calm: 1 });
+  }
   let lightMat;
   /* models: +z is forward */
   function models() {
@@ -47,6 +52,12 @@ const Fx = (() => {
     { const s = S(); s.loft([[-.8, .028, .028], [.35, .028, .028]], 'wood', M(0, 0, 0, Z)); s.loft([[.3, .05, .05], [.36, .05, .05]], 'gold', M(0, 0, 0, Z)); s.loft([[.34, .035, .035], [.5, .11, .03], [.78, .004, .004]], 'metal', M(0, 0, 0, Z)); for (const k of [-1, 1]) s.loft([[0, .03, .02], [.2, .004, .004]], 'metal', M(k * .06, 0, .5, -Z * .6, 0, k * .5)); out.harpoon = s.done(); }
     { const s = S(), a = M(0, 0, 0, 0, 0, Z); s.loft([[-1.05, .46, .46], [-.6, .5, .48], [0, .47, .5], [.55, .51, .49], [1.05, .46, .47]], 'wood', a); for (const k of [-1, 1]) { s.loft([[-.02, .42, .42], [.02, .42, .42]], 'white', M(k * 1.06, 0, 0, 0, 0, Z)); s.loft([[-.02, .29, .29], [.02, .29, .29]], 'leather', M(k * 1.07, 0, 0, 0, 0, Z)); s.loft([[-.02, .24, .24], [.02, .24, .24]], 'white', M(k * 1.08, 0, 0, 0, 0, Z)); } for (const [x, r] of [[-.5, .4], [.35, 2.4], [.7, 4.3]]) s.loft([[.4, .09, .09], [.68, .065, .065]], 'wood', M(x, 0, 0, r)); out.log = s.done(); }
     { const s = S(); s.ball(0, 0, .02, .13, .12, .13, 'leather'); for (const [z, r, c] of [[-.12, .135, 'gold'], [-.2, .13, 'black'], [-.28, .11, 'gold'], [-.35, .075, 'black']]) s.ball(0, -.01, z, r, r * .95, .07, c); s.ball(0, .01, .17, .095, .09, .08, 'black'); for (const k of [-1, 1]) { s.ball(k * .065, .03, .2, .035, .05, .04, 'glow'); s.ball(k * .2, .12, -.03, .17, .008, .075, 'white', [0, k * .35, k * .25]); s.loft([[0, .008, .008], [.12, .006, .006]], 'black', M(k * .04, .07, .2, .7, 0, -k * .3)); } s.loft([[0, .018, .018], [.1, .002, .002]], 'black', M(0, -.01, -.4, -Z)); out.bee = s.done(); }
+    { const s = S(); s.loft([[-.5, .05, .05], [-.05, .04, .04]], 'leather'); for (const y of [-.48, -.06]) s.loft([[y - .025, .062, .062], [y + .025, .062, .062]], 'gold'); for (let i = 0; i < 26; i++) { const a = i / 26 * 12.4, r = .3 + i * .006, x = Math.cos(a - Z) * r, y = .3 + Math.sin(a - Z) * r; s.loft([[-.05, .034, .034], [.05, .034, .034]], 'wood', M(x, y, (i % 13) * .004 + i * .004, 0, 0, a)); } out.whip = s.done(); }
+    { const s = S(); s.loft([[-.1, .045, .045], [1.1, .04, .04]], 'wood'); s.loft([[-.12, .055, .055], [.2, .052, .052]], 'leather'); s.box(0, 1.12, 0, .3, .34, .78, 'metal'); for (const k of [-1, 1]) { s.box(0, 1.12, k * .34, .36, .4, .12, 'metal'); s.box(0, 1.12, k * .22, .33, .37, .05, 'gold'); } out.hammer = s.done(); }
+    { const s = S(); s.loft([[-.34, .02, .02], [-.2, .045, .045], [.05, .042, .042]], 'leather', M(0, 0, 0, Z)); s.loft([[.04, .042, .042], [.3, .024, .024], [.48, .002, .002]], 'white', M(0, 0, 0, Z)); out.quill = s.done(); }
+    { const s = S(); for (const k of [-1, 1]) { s.loft([[0, .1, .035], [.35, .085, .03], [.62, .06, .02], [.68, .01, .01]], 'wood', M(0, 0, -.16, Z, 0, k * .95)); s.loft([[.42, .092, .04], [.5, .085, .036]], 'gold', M(0, 0, -.16, Z, 0, k * .95)); } s.ball(0, 0, -.16, .11, .045, .11, 'leather'); out.twig = s.done(); }
+    { const s = S(); s.loft([[-.55, .025, .025, .2], [-.35, .05, .05, .06], [-.05, .095, .095, 0], [.25, .16, .16, -.05], [.45, .24, .24, -.13]], 'white', M(0, 0, 0, Z)); for (const [y, r, z] of [[-.34, .062, .055], [.0, .118, 0], [.43, .245, -.125]]) s.loft([[y - .025, r, r, z], [y + .025, r, r, z]], 'gold', M(0, 0, 0, Z)); s.loft([[.445, .2, .2, -.13], [.46, .2, .2, -.13]], 'black', M(0, 0, 0, Z)); out.frost = s.done(); }
+    { const s = S(); s.loft([[0, .34, .34], [.1, .36, .36], [.2, .24, .24], [.26, .02, .02]], 'black'); s.loft([[.02, .375, .375], [.08, .375, .375]], 'gold'); for (let i = 0; i < 6; i++) { const a = i * 1.047; s.ball(Math.sin(a) * .28, .17, Math.cos(a) * .28, .045, .045, .045, 'metal'); } s.loft([[.22, .02, .02], [.4, .016, .016, .05]], 'white'); s.ball(0, .42, .055, .055, .06, .055, 'glow'); out.mine = s.done(); }
     return out;
   }
   const wpool = {};
@@ -55,7 +66,7 @@ const Fx = (() => {
   let bubMat, arcGeo, arcMat; const arcs = [];
   function arc() { const m = arcs.pop() || new THREE.Mesh(arcGeo, arcMat); m.renderOrder = 4; world.add(m); return m; } const dropArc = m => { if (m?.parent) { world.remove(m); arcs.push(m); } };
   return {
-    puff, many, any, sparks, dust, explode, lightning, flash, prop, drop, arc, dropArc, get waveMap() { return wave; }, sets,
+    puff, many, any, sparks, dust, explode, lightning, lash, flash, prop, drop, arc, dropArc, get waveMap() { return wave; }, sets,
     init(w, low) {
       world = w; rich = low ? .5 : 1; const t = atlasTex(); sets = [system(t, false), system(t, true)]; for (let i = 0; i < (low ? 1 : 2); i++) { const o = new THREE.PointLight('#ffffff', 0, 16, 1.6); world.add(o); lights.push({ o, t: 0, T: 1, p: 0 }); }
       wmat = realMat(HEROES[0]); wmat.metalness = 1; wmat.metalnessMap = wmat.roughnessMap; wgeo = models(); wgeo.bubble = new THREE.SphereGeometry(1, 22, 14); wpool.rock = [stone(1)];
@@ -68,7 +79,7 @@ const Fx = (() => {
     size(h, ratio) { H.value = h * ratio * .9; },
     step(dt, now) {
       bubMat.uniforms.t.value = now; for (const q of lights) { q.t = Math.max(0, q.t - dt); q.o.intensity = q.p * q.t / q.T; } for (const d of decals) if (d.t > 0) { d.t -= dt; d.m.material.opacity = Math.min(1, d.t); d.m.visible = d.t > 0; }
-      strikes = strikes.filter(s => { s.t -= dt; s.m.visible = s.t > .13 || s.t < .1; if (s.t <= 0) { world.remove(s.m); s.m.geometry.dispose(); return false; } return true; });
+      strikes = strikes.filter(s => { s.t -= dt; s.m.visible = s.calm || s.t > .13 || s.t < .1; if (s.t <= 0) { world.remove(s.m); s.m.geometry.dispose(); return false; } return true; });
       for (const S of sets) { let n = 0; S.l = S.l.filter(p => { p.l -= dt; if (p.l <= 0) return false; const k = 1 - Math.min(1, dt * p.d), u = 1 - p.l / p.L; p.vx *= k; p.vz *= k; p.vy = p.vy * k - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.w * dt; S.pos[n * 3] = p.x; S.pos[n * 3 + 1] = p.y; S.pos[n * 3 + 2] = p.z; S.col4[n * 4] = p.c.r + (p.c2.r - p.c.r) * u; S.col4[n * 4 + 1] = p.c.g + (p.c2.g - p.c.g) * u; S.col4[n * 4 + 2] = p.c.b + (p.c2.b - p.c.b) * u; S.col4[n * 4 + 3] = p.a * Math.min(1, (1 - u) * 1.8) * Math.min(1, u * 12 + .3); S.dat[n * 3] = p.s + (p.e - p.s) * Math.sqrt(u); S.dat[n * 3 + 1] = p.r; S.dat[n * 3 + 2] = p.k; n++; return true; }); S.g.setDrawRange(0, n); for (const a of ['position', 'col4', 'dat']) S.g.attributes[a].needsUpdate = true; }
     },
     clear() { for (const S of sets) { S.l = []; S.g.setDrawRange(0, 0); } for (const d of decals) { d.t = 0; d.m.visible = false; } for (const s of strikes) { world.remove(s.m); s.m.geometry.dispose(); } strikes = []; for (const q of lights) { q.t = 0; q.o.intensity = 0; } }
