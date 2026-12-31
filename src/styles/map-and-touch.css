@@ -174,38 +174,6 @@
     opacity: 0;
   }
 }
-.nutbox {
-  border: 2px solid #ffd24a !important;
-  background: #3a2408 !important;
-  color: #ffe9ac;
-  min-width: 230px;
-}
-.nutbox .nut {
-  width: 30px;
-  height: 33px;
-}
-.nutbox p {
-  margin: 0;
-  font-weight: 700;
-}
-.nutbox p b {
-  font-size: 30px;
-  color: #ffd24a;
-}
-.nb {
-  width: 100%;
-  height: 12px;
-  border-radius: 6px;
-  background: #0008;
-  overflow: hidden;
-}
-.nb i {
-  display: block;
-  height: 100%;
-  background: #ffd24a;
-  width: var(--b);
-  animation: nbar 1.4s 0.5s backwards;
-}
 @keyframes nbar {
   from {
     width: var(--a);
@@ -390,44 +358,6 @@
 @media (max-height: 480px) {
   #need {
     top: 86px;
-  }
-}
-#sum {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  display: grid;
-}
-#sum .nutbox {
-  grid-column: 1/-1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px 10px;
-  align-items: center;
-  text-align: left;
-}
-.nutbox p b {
-  font-size: 26px !important;
-  display: inline !important;
-}
-.nutbox p small {
-  display: inline !important;
-}
-.nutbox .nb,
-.nutbox > small {
-  grid-column: 1/-1;
-}
-#sum > div {
-  min-width: 0;
-}
-@media (min-width: 1000px) and (min-height: 481px) {
-  #sum {
-    width: 356px;
-  }
-  #sum > div {
-    padding: 8px 8px;
-  }
-  #sum b {
-    font-size: 28px;
   }
 }
 @media (max-height: 480px) {
@@ -887,25 +817,12 @@ body:not(.touch):has(#use:not([hidden])) #msg {
     font-size: 12px;
   }
 }
-.btl {
-  display: grid;
-  gap: 3px;
-  font-size: 14px;
-  line-height: 1.25;
-  text-align: left;
-}
-.bh,
 .bw {
   display: grid;
   grid-template-columns: 1fr 48px 62px;
   gap: 6px;
   align-items: center;
 }
-.bh {
-  font-size: 12px;
-  color: var(--soft);
-}
-.bh span,
 .bw span {
   text-align: right;
 }
@@ -939,53 +856,14 @@ body:not(.touch):has(#use:not([hidden])) #msg {
   border-radius: 50%;
   justify-self: center;
 }
-.btl p {
-  margin: 0;
-}
-.sl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px 10px;
-  font-size: 13px;
-}
-.tk {
-  font-size: 13px;
-  color: var(--soft);
-}
-#end.stats .btl {
-  display: none;
-}
-#end:not(.stats) .kit ul {
-  display: none;
-}
-#tots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 7px;
-  margin-top: 6px;
-}
 /* low screens need the room for the heroes; the same numbers are under "My stats" */
-@media (max-height: 739px) {
-  #tots {
-    display: none;
-  }
-}
 @media (max-height: 480px) {
-  .btl {
-    font-size: 12px;
-    gap: 1px;
-  }
   .bw {
     padding: 0 4px;
   }
   .bw img {
     width: 16px;
     height: 16px;
-  }
-  .sl,
-  .tk {
-    font-size: 11px;
   }
 }
 #stash {

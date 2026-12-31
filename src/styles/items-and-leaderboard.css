@@ -26,17 +26,22 @@
   height: 124px;
   margin: 0 -10px;
   clip-path: none;
-  background: radial-gradient(
-    circle at 50% 50%,
-    color-mix(in srgb, var(--r) 75%, #fff) 0,
-    var(--r) 22%,
-    var(--rb) 72%
-  );
+  background: var(--plate);
 }
 .it .em img {
   width: 112px;
   height: 112px;
-  filter: drop-shadow(0 5px 4px #0009);
+  filter: var(--lift);
+}
+/* weapons on teal, upgrades on indigo, each with a matching rim */
+.itg.rw {
+  --r: #7fc4d2;
+}
+.itg.r1 {
+  --r: #9aa8f0;
+}
+.itg.r1 .em {
+  background: var(--plate-up);
 }
 .it .ix {
   gap: 3px;
@@ -545,64 +550,5 @@
 @media (max-width: 620px), (max-height: 700px) {
   #lead .pcode {
     display: none;
-  }
-}
-/* four buttons on the end screen: two by two on phones and between the hero cards, always in reach on low screens */
-#end .ebtn button {
-  line-height: 1.1;
-}
-@media (max-width: 620px) {
-  #end .ebtn {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-  }
-  #end .ebtn button {
-    padding-inline: 8px;
-    white-space: normal;
-  }
-}
-@media (min-width: 1180px) and (min-height: 560px) {
-  #end .ebtn {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: min(400px, calc(100% - 860px));
-    min-width: 300px;
-  }
-  #end .ebtn button {
-    padding: 4px 8px;
-    height: 48px;
-    min-height: 0;
-    white-space: normal;
-    font-size: 16px;
-  }
-  #sum {
-    bottom: 122px;
-  }
-  #askn {
-    bottom: 118px;
-  }
-  #end:has(#askn:not([hidden])) #sum {
-    bottom: 170px;
-  }
-}
-@media (max-width: 1179px), (max-height: 559px) {
-  #end {
-    padding-bottom: 0;
-  }
-  #end .ebtn {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    padding: 6px 0 20px;
-    background: #1d0f2ee6;
-  }
-}
-@media (max-height: 500px) {
-  #end .ebtn button {
-    min-height: 40px;
-    padding-block: 4px;
   }
 }

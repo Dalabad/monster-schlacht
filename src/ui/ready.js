@@ -1,6 +1,6 @@
 import { heroOf } from '../config/heroLooks.js';
 import { MAX_TEAM } from '../core/constants.js';
-import { $ } from '../core/dom.js';
+import { $, label } from '../core/dom.js';
 import { easy, hard, hero, nick } from '../core/settings.js';
 import { Board } from '../net/Board.js';
 import { Net } from '../net/Net.js';
@@ -75,12 +75,13 @@ export function drawReady() {
     b.hidden = !q;
     if (q) badge(e, q.ready, !q.lobby ? 'In a match' : q.ready ? 'Ready' : 'Not ready');
   });
-  $('pl').hidden = !L.length || Net.role !== 'host';
-  /* alone there is nobody to wait for, only a code to give away */ $('cl').hidden =
-    L.length >= MAX_TEAM - 1 || Net.role !== 'host' || !Net.api.direct;
+  /* Everybody sees the same lobby. Only the host can press Play and change the difficulty. */
+  const host = Net.role === 'host';
+  $('pl').hidden = !L.length;
+  $('cl').hidden = L.length >= MAX_TEAM - 1 || !Net.api.direct;
   const b = $('pl');
-  b.disabled = !go || wantPlay;
-  b.textContent = wantPlay ? 'Starting…' : 'Play';
+  b.disabled = !host || !go || wantPlay;
+  label('pl', wantPlay ? 'Starting…' : 'Play');
 }
 
 export let lob = null,

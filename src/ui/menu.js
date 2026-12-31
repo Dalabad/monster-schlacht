@@ -33,7 +33,7 @@ import { world } from '../render/scene.js';
 import { cleanTot, setTot, tot } from '../systems/tally.js';
 import { drawTop } from './leaderboard.js';
 import { lobby } from './lobby.js';
-import { lobbySend, mateReady, setReady } from './ready.js';
+import { hostLvl, lobbySend, mateReady, setReady } from './ready.js';
 import { totTiles } from './statistics.js';
 
 /* ---------- menu ---------- */
@@ -165,15 +165,23 @@ export function drawMenu() {
   $('about').innerHTML =
     `<div class="hw"><h2>${h.name} <small>${h.role}</small></h2><p>${HERO_TEXT[hero]}.</p><div class="hbs">${bar('Health', q.hp, 85, 150, q.hp)}${bar('Speed', q.sp, 0.9, 1.14, Math.round(q.sp * 100) + '%')}${bar('Jump', q.jump ** 2, 121, 182, (q.jump ** 2 / 52).toFixed(1) + ' m')}</div></div><div class="hc rw"><span class="em"><img src="${icon[q.w]}" alt=""></span><p><small>Starting weapon</small><b>${w.name}</b><span>${w.text}</span></p></div><div class="hc r3"><span class="em">${icon[pk] ? `<img src="${icon[pk]}" alt="">` : '<i class="cn"></i>'}</span><p><small>Special strength</small><b>${pt}</b></p></div>`;
   drawSlots();
-  const guest = Net.role === 'guest';
-  $('level').hidden = guest;
-  for (const b of $('level').querySelectorAll('button'))
-    b.setAttribute('aria-pressed', b.dataset.l === (hard ? 'hard' : easy ? 'easy' : 'normal'));
-  $('lt').textContent = hard
-    ? 'Stronger, faster monsters and packs that hunt you.'
-    : easy
-      ? 'Half as many monsters, weaker hits. Fewer golden acorns.'
-      : 'A fair fight for a first run.';
+  drawLevel();
+}
+
+/* The difficulty. In a lobby everybody sees the choice of the host, but only the host can change it. */
+export function drawLevel() {
+  const guest = Net.role === 'guest',
+    now = guest ? ['', 'normal', 'hard', 'easy'][hostLvl] : hard ? 'hard' : easy ? 'easy' : 'normal';
+  for (const b of $('level').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', b.dataset.l === now);
+    b.disabled = guest;
+  }
+  $('lt').textContent =
+    {
+      hard: 'Stronger, faster monsters and packs that hunt you.',
+      easy: 'Half as many monsters, weaker hits. Fewer golden acorns.',
+      normal: 'A fair fight for a first run.',
+    }[now] + (guest ? ' The host chooses.' : '');
 }
 
 const slotRow = () =>

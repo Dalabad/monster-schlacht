@@ -1,6 +1,6 @@
 import { snd, wakeSound } from '../audio/playback.js';
 import { grab } from '../core/controls.js';
-import { $ } from '../core/dom.js';
+import { $, label } from '../core/dom.js';
 import { personName } from '../core/format.js';
 import { begin } from '../core/run.js';
 import { G } from '../core/state.js';
@@ -51,7 +51,8 @@ export function replayText() {
     t =
       wait.length === 1 && mates().length === 1 ? `Waiting for ${name(wait[0])}…` : 'Waiting for the others…';
   } else if (yes.length) t = `Play again: ${listOf(yes.map(name))} ${yes.length > 1 ? 'are' : 'is'} ready`;
-  if (b.textContent !== t) b.textContent = t;
+  label('replay', t);
+  b.classList.toggle('long', t.length > 14);
   if (b.disabled !== off) b.disabled = off;
 }
 

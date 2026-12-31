@@ -25,7 +25,7 @@ import { heal } from '../systems/health.js';
 import { blowNest } from '../systems/kills.js';
 import { startMagnet } from '../systems/placeStep.js';
 import { warn } from '../systems/strikes.js';
-import { readTally } from '../systems/tally.js';
+import { painOf, readTally } from '../systems/tally.js';
 import { mates } from '../systems/team.js';
 import { readPower } from '../systems/teamAttack.js';
 import { mateOf, readTeam } from '../systems/teamDraft.js';
@@ -296,6 +296,7 @@ export function sync(dt) {
           p.slain || {},
           Math.round(p.dealt || 0),
           Math.round(p.taken || 0),
+          painOf(p),
         ])
       : null;
     out.ak = G.ask ? [G.ask.v, +Math.max(0, G.ask.l).toFixed(2)] : null;

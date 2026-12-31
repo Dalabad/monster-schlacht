@@ -17,6 +17,35 @@
     />
   </head>
   <body>
+    <!-- icons for buttons, used with <use href="#i-…"> -->
+    <svg hidden>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M7 4.500v15l12.500-7.500z" fill="currentColor" />
+      </symbol>
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5" />
+      </symbol>
+      <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11" /></symbol>
+      <symbol id="i-cup" viewBox="0 0 24 24">
+        <path
+          d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.500c0 3.500 1.500 5 3.800 5M17 6h3.500c0 3.500-1.500 5-3.800 5M12 15v4M8 20h8"
+        />
+      </symbol>
+      <symbol id="i-one" viewBox="0 0 24 24">
+        <circle cx="12" cy="7.500" r="3.800" />
+        <path d="M4.500 20.500c0-4.500 3-7 7.500-7s7.500 2.500 7.500 7" />
+      </symbol>
+      <symbol id="i-bot" viewBox="0 0 24 24">
+        <rect x="4.500" y="8" width="15" height="11.500" rx="3" />
+        <path d="M12 8V4.500M9 13v1.500M15 13v1.500M2 12.500v3M22 12.500v3" />
+        <circle cx="12" cy="3.500" r="1" />
+      </symbol>
+      <symbol id="i-friends" viewBox="0 0 24 24">
+        <circle cx="8.500" cy="8.500" r="3.200" />
+        <circle cx="16.500" cy="8.500" r="3.200" />
+        <path d="M2.500 19.500c0-4 2.300-6 6-6s6 2 6 6M17 13.500c3 .2 4.700 2.200 4.700 6" />
+      </symbol>
+    </svg>
     <canvas id="c" tabindex="0" aria-label="Game view"></canvas><canvas id="fx" aria-hidden="true"></canvas>
     <div id="hurt" aria-hidden="true"></div>
     <div id="hud" hidden>
@@ -166,10 +195,14 @@
           </div>
           <p id="lt"></p>
         </div>
-        <div class="row" id="modes">
-          <button class="go" data-m="bot"><span class="gx">With </span>computer partner</button
-          ><button class="alt" data-m="solo">Alone</button
-          ><button class="alt" data-m="online">Online<span class="gx"> with friends</span></button>
+        <div id="modes">
+          <button class="gold" data-m="bot">
+            <svg aria-hidden="true"><use href="#i-bot" /></svg><span>With computer</span></button
+          ><button class="tile" data-m="solo">
+            <svg aria-hidden="true"><use href="#i-one" /></svg><span>Alone</span></button
+          ><button class="tile" data-m="online">
+            <svg aria-hidden="true"><use href="#i-friends" /></svg><span>Online with friends</span>
+          </button>
         </div>
         <div id="online" hidden></div>
       </div>
@@ -276,9 +309,18 @@
           ><button class="alt">Save name</button>
         </form>
         <div class="ebtn">
-          <button class="go" id="replay">Play again</button
-          ><button class="alt" id="again">Back to the heroes</button
-          ><button class="alt" id="eswap">Show the stats</button><button class="alt lead">Leaderboard</button>
+          <button class="gold" id="replay">
+            <svg aria-hidden="true"><use href="#i-play" /></svg><span>Play again</span>
+          </button>
+          <div>
+            <button class="tile" id="again">
+              <svg aria-hidden="true"><use href="#i-home" /></svg><span>Heroes</span></button
+            ><button class="tile" id="eswap">
+              <svg aria-hidden="true"><use href="#i-stats" /></svg><span>Stats</span></button
+            ><button class="tile lead">
+              <svg aria-hidden="true"><use href="#i-cup" /></svg><span>Leaderboard</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

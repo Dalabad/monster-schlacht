@@ -14,9 +14,6 @@
   display: grid;
   gap: 12px;
 }
-#modes button:first-letter {
-  text-transform: uppercase;
-}
 #setup {
   display: flex;
   flex-wrap: wrap;
@@ -248,20 +245,6 @@
 #level button[aria-pressed='true'] {
   background: #1f7084;
   border-color: #ffd24a;
-}
-#modes .go {
-  box-shadow: 0 5px 0 #b96f55;
-}
-#modes .alt {
-  box-shadow: 0 5px 0 #0a1f29;
-}
-#modes button {
-  font-size: 17px;
-  border-radius: 14px;
-}
-#modes button:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #0a1f29;
 }
 .lb,
 .ob {
@@ -869,9 +852,6 @@ button.bn {
     width: 30px;
     height: 30px;
   }
-  #modes button {
-    font-size: 15px;
-  }
   .lb {
     padding: 12px 12px 14px;
     border-radius: 20px;
@@ -1042,9 +1022,6 @@ button.bn {
   }
   #lt {
     font-size: 12px;
-  }
-  #modes button {
-    min-height: 42px;
   }
   .lb {
     padding: 10px 16px;
