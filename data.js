@@ -132,7 +132,7 @@ const DUO_RANGE = 15, DUOS = [
   { a: 'mine', b: 'storm', name: 'Thunder mines', text: 'Mines send lightning to 3 more enemies', do: 'chain', c: '#b9a8ff' }
 ];
 // Team attack: kills near each other fill a shared bar, then both heroes press the key within `time` seconds
-const POWER = { near: 15, kill: .014, elite: .09, time: 2.2, r: 17 };
+const POWER = { near: 15, kill: .014, elite: .09, time: 8 /* seconds the partner has to answer */, r: 17 };
 // The giant acorn: one hero carries it to a shrine and cannot fight, the other protects them. Both get a choice of legendary cards.
 const CARRY = { first: 70, again: 100, speed: .62, min: 45, max: 80, reach: 4.6, pack: 7 }, SHIELD = 15; // SHIELD: seconds at a trader without being hurt, online
 const WHY = ['Level up', 'Shrine blessing', 'Golden chest', 'Giant acorn'];

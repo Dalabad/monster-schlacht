@@ -228,7 +228,14 @@ function setLevel(n) {
 }
 const gfxLevel = () => setLevel(gfx ? gfx - 1 : level);
 function pace(f) { if (calmN > 0) { calmN--; return; } if (gfx) return; slowN = f > .0200 ? slowN + 1 : 0; if (slowN < 2) return; if (level < 3) setLevel(level + 1); else if (f > .027 && ratio > .5) { ratio = Math.max(.5, ratio * .85); slowN = 0; fit(); } }
-function fit() { vw = innerWidth || 1; vh = innerHeight || 1; ren.setPixelRatio(ratio); ren.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); { const n = Math.round(clamp(($('mini').clientWidth || 200) * Math.min(devicePixelRatio || 1, 1.5), 140, 340)); if ($('mini').width !== n) $('mini').width = $('mini').height = n; } Fx.size(vh, ratio); FX.width = vw; FX.height = vh; }
+/* how far the display of a match moves from the edge to the center, 0 to 1. It belongs to the screen, so each device keeps its own. The parts always keep the room they need, so a phone can move them less. */
+const EDGE_KEY = KEY + '-edge'; let edge = 0; try { edge = clamp(+localStorage.getItem(EDGE_KEY) || 0, 0, 1); } catch (e) {}
+function placeHud() {
+  const low = vh < 481, W = touch ? low ? 820 : 370 : 980, H = touch ? low ? 340 : 640 : 600, mx = clamp((vw - W) / 2, 0, vw * .32), my = clamp((vh - H) / 2, 0, vh * .22), s = document.documentElement.style;
+  s.setProperty('--ix', Math.round(mx * edge) + 'px'); s.setProperty('--iy', Math.round(my * edge) + 'px'); document.body.classList.toggle('inset', edge > 0);
+  for (const l of document.querySelectorAll('.edge')) { l.hidden = mx < 16 && my < 16; const i = l.querySelector('input'); if (+i.value !== Math.round(edge * 100)) i.value = Math.round(edge * 100); }
+}
+function fit() { vw = innerWidth || 1; vh = innerHeight || 1; placeHud(); ren.setPixelRatio(ratio); ren.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); { const n = Math.round(clamp(($('mini').clientWidth || 200) * Math.min(devicePixelRatio || 1, 1.5), 140, 340)); if ($('mini').width !== n) $('mini').width = $('mini').height = n; } Fx.size(vh, ratio); FX.width = vw; FX.height = vh; }
 
 /* ---------- players ---------- */
 /* XP boosts belong to the team: every crystal gets the boosts of both heroes, whoever collects it. For that, each boost is half as big with two players. */
@@ -425,7 +432,9 @@ function readPower(o, m) {
   const w = o.pw, q = o.nu; if (Array.isArray(w)) { G.pow = num(w[0], 0, 1); G.powAt = [num(w[2], -200, 200), num(w[3], -200, 200)]; G.powN = num(w[1], 0, 1e5); m.powT = w[4] ? 1 : 0; me.powT = w[5] ? 1 : Math.max(0, me.powT || 0); }
   if (Array.isArray(q)) { G.nutN = num(q[0], 0, 1e4); G.nutAt2 = [num(q[1], -200, 200), num(q[2], -200, 200)]; if (q.length > 7) { const id = num(q[3], 0, 1e4), x = num(q[4], -200, 200), z = num(q[5], -200, 200); if (G.nut?.id !== id) G.nut = { id, x, z, tell: 1 }; Object.assign(G.nut, { tx: x, tz: z, by: Math.floor(num(q[6], -1, 1, -1)), to: Math.floor(num(q[7], 0, map.places.shrine.length - 1)) }); } else G.nut = null; }
 }
-function pressPower() { me.powT = POWER.time; snd('tick'); if (G.mode === 'guest') G.pressed = (G.pressed || 0) + 1; else if (mateOf()?.kind === 'bot') mateOf().powT = POWER.time; }
+/* the partner pressed E for the team attack and waits for this player */
+const called = () => { const m = mateOf(); return !!m && m.kind === 'net' && G.pow >= 1 && m.powT > 0 && !(me.powT > 0) && up(me) && up(m); };
+function pressPower() { const m = mateOf(); if (m?.kind === 'net' && !called()) say(`${heroOf(m.id).name} gets your call. Stand close together.`); me.powT = POWER.time; snd('tick'); if (G.mode === 'guest') G.pressed = (G.pressed || 0) + 1; else if (mateOf()?.kind === 'bot') mateOf().powT = POWER.time; }
 function powerStep(dt) {
   const [a, b] = G.players; if (!b) return; for (const p of G.players) if (p.powT > 0 && !(G.mode === 'guest' && p !== me)) p.powT -= dt;
   if (G.pow >= 1 && !G.powTold) { G.powTold = 1; say('Team attack ready. Stand close and press E together.'); snd('horn'); }
@@ -447,14 +456,21 @@ let nutMesh = null, nutBeam = null; function nutStep(dt) {
   }
   if (G.nutN !== G.nutSeen) { G.nutSeen = G.nutN; const [x, z] = G.nutAt2 || [me.x, me.z], y = map.ground(x, z) ?? me.y; say('The giant acorn is home. Legendary cards for both of you!'); ring(x, z, 9, '#ffd24a', .8); Fx.flash(x, y + 2, z, '#ffd86a', 4, .5); Fx.many(70, () => Fx.puff(x, y + 1, z, { v: [Fx.any(5), 5 + R() * 8, Fx.any(5)], s: .5, e: .1, l: 1 + R() * .6, c: '#ffd86a', k: 1, add: 1, g: 9 })); snd('royal'); }
   const q = G.nut; if (!nutMesh) { nutMesh = new THREE.Mesh(foeGeo([['s', '#f0b429', 0, .62, 0, .6, .72, .6], ['c', '#ffd24a', 0, .05, 0, .22, .34, .22, Math.PI], ['s', '#8a5a2c', 0, 1.08, 0, .68, .3, .68], ['s', '#6e4522', 0, 1.24, 0, .48, .2, .48], ['y', '#5c3820', .04, 1.5, 0, .07, .3, .07, 0, 0, -.2], ['s', '#fff0b8', -.26, .82, .42, .12, .2, .08]]), placeMat); nutMesh.castShadow = true; world.add(nutMesh); nutBeam = new THREE.Mesh(new THREE.CylinderGeometry(.5, .8, 40, 10, 1, true).translate(0, 20, 0), new THREE.MeshBasicMaterial({ color: '#ffd24a', transparent: true, opacity: .32, depthWrite: false, fog: false, side: THREE.DoubleSide })); world.add(nutBeam); }
-  nutMesh.visible = nutBeam.visible = !!q; if (!q) return; if (q.tell) { q.tell = 0; say('A giant acorn has fallen. Carry it to the shrine together!'); snd('nut'); }
+  nutMesh.visible = nutBeam.visible = !!q; if (!q) return; if (q.tell) { q.tell = 0; say('A giant acorn has fallen. Whoever carries it to the shrine cannot attack, so the other one protects them.'); msgT = 6; snd('nut'); }
   const p = G.players[q.by], o = S[q.to]; if (p) { q.x = p.x; q.z = p.z; } else if (q.tx !== undefined) { q.x = q.tx; q.z = q.tz; } const gy = map.ground(q.x, q.z) ?? 0; nutMesh.position.set(q.x, p ? p.y + 2.15 + (p.mv ? Math.abs(Math.sin(now * 9)) * .12 : 0) : gy + .1 + (calm ? 0 : Math.abs(Math.sin(now * 2.5)) * .25), q.z); nutMesh.rotation.y = p ? p.dir : now * .8; nutMesh.scale.setScalar(p ? 1 : 1.5);
   if (p) nutBeam.position.set(o.x, o.t.y, o.z); else nutBeam.position.set(q.x, gy, q.z); Fx.many(dt * 10, () => Fx.puff(q.x + Fx.any(.8), nutMesh.position.y + R() * 1.4, q.z + Fx.any(.8), { v: [0, .5, 0], s: .1, e: .4, l: .6, c: '#fff3b8', c2: '#ffc93d', k: 1, add: 1 }));
 }
 /* names over the acorn and its shrine; at the edge of the screen when they are out of view */
+/* a round "no weapons" sign with the axe, for whoever carries the acorn. null while the picture still loads */
+let banned = null; function banSign() {
+  if (banned) return banned; const im = picOf('axe'); if (!im.complete || !im.naturalWidth) return null;
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128; x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.drawImage(im, 17, 17, 94, 94);
+  const d = 50 * Math.SQRT1_2, bar = (w, s) => { x.lineWidth = w; x.strokeStyle = s; x.beginPath(); x.moveTo(64 - d, 64 - d); x.lineTo(64 + d, 64 + d); x.stroke(); }; bar(19, '#fff'); bar(13, '#e3262e'); x.lineWidth = 14; x.beginPath(); x.arc(64, 64, 55, 0, 7); x.stroke(); c.url = c.toDataURL(); return banned = c;
+}
 function nutSigns() {
-  const q = G.nut; if (!q) return; const p = G.players[q.by], o = map.places.shrine[q.to], put = (x, y, z, t) => { pv.set(x, y, z).project(cam); const s = pv.z >= 1 ? -1 : 1, w = fxc.measureText(t).width / 2 + 10; let X = pv.x * s, Y = -pv.y * s; const k = Math.max(1, Math.abs(X) / .97, Math.abs(Y) / .62); if (s < 0 && k === 1) Y = .62; X /= k; Y /= k; const a = clamp((X + 1) / 2 * vw, w, vw - w), b = clamp((Y + 1) / 2 * vh, 60, vh - 90); fxc.strokeText(t, a, b); fxc.fillStyle = '#ffd24a'; fxc.fillText(t, a, b); }, far = (x, z) => Math.round(Math.hypot(x - me.x, z - me.z));
-  if (!p) put(q.x, nutMesh.position.y + 2.9, q.z, `Giant acorn, ${far(q.x, q.z)} m`); else put(o.x, o.t.y + 4.6, o.z, `${p === me ? 'Carry it here' : 'Protect ' + heroOf(p.id).name + ' to here'}, ${far(o.x, o.z)} m`);
+  const q = G.nut; if (!q) return; const p = G.players[q.by], o = map.places.shrine[q.to], put = (x, y, z, t, warn) => { pv.set(x, y, z).project(cam); const s = pv.z >= 1 ? -1 : 1, w = fxc.measureText(t).width / 2 + 10; let X = pv.x * s, Y = -pv.y * s; const k = Math.max(1, Math.abs(X) / .97, Math.abs(Y) / .62); if (s < 0 && k === 1) Y = .62; X /= k; Y /= k; const a = clamp((X + 1) / 2 * vw, w, vw - w), b = clamp((Y + 1) / 2 * vh, 60, vh - 90); fxc.strokeText(t, a, b); fxc.fillStyle = '#ffd24a'; fxc.fillText(t, a, b); if (warn) { const c = banSign(), H = vh < 480 ? 40 : 62; if (c) fxc.drawImage(c, a - H / 2, b - H - (vh < 480 ? 13 : 20), H, H); } }, far = (x, z) => Math.round(Math.hypot(x - me.x, z - me.z));
+  if (!p) put(q.x, nutMesh.position.y + 2.9, q.z, `Giant acorn, ${far(q.x, q.z)} m`, far(q.x, q.z) < 25 && !(useAt?.k === 'nut')); else put(o.x, o.t.y + 4.6, o.z, `${p === me ? 'Carry it here' : 'Protect ' + heroOf(p.id).name + ' to here'}, ${far(o.x, o.z)} m`);
+  if (p) { const c = banSign(), H = vh < 480 ? 30 : 42; pv.set(p.x, p.y + 3.1, p.z).project(cam); if (c && pv.z < 1) fxc.drawImage(c, (pv.x + 1) / 2 * vw - H / 2, (1 - pv.y) / 2 * vh - H, H, H); }
 }
 // all damage goes through here; on the guest's screen it only draws the number
 function hurt(f, d, p, slow, by = p) {
@@ -678,12 +694,15 @@ function useTarget() {
   const pat = mate?.down && far(mate) < 2.6;
   if (!pat) me.act = '';
   if (pat) return me.act === 'r' ? null : { k: 'r', t: `Revive ${heroOf(mate.id).name}` };
+  const calls = called(); if (calls && together(POWER.near + 3)) return { k: 'pow', t: `Team attack with ${heroOf(mate.id).name}!` }; /* an answer goes before everything else */
   const ch = P.chest.findIndex((c, i) => !(G.chests & 1 << i) && far(c) < 3), cost = chestCost(me); if (ch >= 0) return { k: 'chest', i: ch, t: `Open the chest, ${cost} coins`, lack: Math.max(0, cost - coins) };
   const mg = P.magnet.findIndex((c, i) => !((G.mags | G.askMags) & 1 << i) && far(c) < MAGNET.reach); if (mg >= 0) return { k: 'magnet', i: mg, t: `Start the suction machine, ${lower(me, MAGNET.cost)} coins`, lack: Math.max(0, lower(me, MAGNET.cost) - coins) };
   if (shopNear) return { k: 'shop', t: 'Open the trader' }; const q = G.nut;
-  if (q && q.by < 0 && Math.hypot(q.x - me.x, q.z - me.z) < 3.4 && !(G.mode === 'guest' && G.nutAskT > now)) return { k: 'nut', t: 'Carry the giant acorn. You cannot fight while you carry it' };
-  if (G.pow >= 1 && mate && together(POWER.near) && !(me.powT > 0)) return { k: 'pow', t: mate.powT > 0 ? `${heroOf(mate.id).name} is ready. Team attack!` : 'Team attack, both together' };
-  return q && carries(me) ? { k: 'drop', t: 'Put the acorn down' } : null;
+  if (q && q.by < 0 && Math.hypot(q.x - me.x, q.z - me.z) < 3.4 && !(G.mode === 'guest' && G.nutAskT > now)) return { k: 'nut', t: 'Carry the giant acorn', warn: 'No attacks while you carry it' };
+  if (G.pow >= 1 && mate && together(POWER.near) && !(me.powT > 0)) return { k: 'pow', t: 'Team attack, both together' };
+  if (q && carries(me)) return { k: 'drop', t: 'Put the acorn down' };
+  /* the partner is far away: call them, or answer their call on the way */
+  return G.pow >= 1 && mate?.kind === 'net' && up(mate) && !(me.powT > 0) ? { k: 'pow', t: calls ? `Join ${heroOf(mate.id).name}’s team attack` : `Call ${heroOf(mate.id).name} for the team attack` } : null;
 }
 const canPress = () => G && !G.over && up(me) && !deck && !G.team && !G.hold && $('stop').hidden;
 function useIt() {
@@ -693,7 +712,7 @@ function useIt() {
 function unlockChest(i) {
   const c = map.places.chest[i], bot = G.players.find(p => p.kind === 'bot'); payChest(me); G.chests |= 1 << i; G.stash.push(roll(me, 1)); Fx.many(26, () => Fx.puff(c.x, c.t.y + .8, c.z, { v: [Fx.any(3), 3 + R() * 5, Fx.any(3)], s: .4, e: .15, l: .9, c: '#ffd86a', k: 1, add: 1, g: 9 })); snd('chest'); if (bot && up(bot) && purse(bot) >= chestCost(bot)) { payChest(bot); const c = roll(bot, 1)[0]; if (c) { take(bot, c); showGot(bot, c); } }
 }
-function drawUse() { const u = canPress() && useAt; $('use').hidden = !u; if (!u) return; const t = u.t + (u.lack ? `. ${u.lack} missing` : ''); if (t === useShown) return; useShown = t; $('use').lastElementChild.textContent = t; $('use').classList.toggle('poor', !!u.lack); }
+function drawUse() { const u = canPress() && useAt; $('use').hidden = !u; if (!u) return; const t = u.t + (u.lack ? `. ${u.lack} missing` : ''); const sign = u.warn && banSign(), key = t + (sign ? sign.url.length : ''); if (key === useShown) return; useShown = key; { const s = $('use').lastElementChild; s.textContent = t; if (u.warn) { const w = document.createElement('em'); w.textContent = u.warn; s.append(w); if (sign) { const i = new Image(); i.src = sign.url; i.alt = ''; s.prepend(i); } } } $('use').classList.toggle('poor', !!u.lack); $('use').classList.toggle('warn', !!u.warn); }
 $('use').onclick = useIt;
 function openShop(c) { shopLvl = G.lvl; /* fixed for this visit, so a price never jumps while you choose */ if (!c.stock || G.t - c.at > RESTOCK) { c.at = G.t; c.swaps = 0; stockUp(c); } c.stock = usable(c.stock); shop = c; deck = c.stock; picked = null; dt0 = performance.now(); document.exitPointerLock?.(); speak(deck.some(q => !q.sold && purse(me) >= price(me, q)) ? 'hello' : 'poor'); snd('shop'); drawDeck(true); }
 function buy(i) { const c = deck[i]; if (!c || c.sold || full(c) || purse(me) < price(me, c)) return; pay(me, c); if (c.heal) { if (G.mode === 'guest') G.healed = (G.healed || 0) + 1; me.hp = Math.min(maxHp(me), me.hp + maxHp(me) * .6); } else { take(me, c); showGot(me, c); c.sold = 1; deck = shop.stock = usable(deck); } speak('sold'); dt0 = performance.now(); snd('coin'); snd('take'); drawDeck(); }
@@ -1047,10 +1066,11 @@ let hitT = 0;
 /* what the partner needs from me right now: help up, the second plate of a golden chest, or company at a shrine */
 function mateNeeds() {
   const m = G.players[1 - me.i]; if (!m || me.down || G.over) return null; const name = heroOf(m.id).name; if (m.down) return Math.hypot(m.x - me.x, m.z - me.z) > 3 ? { k: 'cpr', t: `${name} is down. Revive them` } : null;
+  if (called()) { const near = together(POWER.near + 3), key = touch ? 'tap the button' : 'press E'; return { k: 'pow', near, t: near ? `${name} starts the team attack: ${key}!` : `${name} calls you for the team attack: ${key} and run to them` }; }
   const c = map.peaks.find((c, i) => !(G.open & 1 << i) && plateOf(c, m)); if (c && !plateOf(c, me) && G.mode !== 'solo') return { k: 'chest', t: `${name} waits for you at the golden chest` };
   const i = map.places.shrine.findIndex((o, k) => !(G.shrines & 1 << k) && G.charge[k] > .4 && Math.hypot(o.x - m.x, o.z - m.z) < 3.4 && Math.hypot(o.x - me.x, o.z - me.z) > 3.4); return i < 0 ? null : { k: 'shrine', t: `${name} charges a shrine. Together it is faster` };
 }
-let needWas = '', needs = null; function drawNeeds() { needs = mateNeeds(); const b = $('need'), k = needs?.k || ''; b.hidden = !needs || !!deck; if (needs) { const m = G.players[1 - me.i], t = `${needs.t}, ${Math.round(Math.hypot(m.x - me.x, m.z - me.z))} m`; if (b.t !== t) { b.t = t; b.querySelector('span').textContent = t; } if (k !== needWas) { b.className = k; b.querySelector('img').src = portrait(m.id); b.style.setProperty('--c', COL[m.i]); snd('need'); } } needWas = k; }
+let needWas = '', needs = null; function drawNeeds() { needs = mateNeeds(); const b = $('need'), k = needs?.k || ''; b.hidden = !needs || !!deck; if (needs) { const m = G.players[1 - me.i], t = needs.near ? needs.t : `${needs.t}, ${Math.round(Math.hypot(m.x - me.x, m.z - me.z))} m`; if (b.t !== t) { b.t = t; b.querySelector('span').textContent = t; } if (k !== needWas) { b.className = k; b.querySelector('img').src = portrait(m.id); b.style.setProperty('--c', COL[m.i]); snd('need'); if (k === 'pow') snd('horn'); } } needWas = k; }
 /* where the partner is: a sign over the head, or an arrow at the edge of the screen when out of view */
 /* a key with an E above everything that can be used: small and pale from afar, large and bouncing where the key works */
 function keyCaps(at) {
@@ -1244,6 +1264,7 @@ function pause(esc) { if (!G || G.over) return; const s = $('stop'); s.hidden = 
 $('pause').onclick = $('resume').onclick = pause; $('quit').onclick = $('again').onclick = leaveRun; const volumes = document.querySelectorAll('[data-v]'); for (const v of volumes) v.oninput = () => { const k = v.dataset.v; loud[k] = v.value / 100; wakeSound(); if (muted) muted = false; muteText(); Sound.set({ [k]: loud[k], off: false }); clearTimeout(loud.t); loud.t = setTimeout(keep, 400); if (k === 'fx') Sound.play('gem'); if (k === 'wep') Sound.play('shotbow'); };
 const muteText = () => { for (const v of volumes) v.value = Math.round(loud[v.dataset.v] * 100); Sound.set({ ...loud, off: muted }); $('mute').textContent = $('mute2').textContent = $('mute3').textContent = muted ? 'Sound off' : 'Sound on'; }; $('mute').onclick = $('mute2').onclick = $('mute3').onclick = () => { muted = !muted; keep(); muteText(); if ($('stop').hidden) C.focus({ preventScroll: true }); };
 
+let edgeT = 0; for (const i of document.querySelectorAll('.edge input')) i.oninput = () => { edge = i.value / 100; placeHud(); $('edgep').hidden = false; clearTimeout(edgeT); edgeT = setTimeout(() => { $('edgep').hidden = true; try { localStorage.setItem(EDGE_KEY, edge); } catch (e) {} }, 900); };
 const fpsBtns = [...document.querySelectorAll('.fpsb')], fpsText = () => { $('fps').hidden = !showFps; fpsBtns.forEach(b => { b.textContent = `Show FPS: ${showFps ? 'on' : 'off'}`; b.setAttribute('aria-pressed', showFps); }); }; fpsBtns.forEach(b => b.onclick = () => { showFps = !showFps; keep(); fpsText(); });
 const gfxBtns = [...document.querySelectorAll('.gfxb')], logBtns = [...document.querySelectorAll('.logb')], gfxText = () => { gfxBtns.forEach(b => b.textContent = `Graphics: ${GFX[gfx]}`); logBtns.forEach(b => { b.hidden = !window.RUN_LOGS; b.textContent = `Send game logs: ${runLogs ? 'on' : 'off'}`; b.setAttribute('aria-pressed', runLogs); }); };
 gfxBtns.forEach(b => b.onclick = () => { gfx = (gfx + 1) % GFX.length; if (!gfx) level = 0; keep(); gfxLevel(); gfxText(); }); logBtns.forEach(b => b.onclick = () => { runLogs = !runLogs; keep(); gfxText(); });
