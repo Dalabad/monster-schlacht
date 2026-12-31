@@ -1,5 +1,5 @@
-// Two-player link. On claude.ai it uses the page's live room (both players signed in).
-// On any other website it links the two browsers directly over WebRTC (no login), using PeerJS's public matchmaking server.
+// Link for two to four players: every guest talks to the host, who passes on what the others need. On claude.ai it uses the page's live room (all players signed in).
+// On any other website it links the browsers of the guests directly to the host's over WebRTC (no login), using PeerJS's public matchmaking server.
 // On an own server (see server/) the messages go through that server, which works in every network.
 // The host runs the battle and shares it 15 times a second.
 // Everything received is treated as untrusted: numbers are clamped, ids are looked up.
@@ -11,19 +11,24 @@ function steadyTimer(f, ms) {
 /* Who has been silent for 20 seconds is gone. After a break of this device itself (hidden tab, sleep) nobody was listening, so the time starts again. */
 const SILENT = 20000; function silence(others) { let seen = Date.now(); return drop => { const t = Date.now(); if (t - seen > 3000) for (const q of others.values()) q.at = t; seen = t; for (const [k, q] of others) if (t - q.at > SILENT) drop(k, q); }; }
 const Net = {
-  api: null, room: null, role: null, peer: null, last: 0, ready: null,
+  api: null, room: null, role: null, peer: null, last: 0, ready: null, seats: new Map(),
   init() { return this.ready ||= (async () => { try { this.api = window.claude?.use ? await window.claude.use('room') || null : window.OWN_SERVER ? serverLink() : await directLink(); } catch (e) {} return this.api; })(); },
   async open(code, role, onGone) {
     await this.init(); if (!this.api) throw Error('offline');
-    this.room = await this.api.join('ms-' + code.toLowerCase(), ...(this.api.direct ? [role] : [])); this.role = role; this.peer = null; this.last = 0; this.onGone = onGone;
+    this.room = await this.api.join('ms-' + code.toLowerCase(), ...(this.api.direct ? [role] : [])); this.role = role; this.peer = null; this.seats = new Map(); this.last = 0; this.onGone = onGone;
     this.off = this.room.onPeers(() => {}, () => this.lost()); this.t0 = performance.now(); this.beat?.(); this.beat = steadyTimer(() => { if (performance.now() - this.last > 2500) this.send({}); }, 3000);
   },
   send(o) { this.last = performance.now(); this.room?.presence({ role: this.role, ...o }).catch(() => {}); },
   mine() { return this.room?.peers().find(p => p.sameTab)?.peer; },
-  // latest state of the other player, or null
+  // for the host: the latest state of each guest, in the order in which they came, at most three. One who is silent for five seconds loses the place.
+  guests() {
+    if (!this.room || this.role !== 'host') return []; const t = performance.now(); for (const q of this.room.peers()) { if (q.sameTab || q.presence.role !== 'guest') continue; if (!this.seats.has(q.peer) && this.seats.size >= 3) continue; this.seats.set(q.peer, { at: t, p: q.presence }); }
+    for (const [k, s] of this.seats) if (t - s.at > 5000) this.seats.delete(k); return [...this.seats].map(([peer, s]) => ({ peer, p: s.p }));
+  },
+  // for a guest: the latest state of the host, or null
   other() {
-    if (!this.room) return null; const l = this.room.peers().filter(p => !p.sameTab && p.presence.role === (this.role === 'host' ? 'guest' : 'host'));
-    const p = this.peer ? l.find(q => q.peer === this.peer) : l.find(q => this.role === 'host' || !q.presence.to || q.presence.to === this.mine());
+    if (!this.room || this.role !== 'guest') return null; const l = this.room.peers().filter(p => !p.sameTab && p.presence.role === 'host');
+    const p = this.peer ? l.find(q => q.peer === this.peer) : l.find(q => !this.fullFor(q.presence));
     if (p) { this.peer = p.peer; this.gone = 0; return p.presence; }
     if (this.peer) { this.gone ||= performance.now(); if (performance.now() - this.gone > 5000) this.lost(); } return null;
   },
@@ -34,7 +39,8 @@ const Net = {
     if (this.role === 'host') return '';
     return s === 'missing' || !this.api?.direct ? `No game with this code yet. Your friend must have ${this.api?.direct ? 'this same website, not the claude.ai page,' : 'this same claude.ai page (not the GitHub page)'} open and keep it open. Still looking.` : 'Still looking. This can take a few seconds.';
   },
-  full() { return this.role === 'guest' && !this.peer && this.room?.peers().some(p => p.presence.role === 'host' && p.presence.to && p.presence.to !== this.mine()); },
+  fullFor(o) { return Array.isArray(o.to) && o.to.filter(Boolean).length >= 3 && !o.to.includes(this.mine()); },
+  full() { return this.role === 'guest' && !this.peer && this.room?.peers().some(p => p.presence.role === 'host' && this.fullFor(p.presence)); },
   lost() { const f = this.onGone; this.close(); f?.(); },
   close() { this.beat?.(); this.beat = null; this.off?.(); this.room?.leave?.().catch?.(() => {}); this.room = this.peer = this.role = this.off = this.onGone = null; this.gone = 0; }
 };
@@ -45,8 +51,8 @@ const unpack = (s, i) => { const a = ABC.indexOf(s[i]), b = ABC.indexOf(s[i + 1]
 const packPos = v => pack((v + 200) * 20), unpackPos = (s, i) => unpack(s, i) / 20 - 200;
 const num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 function cleanBuild(b) { const o = { w: {}, s: {}, u: {} }; for (const k in WEAPONS) { if (num(b?.w?.[k], 0, 1)) o.w[k] = 1; for (const s in UP_CAP) { const n = Math.floor(num(b?.u?.[k]?.[s], 0, UP_CAP[s])); if (n && upFits(k, s)) (o.u[k] ||= {})[s] = n; } } for (const k in STATS) { const n = num(b?.s?.[k], 0, CAP[k] || 999); if (n) o.s[k] = Math.floor(n); } return o; }
-/* a shared card with its replacements: alt[i] is what hero i sees in that place, because they switched the card itself off */
-function cleanShared(c) { const o = cleanCard(c), a = o && Array.isArray(c.alt) ? [0, 1].map(i => cleanCard(c.alt[i])) : []; if (a[0] || a[1]) o.alt = a; return o; }
+/* a shared card with its replacements: alt[i] is what hero i sees in that place, because they switched the card itself off. solo: nobody shares, alt holds a card for each hero */
+function cleanShared(c) { const o = cleanCard(c), a = o && Array.isArray(c.alt) ? c.alt.slice(0, 4).map(cleanCard) : []; if (a.some(Boolean)) { o.alt = a; if (c.solo) o.solo = 1; } return o; }
 function cleanUp(k, r, l) { const two = Array.isArray(l) && l.length > 1, o = []; if (Array.isArray(l)) for (const q of l.slice(0, r > 1 ? 2 : 1)) { const s = q?.[0], m = typeof s === 'string' && Object.hasOwn(UP_CAP, s) && upFits(k, s) ? upMax(s, r, two) : 0; if (m && !o.some(e => e[0] === s)) o.push([s, Math.round(num(q[1], 1, m, 1))]); } return o; }
 function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = c.t === 'w' && Object.hasOwn(WEAPONS, c.k) ? 'w' : c.t === 'u' && Object.hasOwn(WEAPONS, c.k) ? 'u' : c.t === 's' && Object.hasOwn(STATS, c.k) ? 's' : 0; const r = Math.floor(num(c.r, 0, 3)); if (t === 'w' || t === 'u') { const up = cleanUp(c.k, r, c.up); return up.length ? { t, k: c.k, r, n: 1, up } : t === 'w' ? { t, k: c.k, r: 0, n: 1 } : null; } const g = t && STAT_GAIN[c.k][r]; return g ? { t, k: c.k, r, n: Math.round(num(c.n, 1, g[1], g[0])) /* can be below g[0]: XP gain is halved in co-op, and a card shrinks near the maximum */ } : null; }
 

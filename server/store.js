@@ -10,7 +10,7 @@ const int = (v, max) => typeof v === 'number' && isFinite(v) ? Math.min(max, Mat
 const part = (v, d) => typeof v === 'number' && v >= 0 && v <= 1 ? Math.round(v * 100) / 100 : d;
 const text = v => String(typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g, '').trim().slice(0, 16);
 const id = v => typeof v === 'string' && /^[a-z]{1,10}$/.test(v) ? v : '';
-const run = r => r && typeof r === 'object' && id(r.h) ? { at: int(r.at, 1e14), h: r.h, p: int(r.p, 1e7), k: int(r.k, 1e6), t: int(r.t, 1e5), hard: !!r.hard, easy: !r.hard && !!r.easy, won: !!r.won, m: id(r.m), mn: text(r.mn), bot: !!r.bot } : null;
+const run = r => r && typeof r === 'object' && id(r.h) ? { at: int(r.at, 1e14), h: r.h, p: int(r.p, 1e7), k: int(r.k, 1e6), t: int(r.t, 1e5), hard: !!r.hard, easy: !r.hard && !!r.easy, won: !!r.won, m: id(r.m), mn: text(r.mn), bot: !!r.bot, ...(int(r.n, 4) > 2 && { n: int(r.n, 4) }) } : null;
 const runsOf = l => (Array.isArray(l) ? l.slice(0, 50) : []).map(run).filter(r => r && r.p).sort((a, b) => b.p - a.p).slice(0, 10);
 const settingsOf = o => ({ at: int(o.at, 1e14), hero: id(o.hero), best: int(o.best, 1e5), bestHard: int(o.bestHard, 1e5), bestEasy: int(o.bestEasy, 1e5), hard: o.hard === true, easy: o.easy === true, slots: int(o.slots, 9), slotsOff: int(o.slotsOff, 255), banSlots: int(o.banSlots, 9), bans: (Array.isArray(o.bans) ? o.bans : []).filter(id).slice(0, 9), acorns: int(o.acorns, 1e6), nick: text(o.nick), muted: o.muted === true, fx: part(o.fx, .7), wep: part(o.wep, .6), music: part(o.music, .5), follow: o.follow === true, hop: o.hop === true, fps: o.fps === true, gfx: int(o.gfx, 4), logs: o.logs !== false, tot: totOf(o.tot) });
 
