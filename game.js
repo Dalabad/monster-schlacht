@@ -917,12 +917,12 @@ function drawLead() {
 if (Own.on()) {
   Own.begin(); addEventListener('pagehide', () => Own.flush(true));
   /* the player code: on the leaderboard and in the settings */
-  const boxes = [...document.querySelectorAll('.pcode')], show = (b, on) => { b.querySelector('.pmine').textContent = on ? Own.show() : ''; b.querySelector('.pshow').textContent = on ? 'Hide code' : 'Show my code'; };
+  const boxes = [...document.querySelectorAll('.pcode')], show = (b, on) => { const c = b.querySelector('.pmine'); c.innerHTML = (on ? Own.show().split('-') : Array(4).fill('••••')).map(v => `<i>${v}</i>`).join(''); c.classList.toggle('off', !on); c.setAttribute('aria-label', on ? 'Player code ' + Own.show() : 'Player code, hidden'); b.querySelector('.pshow').textContent = on ? 'Hide' : 'Show'; };
   for (const b of boxes) {
-    const q = s => b.querySelector(s), copy = q('.pcopy'); b.hidden = false;
-    q('.pshow').onclick = () => show(b, !q('.pmine').textContent);
-    copy.onclick = async () => { try { await navigator.clipboard.writeText(Own.show()); copy.textContent = 'Copied'; } catch (e) { /* no access to the clipboard, for example without https: select it for the player */ show(b, true); getSelection().selectAllChildren(q('.pmine')); copy.textContent = 'Selected, now copy it'; } setTimeout(() => copy.textContent = 'Copy', 2500); };
-    q('.puse').onsubmit = async e => { e.preventDefault(); const i = q('.pin'), bad = await otherPlayer(Own.clean(i.value)); q('.ptell').textContent = bad || `Welcome back${nick ? ', ' + nick : ''}. This device now uses that player.`; if (bad) return; i.value = ''; for (const x of boxes) show(x, false); $('nick').value = nick; if (!G) { menuHero(); drawMenu(); } muteText(); camText(); Own.again?.(); drawLead(); };
+    const q = s => b.querySelector(s), copy = q('.pcopy'); b.hidden = false; show(b, false);
+    q('.pshow').onclick = () => show(b, q('.pmine').classList.contains('off'));
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(Own.show()); copy.textContent = 'Copied'; } catch (e) { /* no access to the clipboard, for example without https: select it for the player */ show(b, true); getSelection().selectAllChildren(q('.pmine')); copy.textContent = 'Now copy it'; } setTimeout(() => copy.textContent = 'Copy code', 2500); };
+    q('.puse').onsubmit = async e => { e.preventDefault(); const i = q('.pin'), bad = await otherPlayer(Own.clean(i.value)); q('.ptell').textContent = bad || `Welcome back${nick ? ', ' + nick : ''}. This device now uses that player.`; q('.ptell').classList.toggle('bad', !!bad); if (bad) return; i.value = ''; for (const x of boxes) show(x, false); $('nick').value = nick; if (!G) { menuHero(); drawMenu(); } muteText(); camText(); Own.again?.(); drawLead(); };
     q('.pin').onkeydown = e => e.stopPropagation();
   }
 }
