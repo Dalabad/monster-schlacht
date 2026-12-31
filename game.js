@@ -194,7 +194,7 @@ function takeIcons(fm) {
   foeMat = fm;
   const { shot, done } = studio();
   for (const [id, k, x, y, z] of [['bow', 'arrow', .5, 1.2, .6], ['axe', 'axe', 1.2, 0, 1], ['cannon', 'bomb', .3, .4, -.3], ['bubble', 'harpoon', .5, 1.2, .6], ['rock', 'rock', .4, .5, .2], ['log', 'log', .35, .5, .2], ['bees', 'bee', .45, .8, 0], ['whip', 'whip', .1, .45, -.2], ['hammer', 'hammer', .35, .85, -.6], ['quill', 'quill', .5, 1.2, .6], ['twig', 'twig', 1.15, .2, .5], ['frost', 'frost', .25, .9, .15], ['mine', 'mine', .55, .3, 0]]) { const m = Fx.prop(k); shot(id, m.geometry, m.material, x, y, z); Fx.drop(m); }
-  for (const k in ICONS) shot(k, foeGeo(ICONS[k]), fm, k === 'soup' ? .6 : .15, k === 'speed' ? -.35 : .35, 0); shot('trader', foeGeo(PLACE_LOOK.shop.slice(16, 24)), fm, .08, .3, 0, true); shot('hp', dropMesh[0].geometry, fm, .1, .35, 0); done();
+  for (const k in ICONS) if (!STATS[k]) shot(k, foeGeo(ICONS[k]), fm, k === 'soup' ? .6 : .15, .35, 0); shot('trader', foeGeo(PLACE_LOOK.shop.slice(16, 24)), fm, .08, .3, 0, true); { const l = upgradeModels(); for (const k in l) { shot(k, l[k], null, .15, k === 'speed' ? -.3 : .35, 0); l[k].traverse(o => { if (o.isMesh && !o.userData.keep) o.geometry.dispose(); }); } } done();
 }
 const nextNest = () => { let b = null, q = 1e9; map.places.nest.forEach((o, i) => { if (G.cleared & 1 << i) return; const l = Math.hypot(o.x - me.x, o.z - me.z); if (l < q) { q = l; b = o; } }); return b; };
 const newSeed = () => Math.floor(R() * 1e9) + 1;
@@ -233,7 +233,7 @@ function fit() { vw = innerWidth || 1; vh = innerHeight || 1; ren.setPixelRatio(
 /* ---------- players ---------- */
 /* XP boosts belong to the team: every crystal gets the boosts of both heroes, whoever collects it. For that, each boost is half as big with two players. */
 const half = (k, n) => k === 'xp' && G?.players.length > 1 ? Math.ceil(n / 2) : n, xpBoost = () => .01 * G.players.reduce((n, p) => n + st(p, 'xp'), 0);
-const base = (p, k) => half(k, HERO_BASE[p.id]?.[k] || 0), st = (p, k) => (p.s[k] || 0) + base(p, k), lower = (p, v) => Math.round(v * (1 - base(p, 'off') / 100)), maxHp = p => HERO_STATS[p.id].hp + st(p, 'hp'), up = p => p && !p.down;
+const base = (p, k) => half(k, HERO_BASE[p.id]?.[k] || 0), st = (p, k) => (p.s[k] || 0) + base(p, k), lower = (p, v) => Math.round(v * (1 - st(p, 'off') / 100)), maxHp = p => HERO_STATS[p.id].hp + st(p, 'hp'), up = p => p && !p.down;
 /* slotsOff: one bit for each bought weapon slot that is switched off. It stays owned, but the game offers no weapon for it. */
 const slotOn = i => i < SLOTS || (i < slots && !(slotsOff & 1 << i)), openSlots = () => { let n = 0; for (let i = 0; i < slots; i++) n += slotOn(i); return n; };
 function player(id, i, kind, x, z) { const r = makeHero(id, 1), ring = mesh('ring', COL[i]); r.root.scale.setScalar(1.1); world.add(r.root); ring.scale.setScalar(.85); const p = { id, i, kind, r, ring, x, z, y: map.ground(x, z) || 0, dir: 0, vy: 0, air: 0, w: { [HERO_STATS[id].w]: 1 }, s: {}, u: {}, slots: kind === 'net' ? SLOTS : kind === 'bot' ? slots : openSlots(), ban: kind === 'net' || kind === 'bot' ? [] : [...bans], cd: {}, orb: [], cloud: null, inv: 0, down: false, rev: 0, took: [0, 0, 0, 0], picks: 0, look: 0, px: 0, pz: 0, fury: 0, swift: 0, kills: 0, pts: 0, spent: 0, buys: 0, chests: 0, why: [] }; p.hp = maxHp(p); return p; }
@@ -350,6 +350,11 @@ function battle(p) {
   return `<div class="btl"><div class="bh"><b>Weapon</b><span>Kills</span><span>Damage</span></div>${l.map(([k, [n, v]]) => `<div class="bw"><i style="width:${v / top * 100}%"></i>${icon[k] ? `<img src="${icon[k]}" alt="">` : `<em style="background:${TALLY[k]?.[1] || '#fff'}"></em>`}<b>${WEAPONS[k]?.name || TALLY[k]?.[0]}</b><span>${n}</span><span>${short(v)}</span></div>`).join('') || '<p>No damage done.</p>'}<p class="sl">${f.map(([k, n]) => `<span><b>${n}</b> ${ENEMIES.find(e => e.id === k)?.name}</span>`).join('')}</p><p class="tk">Damage taken: <b>${short(p.taken || 0)}</b></p></div>`;
 }
 function totText() { const best = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0], h = best(tot.h), w = best(tot.w); return tot.n ? `All your games: ${tot.n} played, ${tot.won} won, ${short(tot.k)} kills${h ? `, most played ${heroOf(h[0]).name} (${h[1]})` : ''}${w ? `, deadliest weapon ${WEAPONS[w[0]]?.name || TALLY[w[0]][0]}` : ''}` : ''; }
+/* the same totals as small tiles with pictures, below the logo */
+function totTiles() {
+  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0], h = top(tot.h), w = top(tot.w), won = Math.round(tot.won / tot.n * 100), tile = (c, pic, v, k, more = '') => `<span class="mt" style="--c:${c}">${pic}<span><b>${v}</b><small>${k}</small></span>${more}</span>`, pic = k => `<img src="${icon[k]}" alt="">`;
+  return tile('#7dffe0', pic('xp'), short(tot.n), tot.n === 1 ? 'game' : 'games') + tile('#ffd24a', photo('foe-fir'), short(tot.won), `won, ${won}%`, `<i class="mw"><u style="width:${won}%"></u></i>`) + tile('#ff7a6a', pic('dmg'), short(tot.k), 'kills') + (h ? tile('#ffb79c', photo('hero-' + h), heroOf(h).name, 'most played') : '') + (w ? tile('#c27bff', icon[w] ? pic(w) : `<em style="background:${TALLY[w]?.[1] || '#fff'}"></em>`, WEAPONS[w]?.name || TALLY[w][0], 'deadliest weapon') : '');
+}
 /* the same totals as a page of their own, from the main menu */
 function drawMine() {
   const q = tot = cleanTot(tot), foe = k => ENEMIES.find(e => e.id === k), dot = c => `<em style="background:${c}"></em>`, num = v => v.toLocaleString('en');
@@ -898,16 +903,28 @@ function endScreen(won, rec) {
 }
 /* leaderboard */
 let leadBy = 'all'; Board.name = () => nick;
+/* the best five runs in the main menu, and my own best one if it is further down */
+function drawTop() {
+  if (G) return; const all = Board.list(), l = all.slice(0, 5).map((r, i) => [r, i]), mine = all.findIndex(r => r.mine); if (mine > 4) l.push([all[mine], mine]); $('topl').hidden = !l.length;
+  $('topl').innerHTML = `<b class="tt">Best runs<small>See all</small></b>${l.map(([r, i]) => `<span class="tr${r.mine ? ' mine' : ''}${i < 3 ? ` m${i + 1}` : ''}${i > 4 ? ' far' : ''}"><b class="rk">${i + 1}</b>${photo('hero-' + r.h)}<span class="tn">${Board.esc(r.name)}${r.hard ? '<i class="hd">Hard</i>' : ''}</span><b class="pt">${r.p.toLocaleString('en')}</b></span>`).join('')}`;
+}
 function drawLead() {
+  drawTop();
   if ($('lead').hidden) return; const l = Board.list().filter(r => leadBy === 'all' || r.hard === (leadBy === 'hard')), e = v => Board.esc(v);
   for (const b of $('lt3').children) b.setAttribute('aria-pressed', b.dataset.b === leadBy); $('ln').textContent = Board.note || (Board.db ? 'Scores of everyone who plays on this page.' : 'Scores of this device.');
   $('ll').className = l.length > 2 ? 'podium' : ''; $('ll').innerHTML = l.slice(0, 50).map((r, i) => `<li class="${r.mine ? 'mine' : ''}${i < 3 ? ` m${i + 1}` : ''}" style="--h:${heroOf(r.h).shirt};--hd:${heroOf(r.h).shirt2}"><b class="rk">${i + 1}</b><span class="pf2">${photo('hero-' + r.h)}</span><span class="wh"><b>${e(r.name)}${r.mine ? ' <small class="you">You</small>' : ''}</b><small>${heroOf(r.h).name}${r.m ? r.bot ? ' with computer partner' : ` with ${r.mn ? e(r.mn) + ', ' : ''}${heroOf(r.m).name}` : ', alone'}</small></span><span class="tg">${r.hard ? '<i class="hd">Hard</i>' : ''}${r.won ? '<i class="wn">Won</i>' : ''}<small>${clockText(r.t)}, ${r.k} kills</small></span><b class="pt">${r.p.toLocaleString('en')}</b></li>`).join('') || '<li class="none">No runs yet. Finish one to get on the list.</li>';
 }
 if (Own.on()) {
-  Own.begin(); $('pcode').hidden = false; addEventListener('pagehide', () => Own.flush(true));
-  $('pshow').onclick = () => { const t = $('pmine'); t.textContent = t.textContent ? '' : Own.show(); $('pshow').textContent = t.textContent ? 'Hide code' : 'Show my code'; };
-  $('puse').onsubmit = async e => { e.preventDefault(); const i = $('pin'), bad = await otherPlayer(Own.clean(i.value)); $('ptell').textContent = bad || `Welcome back${nick ? ', ' + nick : ''}. This device now uses that player.`; if (bad) return; i.value = ''; $('pmine').textContent = ''; $('pshow').textContent = 'Show my code'; $('nick').value = nick; if (!G) { menuHero(); drawMenu(); } muteText(); camText(); Own.again?.(); drawLead(); };
-  $('pin').onkeydown = e => e.stopPropagation();
+  Own.begin(); addEventListener('pagehide', () => Own.flush(true));
+  /* the player code: on the leaderboard and in the settings */
+  const boxes = [...document.querySelectorAll('.pcode')], show = (b, on) => { b.querySelector('.pmine').textContent = on ? Own.show() : ''; b.querySelector('.pshow').textContent = on ? 'Hide code' : 'Show my code'; };
+  for (const b of boxes) {
+    const q = s => b.querySelector(s), copy = q('.pcopy'); b.hidden = false;
+    q('.pshow').onclick = () => show(b, !q('.pmine').textContent);
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(Own.show()); copy.textContent = 'Copied'; } catch (e) { /* no access to the clipboard, for example without https: select it for the player */ show(b, true); getSelection().selectAllChildren(q('.pmine')); copy.textContent = 'Selected, now copy it'; } setTimeout(() => copy.textContent = 'Copy', 2500); };
+    q('.puse').onsubmit = async e => { e.preventDefault(); const i = q('.pin'), bad = await otherPlayer(Own.clean(i.value)); q('.ptell').textContent = bad || `Welcome back${nick ? ', ' + nick : ''}. This device now uses that player.`; if (bad) return; i.value = ''; for (const x of boxes) show(x, false); $('nick').value = nick; if (!G) { menuHero(); drawMenu(); } muteText(); camText(); Own.again?.(); drawLead(); };
+    q('.pin').onkeydown = e => e.stopPropagation();
+  }
 }
 function openLead() { $('lead').hidden = false; $('nick').value = nick; Own.again?.(); drawLead(); $('lx').focus(); }
 /* settings in the main menu: the same switches as in the pause screen */
@@ -1078,10 +1095,11 @@ function menuMate() { const id = Net.room && !G ? theirs() : null; if (id === (s
 const theirs = () => { const o = Net.room && Net.other(), id = o && (o.hero || o.me?.[7]); return HERO_STATS[id] ? id : null; }; let taken = null, swapped = '';
 function uniqueHero(role) { const t = theirs(); if (role === 'guest' && t === hero) { swapped = ` ${heroOf(hero).name} was taken, so you are now `; hero = HEROES.find(h => h.id !== t).id; swapped += heroOf(hero).name + '.'; taken = null; menuHero(); } if (t !== taken) { taken = t; drawMenu(); } }
 function drawMenu() {
-  tot = cleanTot(tot); $('mtot').textContent = totText(); $('mtot').hidden = !tot.n; if (!Net.room) { taken = null; swapped = ''; }
+  drawTop();
+  tot = cleanTot(tot); $('mtot').hidden = !tot.n; $('mtot').innerHTML = tot.n ? totTiles() : ''; if (!Net.room) { taken = null; swapped = ''; }
   $('heroes').innerHTML = HEROES.map(h => `<button data-h="${h.id}" style="--h:${h.shirt};--hd:${h.shirt2}" aria-pressed="${h.id === hero}" aria-label="${h.name}, ${h.role}${h.id === taken ? ', taken' : ''}"${h.id === taken ? ' disabled' : ''}>${photo('hero-' + h.id)}<b>${h.id === taken ? 'Taken' : h.name}</b></button>`).join('');
-  const h = heroOf(hero), q = HERO_STATS[hero], w = WEAPONS[q.w], [pk, pt] = HERO_PERK[hero], t = hard ? bestHard : best, bar = (n, v, lo, hi, t) => `<span class="hb"><em>${n}</em><i><u style="width:${Math.round(18 + (v - lo) / (hi - lo) * 82)}%"></u></i><b>${t}</b></span>`;
-  $('about').innerHTML = `<div class="hw"><h2>${h.name} <small>${h.role}</small></h2><p>${HERO_TEXT[hero]}.${t ? ` Your best time${hard ? ' on hard' : ''}: ${clockText(t)}.` : ''}</p><div class="hbs">${bar('Health', q.hp, 85, 150, q.hp)}${bar('Speed', q.sp, .9, 1.14, Math.round(q.sp * 100) + '%')}${bar('Jump', q.jump ** 2, 121, 182, (q.jump ** 2 / 52).toFixed(1) + ' m')}</div></div><div class="hc rw"><span class="em"><img src="${icon[q.w]}" alt=""></span><p><small>Starting weapon</small><b>${w.name}</b><span>${w.text}</span></p></div><div class="hc r3"><span class="em">${icon[pk] ? `<img src="${icon[pk]}" alt="">` : '<i class="cn"></i>'}</span><p><small>Special strength</small><b>${pt}</b></p></div>`;
+  const h = heroOf(hero), q = HERO_STATS[hero], w = WEAPONS[q.w], [pk, pt] = HERO_PERK[hero], bar = (n, v, lo, hi, t) => `<span class="hb"><em>${n}</em><i><u style="width:${Math.round(18 + (v - lo) / (hi - lo) * 82)}%"></u></i><b>${t}</b></span>`;
+  $('about').innerHTML = `<div class="hw"><h2>${h.name} <small>${h.role}</small></h2><p>${HERO_TEXT[hero]}.</p><div class="hbs">${bar('Health', q.hp, 85, 150, q.hp)}${bar('Speed', q.sp, .9, 1.14, Math.round(q.sp * 100) + '%')}${bar('Jump', q.jump ** 2, 121, 182, (q.jump ** 2 / 52).toFixed(1) + ' m')}</div></div><div class="hc rw"><span class="em"><img src="${icon[q.w]}" alt=""></span><p><small>Starting weapon</small><b>${w.name}</b><span>${w.text}</span></p></div><div class="hc r3"><span class="em">${icon[pk] ? `<img src="${icon[pk]}" alt="">` : '<i class="cn"></i>'}</span><p><small>Special strength</small><b>${pt}</b></p></div>`;
   drawSlots(); const guest = Net.role === 'guest'; $('level').hidden = guest; for (const b of $('level').querySelectorAll('button')) b.setAttribute('aria-pressed', (b.dataset.l === 'hard') === hard); $('lt').textContent = hard ? 'Stronger, faster monsters and packs that hunt you.' : 'A fair fight for a first run.';
 }
 const slotRow = () => `<span>${Array.from({ length: MAX_WEAPONS }, (_, i) => i >= SLOTS && i < slots ? `<button class="sw" data-s="${i}" aria-pressed="${slotOn(i)}" aria-label="Weapon slot ${i + 1}">${slotOn(i) ? 'On' : 'Off'}</button>` : `<i class="${i < slots ? '' : 'lock'}"></i>`).join('')}</span>`;
