@@ -324,6 +324,11 @@ body:not(.touch):has(#stash:not([hidden])) #use{bottom:326px}@media(min-height:7
 /* the partner has chosen: a filled sign, and a strip over the shared cards when it was a card of their own */
 #cards .mstat.set{background:var(--c);color:#0b2530;border-color:#fff}#cards .mstat.set .ic{background-color:#fff}
 .gp.away{border-color:var(--p)}.gp.away header{margin:-8px -10px 0;padding:8px 10px;border-radius:18px 18px 0 0;background:var(--p);color:#0b2530}.gp.away header small{color:#0b2530;font-weight:700}@media(prefers-reduced-motion:no-preference){.gp.away header{animation:pop .3s}}
+/* a weapon upgrade names the stat beside the number */
+.card .big2:has(i){font-size:25px;line-height:1.08}.big2 i{font-family:Figtree,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:13px;letter-spacing:-.01em;white-space:nowrap;color:#fff}
+#gear .w>img{flex:none}#gear .w b{white-space:nowrap;flex:none}
+.ups,#gear .ups{display:flex;flex-wrap:wrap;gap:2px 6px;padding:0;background:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.ups span,#gear .ups span{display:flex;align-items:center;gap:2px;padding:0;background:none;font-size:inherit}.ups img,#gear .ups img,.kit .arm .ups img{width:16px;height:16px;padding:0;border-radius:0;background:none}
+#gear .ups{padding:1px 6px;border-radius:7px;background:#0b2530;color:#a8fff0}.kit .arm{flex-wrap:wrap}.kit .ups{color:#8ff5dc;font-size:12px;max-width:128px}
 /* the lobby: who is ready */
 #rdy{display:contents}.rp{position:fixed;left:0;top:0;padding:4px 13px;border-radius:99px;border:2px solid #ffc9b5;background:#0d2733f0;color:#ffc9b5;font-weight:700;font-size:15px;line-height:1.3;white-space:nowrap;pointer-events:none}.rp.on{border-color:#7dffb0;background:#17573cf5;color:#7dffb0}.rp.on:before{content:"✓ "}
 #online #pl:disabled{background:#21404b;color:#9db6be;box-shadow:none;filter:none;opacity:1}

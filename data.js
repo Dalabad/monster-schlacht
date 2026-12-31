@@ -37,7 +37,7 @@ const BOSS_FIX = { hp: [30000, 150000, 450000], dmg: [2.2, 6, 14], moreHp: 2.5, 
 const bossOf = (l, stage, more) => l[Math.min(stage, l.length - 1)] * more ** Math.max(0, stage - l.length + 1), bossHp = (stage, hard, two) => Math.round(bossOf(BOSS_FIX.hp, stage, BOSS_FIX.moreHp) * (hard ? HARD.hp : 1) * (two ? BOSS_FIX.two : 1)), bossHit = stage => bossOf(BOSS_FIX.dmg, stage, BOSS_FIX.moreDmg);
 // Weapon slots: every player starts with SLOTS and unlocks the rest for good with golden acorns, up to MAX_WEAPONS
 const PICKUP = 2; /* as far as a hero is tall, the same for all: metres around a hero from which crystals and drops fly to them */
-const SLOTS = 2, SLOT_COST = [60, 180], WEAPON_CAP = 200, acornsFor = (t, won, hard, easy) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : easy ? EASY.acorns : 1));
+const SLOTS = 2, SLOT_COST = [60, 180], acornsFor = (t, won, hard, easy) => Math.round((Math.floor(t / 60) + (won ? 5 : 0)) * (hard ? 1.5 : easy ? EASY.acorns : 1));
 // Items page: with golden acorns a player buys places, and each place switches off one weapon or stat. It is then never offered to this player.
 const BAN_COST = [20, 40, 60, 90, 130, 180];
 // Hard mode: factors on the normal values, plus packs that hunt the heroes wherever they are
@@ -191,6 +191,19 @@ const STAT_SHOW = { dmg: ['%', '+'], rate: ['%', '+'], area: ['%', '+'], multi: 
 const statValue = (k, n, sign = STAT_SHOW[k][1]) => sign + (k === 'regen' ? +(n / 10).toFixed(1) : n) + STAT_SHOW[k][0];
 // What the area stat does to each weapon. A weapon that is not here does not change with it.
 const AREA_HELP = { axe: 'wider circle', cannon: 'bigger explosion', spore: 'bigger cloud, more healing', bubble: 'bigger bubble', storm: 'jumps further', log: 'wider log', whip: 'longer lash', hammer: 'bigger impact', quill: 'quills fly further', twig: 'wider cut', frost: 'longer breath', mine: 'bigger explosion' };
+// A weapon upgrade raises one stat of that weapon alone, epic and legendary ones sometimes two: up is [[stat, gain], ...]. The gains per rarity are for one stat; with two stats each gets UP_TWO of it.
+// A single weapon gains more than the stat cards give, because those count for all weapons. Percent, only multi is a number of extra projectiles (epic and legendary only).
+const UP_PCT = [[6, 12], [16, 26], [30, 46], [60, 84]], UP_GAIN = { dmg: UP_PCT, rate: UP_PCT, area: UP_PCT.map(g => g.map(n => Math.round(n * .7))), multi: [null, null, [1, 1], [2, 2]] };
+const UP_CAP = { dmg: 200, rate: 200, area: 100, multi: 3 }, UP_TWO = .6, UP_TWICE = [0, 0, .4, .7]; // UP_TWICE: chance for two stats per rarity
+const UP_NAME = { dmg: 'damage', rate: 'attack speed', area: 'size' };
+const upFits = (k, s) => s === 'area' ? !!AREA_HELP[k] : s === 'multi' ? !!WEAPONS[k].more : Object.hasOwn(UP_CAP, s);
+const upMax = (s, r, two) => { const g = UP_GAIN[s]?.[r]; return !g ? 0 : !two ? g[1] : s === 'multi' ? 1 : Math.round(g[1] * UP_TWO); };
+/* have: what the weapon already has, so nothing is offered that is at its maximum */
+function makeUp(k, r, have = {}) {
+  const l = Object.keys(UP_CAP).filter(s => upFits(k, s) && UP_GAIN[s][r] && (have[s] || 0) < UP_CAP[s]).map(s => [Math.random(), s]).sort((a, b) => a[0] - b[0]).map(q => q[1]), two = l.length > 1 && Math.random() < UP_TWICE[r];
+  return l.slice(0, two ? 2 : 1).map(s => { const [a, b] = UP_GAIN[s][r], n = a + Math.floor(Math.random() * (b - a + 1)); return [s, Math.min(UP_CAP[s] - (have[s] || 0), !two ? n : s === 'multi' ? 1 : Math.round(n * UP_TWO))]; });
+}
+const upText = (k, s, n) => s === 'multi' ? WEAPONS[k].more.replace(/\d+/, n) : `+${n}% ${UP_NAME[s]}`, upList = (k, u) => Object.keys(UP_CAP).filter(s => u?.[s]).map(s => upText(k, s, u[s])).join(', ');
 const STAT_HELP = { dmg: 'All weapons hit harder', rate: 'Weapons fire faster', area: 'Bigger blasts and circles', multi: 'More shots at once', crit: 'Chance for double damage', hp: 'Take more hits', armor: 'Take less damage', regen: 'Heal over time', speed: 'Run faster', magnet: 'Collect from further away', luck: 'Rarer cards more often, and a little help with dice rolls', xp: 'Every crystal gives more XP, in co-op for both players', off: 'Lower prices at the trader, for chests and suction machines' };
 const ICONS = {
   storm: [['b', '#8f7bff', 0, .1, 0, .5, 1.2, .1, 0, 0, -.5], ['b', '#b9a8ff', .2, .34, .06, .3, .8, .1, 0, 0, -.5], ['y', '#fff3d6', -.05, 0, .1, .04, 1.9, .04, 0, 0, -.5], ['b', '#ffe04a', .55, -.35, .1, .16, .55, .1, 0, 0, -.5], ['b', '#ffe04a', .5, -.75, .1, .16, .55, .1, 0, 0, -.5]],
