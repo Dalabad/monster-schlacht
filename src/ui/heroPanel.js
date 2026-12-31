@@ -5,13 +5,17 @@ import { WEAPONS } from '../config/weapons.js';
 import { me } from '../core/state.js';
 import { st } from '../entities/player.js';
 import { icon, photo, portrait } from '../render/icons.js';
-import { TALLY, foesOf } from '../systems/tally.js';
+import { TALLY, painOf } from '../systems/tally.js';
 import { statNow, upChips } from './deckView.js';
 import { short } from './statistics.js';
 
 /* one hero's panel on the end screen: weapons, monsters and stats */
 
 const whole = (v) => Math.round(v).toLocaleString('en'),
+  most = (o, n) =>
+    Object.entries(o || {})
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, n),
   foeName = (k) => ENEMIES.find((e) => e.id === k)?.name || 'Other';
 
 const did = (p, k) => p.by?.[k] || [0, 0];
@@ -29,19 +33,18 @@ function weaponRows(p) {
   return `<div class="loads">${own.map(row).join('')}</div>${rest.length ? `<p class="more">${rest.map(other).join('')}</p>` : ''}`;
 }
 
-const slainText = (f) => `<small><b>${whole(f.slain)}</b> defeated</small>`,
-  lostText = (f) =>
-    f.lost ? `<small class="lost"><b>−${whole(f.lost)}</b> health</small>` : '<small>no damage</small>';
-
 function monsters(p) {
-  const foes = foesOf(p).slice(0, 7),
-    worst = foes[0]?.lost ? foes.shift() : null;
-  if (!worst && !foes.length) return '';
-  return `<div class="foebox"><h4>Monsters<span>${p === me ? 'You lost' : 'Lost'} <b>${whole(p.taken || 0)}</b> health<i> in total</i></span></h4><div class="foes${worst ? '' : ' calm'}">${
-    worst
-      ? `<div class="worst"><em>Hurt ${p === me ? 'you' : 'them'} the most</em>${photo('foe-' + worst.id)}<strong>${foeName(worst.id)}</strong>${lostText(worst)}${slainText(worst)}</div>`
-      : ''
-  }<div class="rest">${foes.map((f) => `<div title="${foeName(f.id)}">${photo('foe-' + f.id)}${slainText(f)}${lostText(f)}</div>`).join('')}</div></div></div>`;
+  const prey = most(p.slain, 6),
+    pain = most(painOf(p), 4),
+    sum = Math.max(1, p.taken || 0);
+  return `${prey.length ? `<div class="foebox"><h4>Defeated</h4><div class="prey">${prey.map(([k, n]) => `<span title="${foeName(k)}">${photo('foe-' + k)}<b>${whole(n)}</b></span>`).join('')}</div></div>` : ''}<div class="foebox"><h4>What hurt ${p === me ? 'you' : 'them'}<b>${whole(p.taken || 0)}</b></h4><div class="pain">${
+    pain
+      .map(([k, n]) => {
+        const part = Math.min(100, Math.round((n / sum) * 100));
+        return `<span style="--v:${part}%" title="${foeName(k)}: ${whole(n)}">${photo('foe-' + k)}<b>${part}%</b></span>`;
+      })
+      .join('') || '<span class="calm">Nothing at all</span>'
+  }</div></div>`;
 }
 
 const traits = (p) =>

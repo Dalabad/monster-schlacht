@@ -61,15 +61,6 @@ export const painOf = (p) => {
   return l;
 };
 
-/* all monsters this hero met, the most dangerous one first */
-export function foesOf(p) {
-  const pain = painOf(p),
-    slain = p.slain || {};
-  return [...new Set([...Object.keys(pain), ...Object.keys(slain)])]
-    .map((id) => ({ id, lost: pain[id] || 0, slain: slain[id] || 0 }))
-    .sort((a, b) => b.lost - a.lost || b.slain - a.slain);
-}
-
 export function readTally(l) {
   if (Array.isArray(l))
     G.players.forEach((p, i) => {

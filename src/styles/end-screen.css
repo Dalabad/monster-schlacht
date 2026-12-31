@@ -375,83 +375,75 @@
     Impact,
     sans-serif;
 }
-.foes small {
-  white-space: nowrap;
-}
-.hero h4 i {
-  font-style: normal;
-}
-.hero h4 span {
-  font-weight: 600;
-  font-size: 14px;
-}
-.foes {
+.prey {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
-.foes.calm {
-  grid-template-columns: 1fr;
-}
-.foes small {
-  color: #d6e8ec;
-  font-size: 13px;
-  line-height: 1.25;
-}
-.foes b {
-  color: #fff;
-  font:
-    900 19px/1 'Londrina Solid',
-    Impact,
-    sans-serif;
-}
-.foes .lost,
-.foes .lost b {
-  color: #ff9c8f;
-}
-.worst,
-.rest > div {
+.prey span {
   display: grid;
   justify-items: center;
-  align-content: center;
-  padding: 6px 4px;
+  padding: 4px 4px 6px;
   border-radius: 12px;
   background: #15424f;
-  text-align: center;
 }
-.foes img {
-  width: 54px;
-  height: 54px;
-  filter: drop-shadow(0 0 1px #000) drop-shadow(0 3px 2px #0008);
+.prey img {
+  width: min(62px, 100%);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 2px #0008);
 }
-.worst {
-  border: 2px solid #ff7a78;
-  background: radial-gradient(circle at 50% 40%, #b53c4b, #54202f);
-}
-.worst em {
-  color: #ffd3cc;
-  font-style: normal;
-  font-weight: 700;
-  font-size: 13px;
-}
-.worst img {
-  width: 96px;
-  height: 96px;
-}
-.worst strong {
+.prey b {
   font:
-    900 24px/1.1 'Londrina Solid',
+    900 22px/1 'Londrina Solid',
     Impact,
     sans-serif;
 }
-.worst .lost,
-.worst .lost b {
-  color: #ffd3cc;
-}
-.rest {
+.pain {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+}
+/* the tile itself fills up with red: full would be all the damage */
+.pain span {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 58px;
+  border-radius: 12px;
+  background: #3a1f2b;
+}
+.pain span::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: var(--v);
+  border-top: 2px solid #ff9c8f;
+  background: linear-gradient(#e2505a, #a32d42);
+}
+.pain img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 3px 2px #0008);
+}
+.pain b {
+  font:
+    900 22px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+  text-shadow: 0 1px 3px #000a;
+}
+.pain .calm {
+  grid-column: 1/-1;
+  background: #15424f;
+  font-weight: 600;
+}
+.pain .calm::before {
+  display: none;
 }
 .traits {
   display: grid;
@@ -523,6 +515,24 @@
     width: 18px;
     height: 18px;
   }
+  .prey,
+  .pain {
+    gap: 5px;
+  }
+  .prey b {
+    font-size: 18px;
+  }
+  .pain span {
+    height: 48px;
+    gap: 3px;
+  }
+  .pain img {
+    width: 34px;
+    height: 34px;
+  }
+  .pain b {
+    font-size: 18px;
+  }
   .traits {
     grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
     gap: 5px;
@@ -533,68 +543,6 @@
   }
   .traits b {
     font-size: 18px;
-  }
-}
-@container (max-width: 500px) {
-  .foes small {
-    font-size: 12px;
-  }
-  .foes img {
-    width: 44px;
-    height: 44px;
-  }
-  .worst img {
-    width: 72px;
-    height: 72px;
-  }
-}
-@container (max-width: 430px) {
-  .foes b {
-    font-size: 17px;
-  }
-  .rest > div {
-    padding-inline: 2px;
-  }
-}
-@container (max-width: 360px) {
-  .hero h4 i {
-    display: none;
-  }
-  .worst {
-    grid-template-columns: 64px auto;
-    justify-content: center;
-    justify-items: start;
-    column-gap: 12px;
-    text-align: left;
-  }
-  .worst img {
-    grid-row: 1 / 5;
-    grid-column: 1;
-    align-self: center;
-    width: 64px;
-    height: 64px;
-  }
-  .foes {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-  .rest {
-    gap: 5px;
-  }
-  .rest small {
-    font-size: 12px;
-  }
-  .rest b {
-    display: block;
-  }
-  .rest img {
-    width: 36px;
-    height: 36px;
-  }
-}
-@container (max-width: 290px) {
-  .hero h4 {
-    flex-wrap: wrap;
   }
 }
 @container (max-width: 290px) {
@@ -610,6 +558,20 @@
   }
   .num b {
     font-size: 21px;
+  }
+  .prey {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .prey span {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .prey img {
+    width: 30px;
+  }
+  .pain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .traits {
     grid-template-columns: 1fr 1fr;
@@ -733,6 +695,16 @@
   .loads {
     gap: 9px;
   }
+  .prey img {
+    width: 46px;
+  }
+  .pain span {
+    height: 48px;
+  }
+  .pain img {
+    width: 38px;
+    height: 38px;
+  }
 }
 @media (min-width: 1180px) and (max-height: 820px) {
   #end {
@@ -810,31 +782,5 @@
   #end *,
   #end .top::before {
     animation: none !important;
-  }
-}
-
-/* laptops: smaller monsters, so that the weapons above keep their size */
-@media (min-width: 1180px) and (max-height: 939px) {
-  .foes,
-  .rest {
-    gap: 5px;
-  }
-  .worst,
-  .rest > div {
-    padding: 3px 2px;
-  }
-  .foes img {
-    width: 34px;
-    height: 34px;
-  }
-  .worst img {
-    width: 56px;
-    height: 56px;
-  }
-  .foes b {
-    font-size: 17px;
-  }
-  .foes small {
-    line-height: 1.15;
   }
 }
