@@ -1,0 +1,335 @@
+/* the draft for two: shared cards and own cards in two frames, each with the faces of the heroes who can take them */
+#deck.grouped {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: stretch;
+}
+.gp {
+  flex: var(--n) 1 0;
+  min-width: 0;
+  max-width: calc(var(--n) * 202px + 14px);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  padding: 8px 10px 10px;
+  border-radius: 22px;
+  border: 3px solid #58b8c8;
+  background: #123f4fcc;
+}
+.gp.own {
+  border-color: var(--p);
+  background: color-mix(in srgb, var(--p) 24%, #0b2530e0);
+}
+.gp header {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  align-items: center;
+  text-align: left;
+  color: #fff;
+}
+.gp header b {
+  font:
+    900 24px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.gp.own header b {
+  color: var(--p);
+}
+.gp header small {
+  font-size: 13px;
+  line-height: 1.2;
+  color: #d6e8ec;
+}
+.gf {
+  grid-row: span 2;
+  display: flex;
+}
+.gf img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid var(--p);
+  background: color-mix(in srgb, var(--p) 40%, #0b2530);
+}
+.gf img + img {
+  margin-left: -12px;
+}
+.gp .formate {
+  grid-template-columns: auto 1fr;
+  gap: 4px 7px;
+  align-items: center;
+  align-content: center;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--p);
+  background: color-mix(in srgb, var(--p) 26%, #0b2530);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: 50px;
+}
+.gp .formate > img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--p) 55%, #0b2530);
+}
+.gp .formate b {
+  display: block;
+}
+.gp .formate > span > b {
+  color: var(--p);
+}
+.gp .formate .duo {
+  grid-column: 1/-1;
+}
+.gp .formate.cant {
+  border-color: #7c98a2;
+  background: #16303b;
+  color: #d6e8ec;
+}
+.gp .formate.cant > img {
+  filter: grayscale(1);
+}
+.gp .formate.cant > span > b {
+  color: #d6e8ec;
+}
+@media (max-width: 700px) and (min-height: 481px) {
+  #deck.grouped {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .gp {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    gap: 6px;
+    padding: 6px 7px 7px;
+    border-radius: 16px;
+  }
+  .gp .cd,
+  .five .gp .cd:nth-child(n) {
+    grid-column: auto;
+  }
+  .gf img {
+    width: 30px;
+    height: 30px;
+    border-width: 2px;
+  }
+  .gp header {
+    grid-template-columns: auto auto 1fr;
+  }
+  .gf {
+    grid-row: auto;
+  }
+  .gp header b {
+    font-size: 21px;
+  }
+  #cards .gp .formate {
+    grid-template-columns: 1fr;
+    font-size: 13px;
+    padding: 4px 6px;
+    min-height: 0;
+    text-align: center;
+  }
+  .gp .formate > img {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  #deck.grouped {
+    gap: 6px;
+  }
+  .gp {
+    gap: 5px;
+    padding: 3px 5px 5px;
+    border-radius: 12px;
+    border-width: 2px;
+  }
+  .gp header {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 0 6px;
+  }
+  .gf {
+    grid-row: auto;
+  }
+  .gf img {
+    width: 20px;
+    height: 20px;
+    border-width: 1px;
+  }
+  .gp header b {
+    font-size: 17px;
+  }
+  .gp header small {
+    display: none;
+  }
+  #cards .gp .formate {
+    grid-template-columns: 1fr;
+    font-size: 12px;
+    padding: 2px 4px;
+    border-width: 1px;
+  }
+  .gp .formate > img {
+    display: none;
+  }
+}
+/* phones: both groups fit on the screen together */
+@media (max-width: 700px) and (min-height: 481px) {
+  .gp .card {
+    gap: 3px;
+    padding: 6px 4px 7px;
+  }
+  .gp .art {
+    height: 52px;
+  }
+  .gp .art img {
+    width: 52px;
+    height: 52px;
+  }
+  .gp .art:before {
+    width: 58px;
+    height: 58px;
+  }
+  .gp .art.emblem img {
+    width: 40px;
+    height: 40px;
+  }
+  .gp .card h3 {
+    font-size: 19px;
+    line-height: 1;
+  }
+  .five .gp .card small {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .gp .big2 {
+    font-size: 21px;
+    line-height: 1;
+  }
+  .gp .chg {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .gp .duo {
+    padding: 2px 5px;
+    font-size: 0;
+  }
+  .gp .duo b {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .gp header small {
+    font-size: 12px;
+  }
+  .gp .rar {
+    font-size: 13px;
+  }
+  #cards:has(.gp) {
+    gap: 8px;
+    align-content: start;
+  }
+  #cards:has(.gp) h2 {
+    font-size: 26px;
+  }
+}
+/* the partner has chosen: a filled sign, and a strip over the shared cards when it was a card of their own */
+#cards .mstat.set {
+  background: var(--c);
+  color: #0b2530;
+  border-color: #fff;
+}
+#cards .mstat.set .ic {
+  background-color: #fff;
+}
+.gp.away {
+  border-color: var(--p);
+}
+.gp.away header {
+  margin: -8px -10px 0;
+  padding: 8px 10px;
+  border-radius: 18px 18px 0 0;
+  background: var(--p);
+  color: #0b2530;
+}
+.gp.away header small {
+  color: #0b2530;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gp.away header {
+    animation: pop 0.3s;
+  }
+}
+/* a weapon upgrade names the stat beside the number */
+.card .big2:has(i) {
+  font-size: 25px;
+  line-height: 1.08;
+}
+.big2 i {
+  font-family: Figtree, system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #fff;
+}
+#gear .w > img {
+  flex: none;
+}
+#gear .w b {
+  white-space: nowrap;
+  flex: none;
+}
+.ups,
+#gear .ups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ups span,
+#gear .ups span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.ups img,
+#gear .ups img,
+.kit .arm .ups img {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+#gear .ups {
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: #0b2530;
+  color: #a8fff0;
+}
+.kit .arm {
+  flex-wrap: wrap;
+}
+.kit .ups {
+  color: #8ff5dc;
+  font-size: 12px;
+  max-width: 128px;
+}

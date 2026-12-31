@@ -1,0 +1,109 @@
+import * as THREE from 'three';
+import { DROPS } from '../config/drops.js';
+import { ENEMIES } from '../config/enemies.js';
+import { $, touch } from './dom.js';
+import { PI } from './math.js';
+import { Fx } from '../effects/Fx.js';
+import { MAXF, foeFar, foeGeo, foeMaterial, foeMesh, partFar } from '../render/foeMesh.js';
+import {
+  beams,
+  dropGeos,
+  dropMesh,
+  gemEdge,
+  gemGlow,
+  gemMesh,
+  gemMeshes,
+  glowMesh,
+  setBeams,
+} from '../render/gemMesh.js';
+import { takeIcons } from '../render/icons.js';
+import { geo, mat, mesh } from '../render/pool.js';
+import { envLight, lamps, ren, setRen, setSun, setWorld, sun, world } from '../render/scene.js';
+import { newSeed, plant } from '../world/activeMap.js';
+import { SKY } from '../world/palette.js';
+import { buildArrow } from '../world/placeView.js';
+import { setPlaceMat } from '../world/places.js';
+import { skyDome } from '../world/sky.js';
+
+export function build() {
+  setRen(new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }));
+  ren.shadowMap.enabled = true;
+  ren.shadowMap.type = THREE.PCFSoftShadowMap;
+  ren.outputEncoding = THREE.sRGBEncoding;
+  ren.toneMapping = THREE.ACESFilmicToneMapping;
+  ren.toneMappingExposure = 1.12;
+  envLight();
+  setWorld(new THREE.Scene());
+  world.fog = new THREE.Fog(SKY.haze, 40, 190);
+  world.sky = skyDome();
+  world.sky.traverse((o) => {
+    if (o.material) o.material.toneMapped = false;
+  });
+  world.sky.rotation.y = -1.33;
+  /* the painted sun stands where the light comes from */ world.add(
+    world.sky,
+    (world.air = new THREE.HemisphereLight('#a9d4ff', '#7a6a72', 0.62)),
+  );
+  setSun(new THREE.DirectionalLight('#ffd2a0', 2));
+  if (!touch)
+    for (let i = 0; i < 2; i++) {
+      const l = new THREE.PointLight('#ffffff', 0, 15, 2);
+      world.add(l);
+      lamps.push(l);
+    } /* nests, shrines and stalls light their surroundings */
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
+  const s = sun.shadow.camera;
+  s.left = s.bottom = -34;
+  s.right = s.top = 34;
+  s.near = 1;
+  s.far = 220;
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.06;
+  world.add(sun, sun.target);
+  const fm = setPlaceMat(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const foeMat = foeMaterial();
+  ENEMIES.forEach((e, i) => {
+    const n = e.elite || e.boss || e.core ? 8 : MAXF,
+      g = foeGeo(e.m),
+      m = new THREE.InstancedMesh(g, foeMat, n);
+    g.setAttribute('inst', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
+    m.castShadow = true;
+    m.frustumCulled = false;
+    m.count = 0;
+    world.add(m);
+    foeMesh[i] = m;
+    if (n < MAXF) return;
+    const h = foeGeo(
+        e.m.filter((p) => p[5] * p[6] * p[7] > 0.0012 && Math.max(p[5], p[6], p[7]) > 0.1),
+        partFar,
+      ),
+      w = new THREE.InstancedMesh(h, foeMat, n);
+    h.setAttribute('inst', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
+    w.castShadow = true;
+    w.frustumCulled = false;
+    w.count = 0;
+    world.add(w);
+    foeFar[i] = w;
+  });
+  gemMeshes();
+  dropGeos().forEach((g, i) => {
+    dropMesh[i] = new THREE.InstancedMesh(g, fm, 24);
+    dropMesh[i].castShadow = true;
+    glowMesh[i] = new THREE.InstancedMesh(geo.disc, mat(DROPS[i].c, 0.45), 24);
+  });
+  for (const m of [gemMesh, gemEdge, gemGlow, ...dropMesh, ...glowMesh]) {
+    m.frustumCulled = false;
+    m.count = 0;
+    world.add(m);
+  }
+  setBeams(
+    Array.from({ length: 6 }, (_, i) => (i % 2 ? mesh('y', '#7dffe0', 0.4) : mesh('y', '#ffffff', 0.9))),
+  );
+  for (const m of beams) m.visible = false; /* two for each link between heroes */
+  buildArrow();
+  plant(newSeed());
+  Fx.init(world, touch);
+  takeIcons(fm);
+  geo.wave = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2);
+}

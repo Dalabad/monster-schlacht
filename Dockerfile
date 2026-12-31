@@ -4,6 +4,16 @@ WORKDIR /src
 COPY .git .git
 RUN git -c safe.directory='*' rev-list --count HEAD > /version
 
+# the game as static files
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY index.html vite.config.js ./
+COPY src src
+COPY --from=version /version /version
+RUN VERSION=$(cat /version) npm run build
+
 # plain JavaScript packages, so one install serves every processor type
 FROM --platform=$BUILDPLATFORM node:22-alpine AS packages
 WORKDIR /app/server
@@ -14,7 +24,7 @@ FROM node:22-alpine
 WORKDIR /app/server
 COPY --from=packages /app/server ./
 COPY server/server.js server/store.js ./
-COPY index.html *.js /app/game/
+COPY --from=build /build/dist /app/game
 COPY --from=version /version /app/version
 # the database; a volume that is mounted here takes over the owner
 RUN mkdir /data && chown node:node /data

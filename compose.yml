@@ -7,20 +7,20 @@ services:
     pull_policy: always
     container_name: monster-schlacht
     restart: unless-stopped
-    ports: ["${BIND:-127.0.0.1:8080}:8080"]
-    volumes: ["data:/data"] # leaderboard, settings and progress of all players
-    environment: { LOG_KEY: "${LOG_KEY:-}" } # a secret of 24 characters or more turns on game logs, see server/README.md
+    ports: ['${BIND:-127.0.0.1:8080}:8080']
+    volumes: ['data:/data'] # leaderboard, settings and progress of all players
+    environment: { LOG_KEY: '${LOG_KEY:-}' } # a secret of 24 characters or more turns on game logs, see server/README.md
     read_only: true
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
+    security_opt: ['no-new-privileges:true']
     mem_limit: 256m
   caddy:
     image: caddy:2-alpine
     profiles: [https]
     restart: unless-stopped
     command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to game:8080
-    ports: ["80:80", "443:443"]
-    volumes: ["caddy:/data"]
+    ports: ['80:80', '443:443']
+    volumes: ['caddy:/data']
     depends_on: [game]
 volumes:
   data:

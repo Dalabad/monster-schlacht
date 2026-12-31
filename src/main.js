@@ -1,0 +1,92 @@
+import './styles/index.css';
+import './render/fog.js';
+import './styles/index.css';
+import './render/fog.js';
+import { initPlayback } from './audio/playback.js';
+import { HERO_STATS } from './config/heroes.js';
+import { build } from './core/build.js';
+import { $ } from './core/dom.js';
+import { initInput } from './core/input.js';
+import { loop } from './core/loop.js';
+import { hero, initSettings, setHero } from './core/settings.js';
+import { Board } from './net/Board.js';
+import { Net } from './net/Net.js';
+import { meetServer } from './net/account.js';
+import { gfxLevel } from './render/quality.js';
+import { fit } from './render/viewport.js';
+import { initGameLog } from './systems/gameLog.js';
+import { initValley } from './systems/valley.js';
+import { exposeTestHooks } from './testHooks.js';
+import { initDeck } from './ui/deck.js';
+import { initItems } from './ui/items.js';
+import { drawLead, initLeaderboard } from './ui/leaderboard.js';
+import { initLobby, lobby, lobbyBefore } from './ui/lobby.js';
+import { drawMenu, initMenu, menuHero } from './ui/menu.js';
+import { initMinimap } from './ui/minimap.js';
+import { camText, initOptions, muteText } from './ui/options.js';
+import { initPause } from './ui/pause.js';
+import { initReplay } from './ui/replay.js';
+import { initShop } from './ui/shop.js';
+import { initStash } from './ui/stash.js';
+import { initStatistics } from './ui/statistics.js';
+
+const SERVER_WAIT = 2500; // ms to wait for the player's settings before the menu opens without them
+
+// Settings come first, because the other parts read them. The order of the rest decides which key listener is asked first.
+const parts = [
+  initSettings,
+  initPlayback,
+  initStatistics,
+  initValley,
+  initShop,
+  initStash,
+  initDeck,
+  initLeaderboard,
+  initGameLog,
+  initItems,
+  initMenu,
+  initLobby,
+  initReplay,
+  initInput,
+  initMinimap,
+  initPause,
+  initOptions,
+];
+
+async function openGame() {
+  await Promise.race([meetServer().catch(() => {}), new Promise((done) => setTimeout(done, SERVER_WAIT))]);
+  try {
+    build();
+    gfxLevel();
+  } catch (e) {
+    console.error(e);
+    $('load').textContent = 'This browser cannot show the 3D game.';
+    return;
+  }
+  menuHero();
+  drawMenu();
+  muteText();
+  camText();
+  fit();
+  addEventListener('resize', fit);
+  $('load').hidden = true;
+  $('menu').hidden = false;
+  Board.init(drawLead);
+
+  const back = lobbyBefore();
+  if (window.claude?.use && !back) Net.init();
+  else if (back || /^#join-[A-Z]{4}$/.test(location.hash)) lobby(back);
+  requestAnimationFrame(loop);
+}
+
+// before: what claude.ai kept from the page before it was reloaded
+function start(before) {
+  if (HERO_STATS[before?.hero]) setHero(before.hero);
+  window.claude?.hot?.snapshot(() => ({ hero }));
+  setTimeout(openGame, 30); // the browser first shows the text on the loading screen
+}
+
+for (const init of parts) init();
+exposeTestHooks();
+if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+else start(window.claude?.hot?.data ?? {});
