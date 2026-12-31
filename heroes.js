@@ -167,7 +167,7 @@ function heroParts(h, mix) {
     if (owl) for (const o of [-.4, 0, .4]) q.loft([[0, .03, .025], [.17, .012, .012]], 'boot', M(0, -.27, .0, PI / 2, 0, 0).multiply(M(0, 0, 0, 0, 0, -o)), 5);
     const fl = id === 'hare' ? 1.35 : 1;
     if (id === 'penguin') { q.loft([[-.29, .05, .05], [-.12, .055, .055], [.04, .09, .09]], 'muzzle'); q.ball(0, -.285, .07, .1, .045, .16, 'muzzle'); for (const o of [-1, 0, 1]) q.ball(o * .06, -.295, .2, .035, .03, .05, 'muzzle'); }
-    if (!bird) { q.loft([[-.31, .092 * lt, .12 * lt * fl, .045 * fl], [-.24, .095 * lt, .12 * lt * fl, .045 * fl], [-.17, .075 * lt, .078 * lt, .005], [-.07, .082 * lt, .082 * lt]], 'boot'); if (D) q.box(0, -.312, .045 * fl, .15 * lt, .03, .2 * lt * fl, 'black'); if (D) q.loft([[-.025, .092 * lt, .092 * lt], [.025, .092 * lt, .092 * lt]], 'leather', M(0, -.08, 0)); }
+    if (!bird) { /* the boot and its sole are round below, because they are seen from there when a hero lies, swims or turns over */ q.loft([[-.324, .05 * lt, .072 * lt * fl, .045 * fl], [-.316, .078 * lt, .104 * lt * fl, .045 * fl], [-.295, .093 * lt, .121 * lt * fl, .045 * fl], [-.24, .095 * lt, .12 * lt * fl, .045 * fl], [-.17, .075 * lt, .078 * lt, .005], [-.07, .082 * lt, .082 * lt]], 'boot'); if (D) q.loft([[-.329, .046 * lt, .066 * lt * fl, .045 * fl], [-.323, .076 * lt, .102 * lt * fl, .045 * fl], [-.31, .092 * lt, .12 * lt * fl, .045 * fl], [-.299, .096 * lt, .124 * lt * fl, .045 * fl]], 'black'); if (D) q.loft([[-.025, .092 * lt, .092 * lt], [.025, .092 * lt, .092 * lt]], 'leather', M(0, -.08, 0)); }
   }
   /* tail */
   const tail = j('tail', 'body', 0, .02, -d * .85);
