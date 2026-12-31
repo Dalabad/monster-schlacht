@@ -43,7 +43,7 @@ const Sound = (() => {
     lvl: o => { for (const m of [50, 57, 62, 66]) tone(hz(m), { type: 'sawtooth', low: 1500, v: .05, a: .02, hold: .25, d: .8, echo: .3 }); chime([74, 78, 81, 86, 90], { v: .11 }); sample('cloth', { v: .25, at: .1 }); for (const at of [.16, .27, .38]) sample('page', { v: .3, at, rate: 1.4 }); },
     rare: o => { chime([81, 85, 88, 93, 97], { step: .055, v: .09, d: 1.2, at: .3 }); sample('bell', { v: .2, rate: 1.5, at: .3, echo: .5 }); },
     dice: (o, u) => { sample('boards', { v: .5 * u, rate: 1.5 + (1 - u) * .6 }); sample('click', { v: .5 * u, rate: .8 }); },
-    drum: o => { for (let i = 0; i < 22; i++) sample('thud', { v: .1 + i * .014, at: i * .056, rate: 1.5 + i * .02 }); noise({ type: 'bandpass', f: 400, to: 2600, d: .3, a: 1.1, v: .07, q: 2 }); },
+    drum: o => { for (let i = 0; i < 11; i++) sample('thud', { v: .1 + i * .028, at: i * .05, rate: 1.5 + i * .04 }); noise({ type: 'bandpass', f: 400, to: 2600, d: .15, a: .5, v: .07, q: 2 }); },
     dicewin: o => { sample('thud', { v: .7, rate: .7, echo: .4 }); sample('coins', { v: .5, at: .1 }); for (const m of [50, 57, 62, 66]) tone(hz(m), { type: 'sawtooth', low: 1700, v: .06, a: .02, hold: .35, d: .9, echo: .4 }); chime([74, 78, 81, 86, 90, 93], { step: .07, v: .12, d: 1.2 }); },
     dicelose: o => { sample('thud', { v: .6, rate: .7, echo: .4 }); chime([69, 65, 62], { step: .14, v: .1, d: .7 }); },
     tick: o => sample('click', { v: .4 }), over: o => sample('over', { v: .16 }), take: o => { sample('page', { v: .5, rate: 1.1 }); sample('soft', { v: .4, at: .08 }); chime([69, 76], { at: .06, v: .1, d: .6 }); },
