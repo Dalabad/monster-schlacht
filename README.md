@@ -117,7 +117,7 @@ npm run dev
 
 The game is plain JavaScript with [three.js](https://threejs.org) for the 3D graphics, [PeerJS](https://peerjs.com) for direct links between players and [Vite](https://vite.dev) for the build. The server runs on Node.js with SQLite. [docs/architecture.md](docs/architecture.md) shows how the code is organised and which conventions it follows.
 
-Every push to `main` is checked and then released to GitHub Pages and as a container. The version number is the number of commits.
+Changes reach `main` only through pull requests that pass the linter, the tests and the build. Every merge is released to GitHub Pages and as a container. The version number is the number of commits.
 
 Found a bug or have an idea? [Open an issue](https://github.com/Dalabad/monster-schlacht/issues).
 
