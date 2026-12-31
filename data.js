@@ -26,8 +26,9 @@ const WEAPONS = {
   frost: { name: 'Frost horn', text: 'Icy breath in a wide cone that slows enemies', more: '+1 breath to another side', cd: 1, d: 12, r: 6.2, wide: .62 },
   mine: { name: 'Fuse mines', text: 'Drops mines that explode when enemies come near', more: '+1 mine', cd: 1.35, d: 11, r: 2.6, max: 8 }
 };
-const STATS = { dmg: ['Damage'], rate: ['Attack speed'], area: ['Area'], multi: ['Extra projectile'], crit: ['Critical hits'], hp: ['Max health'], armor: ['Armour'], regen: ['Healing'], speed: ['Move speed'], magnet: ['Pickup range'], luck: ['Luck'], xp: ['XP gain'], off: ['Discount'] };
-const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, area: 100, off: 50 }, MAX_WEAPONS = 4;
+const STATS = { dmg: ['Damage'], rate: ['Attack speed'], area: ['Area'], multi: ['Extra projectile'], crit: ['Critical hits'], hp: ['Max health'], armor: ['Armour'], regen: ['Healing'], leech: ['Lifesteal'], speed: ['Move speed'], magnet: ['Pickup range'], luck: ['Luck'], xp: ['XP gain'], off: ['Discount'] };
+const CAP = { multi: 4, speed: 50, crit: 75, armor: 60, luck: 200, rate: 200, area: 100, off: 50, leech: 40 }, MAX_WEAPONS = 4;
+const LEECH = 4; // lifesteal: each hit has this stat as its chance to give 1 health back, at most this much health per second
 // How monsters grow: per minute, and per minute squared. two: extra health with two players, and the same step again for each further one.
 const GROW = { hp: .12, hp2: .16, dmg: .08, dmg2: .05, from: 2, easy: .6, two: 1.5, coHp: .06, coDmg: .035, soloPack: .7, soloDmg: .5 }; // solo: nobody can help you up, so packs are smaller and hits softer
 // two heroes are far more than twice as strong late in a run, so monsters grow faster in co-op (coHp, coDmg: added per minute)
@@ -184,10 +185,10 @@ const PLACE_LOOK = {
 // Card rarity. p: base chance, cost: price factor at the trader. Luck raises every chance above common.
 const RARE = [{ name: 'Common', cost: 1 }, { name: 'Rare', p: .21, cost: 1.8 }, { name: 'Epic', p: .07, cost: 3 }, { name: 'Legendary', p: .02, cost: 5 }];
 // Lowest and highest gain per rarity, in percent. Health is in points, healing in tenths per second.
-const PCT = [[3, 6], [8, 13], [15, 23], [30, 42]], STAT_GAIN = { dmg: PCT, rate: PCT, area: PCT, magnet: [[12, 18], [25, 38], [45, 65], [85, 120]], xp: PCT, luck: PCT, crit: [[1, 3], [4, 6], [7, 11], [15, 20]], hp: [[6, 11], [12, 19], [20, 32], [40, 58]], armor: [[2, 3], [4, 6], [7, 10], [13, 18]], speed: [[1, 2], [3, 4], [5, 7], [9, 12]], regen: [[1, 2], [3, 4], [5, 7], [9, 12]], multi: [null, null, [1, 1], [2, 2]], off: [[1, 2], [3, 4], [5, 7], [9, 12]] };
+const PCT = [[3, 6], [8, 13], [15, 23], [30, 42]], STAT_GAIN = { dmg: PCT, rate: PCT, area: PCT, magnet: [[12, 18], [25, 38], [45, 65], [85, 120]], xp: PCT, luck: PCT, crit: [[1, 3], [4, 6], [7, 11], [15, 20]], hp: [[6, 11], [12, 19], [20, 32], [40, 58]], armor: [[2, 3], [4, 6], [7, 10], [13, 18]], speed: [[1, 2], [3, 4], [5, 7], [9, 12]], regen: [[1, 2], [3, 4], [5, 7], [9, 12]], leech: [[1, 2], [3, 4], [5, 7], [9, 12]], multi: [null, null, [1, 1], [2, 2]], off: [[1, 2], [3, 4], [5, 7], [9, 12]] };
 // Weapons have no levels or rarity: a weapon card adds a new weapon, everything after that is stats.
 function rollRarity(luck) { let q = Math.random(); for (let i = 3; i > 0; i--) { const c = RARE[i].p * (1 + luck / 100); if (q < c) return i; q -= c; } return 0; }
-const STAT_SHOW = { dmg: ['%', '+'], rate: ['%', '+'], area: ['%', '+'], multi: ['', '+'], crit: ['%', ''], hp: ['', ''], armor: ['%', ''], regen: [' / s', ''], speed: ['%', '+'], magnet: ['%', '+'], luck: ['%', '+'], xp: ['%', '+'], off: ['%', ''] };
+const STAT_SHOW = { dmg: ['%', '+'], rate: ['%', '+'], area: ['%', '+'], multi: ['', '+'], crit: ['%', ''], hp: ['', ''], armor: ['%', ''], regen: [' / s', ''], leech: ['%', ''], speed: ['%', '+'], magnet: ['%', '+'], luck: ['%', '+'], xp: ['%', '+'], off: ['%', ''] };
 const statValue = (k, n, sign = STAT_SHOW[k][1]) => sign + (k === 'regen' ? +(n / 10).toFixed(1) : n) + STAT_SHOW[k][0];
 // What the area stat does to each weapon. A weapon that is not here does not change with it.
 const AREA_HELP = { axe: 'wider circle', cannon: 'bigger explosion', spore: 'bigger cloud, more healing', bubble: 'bigger bubble', storm: 'jumps further', log: 'wider log', whip: 'longer lash', hammer: 'bigger impact', quill: 'quills fly further', twig: 'wider cut', frost: 'longer breath', mine: 'bigger explosion' };
@@ -204,7 +205,7 @@ function makeUp(k, r, have = {}) {
   return l.slice(0, two ? 2 : 1).map(s => { const [a, b] = UP_GAIN[s][r], n = a + Math.floor(Math.random() * (b - a + 1)); return [s, Math.min(UP_CAP[s] - (have[s] || 0), !two ? n : s === 'multi' ? 1 : Math.round(n * UP_TWO))]; });
 }
 const upText = (k, s, n) => s === 'multi' ? WEAPONS[k].more.replace(/\d+/, n) : `+${n}% ${UP_NAME[s]}`, upList = (k, u) => Object.keys(UP_CAP).filter(s => u?.[s]).map(s => upText(k, s, u[s])).join(', ');
-const STAT_HELP = { dmg: 'All weapons hit harder', rate: 'Weapons fire faster', area: 'Bigger blasts and circles', multi: 'More shots at once', crit: 'Chance for double damage', hp: 'Take more hits', armor: 'Take less damage', regen: 'Heal over time', speed: 'Run faster', magnet: 'Collect from further away', luck: 'Rarer cards more often, and a little help with dice rolls', xp: 'Every crystal gives more XP, in co-op for everybody', off: 'Lower prices at the trader, for chests and suction machines' };
+const STAT_HELP = { dmg: 'All weapons hit harder', rate: 'Weapons fire faster', area: 'Bigger blasts and circles', multi: 'More shots at once', crit: 'Chance for double damage', hp: 'Take more hits', armor: 'Take less damage', regen: 'Heal over time', leech: 'Chance to get 1 health back with each hit', speed: 'Run faster', magnet: 'Collect from further away', luck: 'Rarer cards more often, and a little help with dice rolls', xp: 'Every crystal gives more XP, in co-op for everybody', off: 'Lower prices at the trader, for chests and suction machines' };
 const ICONS = {
   storm: [['b', '#8f7bff', 0, .1, 0, .5, 1.2, .1, 0, 0, -.5], ['b', '#b9a8ff', .2, .34, .06, .3, .8, .1, 0, 0, -.5], ['y', '#fff3d6', -.05, 0, .1, .04, 1.9, .04, 0, 0, -.5], ['b', '#ffe04a', .55, -.35, .1, .16, .55, .1, 0, 0, -.5], ['b', '#ffe04a', .5, -.75, .1, .16, .55, .1, 0, 0, -.5]],
   spore: [['y', '#f2e6cf', 0, -.3, 0, .24, .9, .24], ['s', '#8fd45a', 0, .28, 0, .82, .5, .82], ['s', '#eaffa0', .3, .58, .45, .16, .1, .14], ['s', '#eaffa0', -.35, .5, .5, .13, .1, .12], ['s', '#eaffa0', 0, .76, .1, .15, .08, .15], ['s', '#d8ff8a', .85, .8, 0, .1, .1, .1], ['s', '#d8ff8a', -.8, .95, .1, .08, .08, .08]],
