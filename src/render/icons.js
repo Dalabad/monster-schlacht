@@ -16,8 +16,9 @@ import { upgradeModels } from './upgradeModels.js';
 /* card pictures: photographs of the 3D models, taken once at the start */
 export const icon = {};
 
-function studio() {
-  const N = 256,
+/* size: width and height of the pictures. They are drawn twice as large, for smooth edges. */
+function studio(size = 128) {
+  const N = size * 2,
     rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType }) /* amounts of light */,
     out = new THREE.WebGLRenderTarget(N, N) /* screen colours */,
     develop = new OutputPass() /* tone mapping and colours as on the screen */,
@@ -65,10 +66,10 @@ function studio() {
     for (let y = 0; y < N; y++) im.data.set(buf.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4);
     x.putImageData(im, 0, 0);
     const sm = document.createElement('canvas');
-    sm.width = sm.height = 128;
+    sm.width = sm.height = size;
     const q = sm.getContext('2d');
     q.imageSmoothingQuality = 'high';
-    q.drawImage(cv, 0, 0, 128, 128);
+    q.drawImage(cv, 0, 0, size, size);
     icon[id] = sm.toDataURL();
   };
   return {
@@ -83,14 +84,14 @@ function studio() {
   };
 }
 
-/* a hero's portrait for the end screen, photographed when first needed */
-export function portrait(id) {
-  const k = 'hero-' + id;
+/* a hero's portrait, photographed when first needed. whole: from head to foot and larger, for "My stats" */
+export function portrait(id, whole = false) {
+  const k = (whole ? 'whole-' : 'hero-') + id;
   if (!icon[k]) {
     const h = makeHero(id, 1),
-      st = studio();
+      st = studio(whole ? 512 : 128);
     for (let i = 0; i < 12; i++) pose(h, 'idle', 0.1);
-    st.shot(k, h.root, null, 0, 0.42, 0, true);
+    st.shot(k, h.root, null, 0, 0.42, 0, !whole);
     st.done();
     dropHero(h);
   }
@@ -120,6 +121,7 @@ function nextPic() {
   if (!k) return;
   if (!icon[k]) {
     if (k.startsWith('hero-')) portrait(k.slice(5));
+    else if (k.startsWith('whole-')) portrait(k.slice(6), true);
     else {
       const m = ENEMIES.find((e) => 'foe-' + e.id === k)?.m;
       if (m) {

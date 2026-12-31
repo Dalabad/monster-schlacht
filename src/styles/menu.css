@@ -509,139 +509,6 @@ button.bn {
 #opts {
   background: radial-gradient(circle at 50% 40%, #12405299, #081a22f2);
 }
-.myh {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 18px 8px 10px;
-  border-radius: 18px;
-  border: 3px solid #ffd24a;
-  background: radial-gradient(circle at 60px 50%, var(--h), var(--hd) 30%, #0d2733 62%);
-  text-align: left;
-}
-.bigf img {
-  display: block;
-  width: 96px;
-  height: 96px;
-  filter: drop-shadow(0 5px 5px #0008);
-}
-.myh p {
-  display: grid;
-  margin: 0;
-  line-height: 1.2;
-}
-.myh b {
-  font:
-    900 40px/1 'Londrina Solid',
-    Impact,
-    sans-serif;
-  color: #ffd24a;
-}
-.myh small {
-  font-size: 14px;
-  color: #fff;
-}
-.myh span {
-  font-size: 15px;
-}
-.mys {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-}
-.mys div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 14px;
-  border: 2px solid #2b7486;
-  background: linear-gradient(#175a6d, #0d2733);
-  text-align: left;
-}
-.mys img {
-  width: 42px;
-  height: 42px;
-  filter: drop-shadow(0 3px 3px #0008);
-}
-.mys p {
-  display: grid;
-  margin: 0;
-  line-height: 1.15;
-}
-.mys b {
-  font:
-    900 27px/1 'Londrina Solid',
-    Impact,
-    sans-serif;
-}
-.mys small {
-  color: var(--soft);
-  font-size: 13px;
-}
-.mys em {
-  font-style: normal;
-  font-size: 12px;
-  color: #ffd24a;
-}
-.myc {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-.myc section {
-  display: grid;
-  gap: 5px;
-  padding: 10px;
-  border-radius: 16px;
-  background: #0a1f2980;
-  box-shadow: inset 0 0 0 2px #2b748680;
-}
-.myc h3 {
-  margin: 0 0 2px;
-  font-size: 21px;
-  color: var(--c);
-}
-.myc .bw {
-  grid-template-columns: 34px 1fr auto;
-  min-height: 36px;
-  padding: 1px 10px 1px 4px;
-  border-radius: 9px;
-  font-size: 14px;
-  text-align: left;
-  background: #0a1f29;
-}
-.myc .bw i {
-  opacity: 1;
-  background: linear-gradient(90deg, #0000, color-mix(in srgb, var(--c) 48%, #0a1f29));
-  border-right: 3px solid var(--c);
-}
-.myc .bw img {
-  display: block;
-  width: 34px;
-  height: 34px;
-}
-.myc .pi {
-  display: grid;
-  place-items: center;
-}
-.myc .bw > span:last-child {
-  font:
-    900 19px 'Londrina Solid',
-    Impact,
-    sans-serif;
-}
-.myc .top b,
-.myc .top > span:last-child {
-  color: #ffd24a;
-}
-.myc .bw b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 #ll {
   gap: 7px;
   padding: 2px;
@@ -793,9 +660,6 @@ button.bn {
   #setup {
     gap: 6px 10px;
   }
-  .mys div:last-child {
-    grid-column: 1/-1;
-  }
   #pick {
     padding: 10px 10px 12px;
     gap: 8px;
@@ -867,16 +731,6 @@ button.bn {
     padding: 12px 12px 14px;
     border-radius: 20px;
   }
-  .mys {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .bigf img {
-    width: 74px;
-    height: 74px;
-  }
-  .myh b {
-    font-size: 32px;
-  }
   #ll.podium {
     gap: 6px;
   }
@@ -929,24 +783,6 @@ button.bn {
     font-size: 13px;
     min-height: 34px;
     padding: 3px 10px;
-  }
-  .mys {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .mys div {
-    padding: 5px;
-    gap: 4px;
-  }
-  .mys img {
-    width: 28px;
-    height: 28px;
-  }
-  .mys b {
-    font-size: 21px;
-  }
-  .mys em {
-    display: none;
   }
   .lb {
     overflow-y: auto;
@@ -1042,13 +878,6 @@ button.bn {
   }
   .lb h2 {
     font-size: 28px;
-  }
-  .bigf img {
-    width: 56px;
-    height: 56px;
-  }
-  .myh b {
-    font-size: 26px;
   }
   #ll.podium :is(.m1, .m2, .m3) img {
     width: 52px;
