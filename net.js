@@ -13,9 +13,10 @@ const SILENT = 20000; function silence(others) { let seen = Date.now(); return d
 const Net = {
   api: null, room: null, role: null, peer: null, last: 0, ready: null, seats: new Map(),
   init() { return this.ready ||= (async () => { try { this.api = window.claude?.use ? await window.claude.use('room') || null : window.OWN_SERVER ? serverLink() : await directLink(); } catch (e) {} return this.api; })(); },
-  async open(code, role, onGone) {
+  /* keep: who this device was in the room before the page was reloaded, so the others still know it. onAway: the host has been silent for five seconds but may come back */
+  async open(code, role, onGone, onAway, keep) {
     await this.init(); if (!this.api) throw Error('offline');
-    this.room = await this.api.join('ms-' + code.toLowerCase(), ...(this.api.direct ? [role] : [])); this.role = role; this.peer = null; this.seats = new Map(); this.last = 0; this.onGone = onGone;
+    this.room = await this.api.join('ms-' + code.toLowerCase(), ...(this.api.direct ? [role, keep] : [])); this.role = role; this.onAway = onAway; this.gone = 0; this.told = false; this.peer = null; this.seats = new Map(); this.last = 0; this.onGone = onGone;
     this.off = this.room.onPeers(() => {}, () => this.lost()); this.t0 = performance.now(); this.beat?.(); this.beat = steadyTimer(() => { if (performance.now() - this.last > 2500) this.send({}); }, 3000);
   },
   send(o) { this.last = performance.now(); this.room?.presence({ role: this.role, ...o }).catch(() => {}); },
@@ -28,9 +29,9 @@ const Net = {
   // for a guest: the latest state of the host, or null
   other() {
     if (!this.room || this.role !== 'guest') return null; const l = this.room.peers().filter(p => !p.sameTab && p.presence.role === 'host');
-    const p = this.peer ? l.find(q => q.peer === this.peer) : l.find(q => !this.fullFor(q.presence));
-    if (p) { this.peer = p.peer; this.gone = 0; return p.presence; }
-    if (this.peer) { this.gone ||= performance.now(); if (performance.now() - this.gone > 5000) this.lost(); } return null;
+    const p = (this.peer && l.find(q => q.peer === this.peer)) || l.find(q => !this.fullFor(q.presence)); /* after a reload the host can have another name */
+    if (p) { this.peer = p.peer; this.gone = 0; this.told = false; return p.presence; }
+    if (this.peer) { this.gone ||= performance.now(); const t = performance.now() - this.gone; if (t > 5000 && !this.told) { this.told = true; this.onAway?.(); } if (t > 60000) this.lost(); } return null;
   },
   /* why there is no partner yet, in plain words */
   trouble() {
@@ -42,7 +43,7 @@ const Net = {
   fullFor(o) { return Array.isArray(o.to) && o.to.filter(Boolean).length >= 3 && !o.to.includes(this.mine()); },
   full() { return this.role === 'guest' && !this.peer && this.room?.peers().some(p => p.presence.role === 'host' && this.fullFor(p.presence)); },
   lost() { const f = this.onGone; this.close(); f?.(); },
-  close() { this.beat?.(); this.beat = null; this.off?.(); this.room?.leave?.().catch?.(() => {}); this.room = this.peer = this.role = this.off = this.onGone = null; this.gone = 0; }
+  close() { this.beat?.(); this.beat = null; this.off?.(); this.room?.leave?.().catch?.(() => {}); this.room = this.peer = this.role = this.off = this.onGone = this.onAway = null; this.gone = 0; }
 };
 // numbers packed as printable text, two characters for 0..8280
 const ABC = Array.from({ length: 92 }, (_, i) => String.fromCharCode(35 + i)).filter(c => c !== '\\').join(''), B = ABC.length;
@@ -59,10 +60,10 @@ function cleanCard(c) { if (!c || typeof c !== 'object') return null; const t = 
 /* link through the own server, with the same calls as the claude.ai room */
 function serverLink() {
   const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
-  return { direct: true, join: (name, role) => new Promise((ok, no) => {
-    const id = hex(8), key = hex(16), others = new Map(), prune = silence(others), mine = {}, at = new URL('room', location.href); at.protocol = at.protocol === 'https:' ? 'wss:' : 'ws:'; at.hash = ''; at.search = new URLSearchParams({ code: name, role, id, key });
+  return { direct: true, join: (name, role, keep) => new Promise((ok, no) => {
+    const id = keep?.id || hex(8), key = keep?.key || hex(16), others = new Map(), prune = silence(others), mine = {}, at = new URL('room', location.href); at.protocol = at.protocol === 'https:' ? 'wss:' : 'ws:'; at.hash = ''; at.search = new URLSearchParams({ code: name, role, id, key });
     let ws, open = false, left = false; const post = () => { if (ws?.readyState === 1 && ws.bufferedAmount < 20000) ws.send(JSON.stringify(mine)); };
-    const room = { state: () => others.size ? 'linked' : 'missing', presence: async o => { for (const k in o) if (o[k] === null) delete mine[k]; else mine[k] = o[k]; post(); },
+    const room = { self: { id, key }, state: () => others.size ? 'linked' : 'missing', presence: async o => { for (const k in o) if (o[k] === null) delete mine[k]; else mine[k] = o[k]; post(); },
       peers: () => { prune(k => others.delete(k)); return [{ peer: id, sameTab: true, presence: mine }, ...[...others].map(([k, q]) => ({ peer: k, sameTab: false, presence: q.presence }))]; },
       onPeers: () => () => {}, leave: async () => { left = true; ws?.close(); } };
     const link = () => { if (left) return; ws = new WebSocket(at); ws.onopen = () => { if (Object.keys(mine).length) post(); if (!open) setTimeout(() => { if (!open && ws.readyState === 1) { open = true; ok(room); } }, 150); };

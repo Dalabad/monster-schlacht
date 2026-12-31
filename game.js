@@ -1251,7 +1251,7 @@ let wantPlay = false; function setReady(on) { ready = on; wantPlay = false; cons
 const VERSION = (/Version (\w+)/.exec($('ver').textContent) || [])[1] || 'dev';
 function versionNote(o) {
   if (!o || !o.lobby) return ''; const his = typeof o.ver === 'string' && /^\w{1,12}$/.test(o.ver) ? o.ver : ''; if (his === VERSION) return ''; const old = !his || +his < +VERSION, mine = +VERSION < +his;
-  return `Different game versions: you have ${VERSION}, ${Board.nick(o.nick) || 'your friend'} has ${his || 'an older one'}. ${old ? 'They need to reload the page.' : mine ? 'Reload this page.' : 'Everybody reloads the page.'} Otherwise the match can go wrong.`;
+  return `Different game versions: you have ${VERSION}, ${Board.nick(o.nick) || 'your friend'} has ${his || 'an older one'}. ${old ? 'They need to reload the page.' : mine ? 'Reload this page, you come back to this lobby.' : 'Everybody reloads the page.'} Otherwise the match can go wrong.`;
 }
 const allReady = () => { const L = crew(); return ready && L.length > 0 && L.every(q => q.ready) && new Set([hero, ...L.map(q => q.hero)]).size === L.length + 1; };
 /* the state of all players below their heroes, and the Play button of the host, which wakes up once everybody is ready */
@@ -1263,12 +1263,23 @@ function drawReady() {
   $('pl').hidden = !L.length || Net.role !== 'host'; /* alone there is nobody to wait for, only a code to give away */ $('cl').hidden = L.length >= MAX_TEAM - 1 || Net.role !== 'host' || !Net.api.direct; const b = $('pl'); b.disabled = !go || wantPlay; b.textContent = wantPlay ? 'Starting…' : 'Play';
 }
 let lob = null, run = 0, lastRun = 0; /* what a run sends is cleared, so that nothing old reaches the next one */ const CLEAR_RUN = Object.fromEntries('me b heal mags got f g s q ps ros h n k d dr dc pr pw nq nu st vt ak tl bl ag'.split(' ').map(k => [k, null])), lobbySend = () => Net.send({ ...CLEAR_RUN, hero, nick, ver: VERSION, lobby: 1, rdy: ready ? rdyFor() : 0, left: lastRun, ...(Net.role === 'host' ? { to: Net.guests().map(q => q.peer), ls: crew().map(q => [q.peer, q.hero, q.nick, +q.lobby, +q.ready]), go: 0, run, hard, easy } : { run: 0 }) });
-async function lobby() {
+async function lobby(back) {
   if (!$('online').hidden) return; /* already open, for example through a link */
   $('modes').hidden = true; const o = $('online'); o.hidden = false; o.innerHTML = '<p>Connecting…</p>'; const slow = setTimeout(() => { if (!Net.api) lobbyOff(); }, 9000); const api = await Net.init(); clearTimeout(slow); if (o.hidden) return; if (!api) return lobbyOff();
   /* a friend's link joins their game, once. Otherwise a game with a code of its own opens at once, and the panel also takes a friend's code. */
   const link = api.direct && /^#join-([A-Z]{4})$/.exec(location.hash)?.[1]; o.innerHTML = '<p id="ls" role="status">Connecting…</p><div class="row" style="margin-top:10px"><button class="dark" id="bk">Back</button></div>'; $('bk').onclick = toMenu;
-  if (link) { history.replaceState(null, '', location.pathname + location.search); if (await enter(link, 'guest')) return; } await enter(newCode(), 'host');
+  if (link) { history.replaceState(null, '', location.pathname + location.search); if (await enter(link, 'guest')) return; }
+  else if (back) for (let i = 0; i < 8 && !o.hidden; i++) { /* the old connection can take some seconds to end */ if (await enter(back.code, back.role, back)) return; if (o.hidden) return; $('ls').textContent = 'Going back to your lobby…'; await new Promise(q => setTimeout(q, 1500)); }
+  if (!o.hidden) await enter(newCode(), 'host');
+}
+/* A reload, for example for a new version, leads back to the same lobby. The note is written only when the page closes and lives only in this tab. left: the run this player was in, so that the others know that it is over for them. */
+const BACK = 'monster-schlacht-lobby', BACK_TIME = 5 * 60e3;
+addEventListener('pagehide', () => { try { if (Net.room && Net.role && Net.code) sessionStorage.setItem(BACK, JSON.stringify({ code: Net.code, role: Net.role, left: G ? G.run : lastRun, ...Net.room.self, at: Date.now() })); else sessionStorage.removeItem(BACK); } catch (e) {} Net.room?.leave?.().catch?.(() => {}); });
+addEventListener('pageshow', e => { if (e.persisted && Net.room) location.reload(); }); /* the browser kept the old page, but its connection is closed */
+function lobbyBefore() {
+  let o = null; try { o = JSON.parse(sessionStorage.getItem(BACK)); sessionStorage.removeItem(BACK); } catch (e) {}
+  if (!o || !/^[A-Z]{4}$/.test(o.code) || !/^(host|guest)$/.test(o.role) || !(Math.abs(Date.now() - o.at) < BACK_TIME)) return null; const own = /^[a-f0-9]{16}$/.test(o.id) && /^[a-f0-9]{32}$/.test(o.key);
+  return { code: o.code, role: o.role, left: num(o.left, 0, 1e9), ...(own ? { id: o.id, key: o.key } : {}) };
 }
 const newCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); };
 /* leave the own, still empty game and go to the friend's */
@@ -1277,8 +1288,8 @@ async function joinCode() {
   $('jn').disabled = true; clearInterval(lob); Net.close(); if (!await enter(c, 'guest') && !$('online').hidden && await enter(newCode(), 'host')) $('jt').textContent = 'That did not work. Try the code again.';
 }
 function lobbyOff() { $('online').innerHTML = '<p>Online play is not available here. On claude.ai, both players must be signed in. You can still play with the computer partner.</p><div class="row" style="margin-top:10px"><button class="go" id="bk">Back</button></div>'; $('bk').onclick = toMenu; }
-async function enter(code, role) {
-  $('ls').textContent = 'Connecting…'; try { await Net.open(code, role, gone); } catch (e) { $('ls').textContent = 'Could not connect. Try again in a moment.'; return false; } if ($('online').hidden) { Net.close(); return false; } /* Back was pressed meanwhile */ run = fresh ? mapSeed : newSeed(); if (role === 'host' && run !== mapSeed) plant(run); lastRun = 0; Net.code = code; lobbySend(); drawMenu(); roomPanel(role); return true;
+async function enter(code, role, back) {
+  $('ls').textContent = 'Connecting…'; try { await Net.open(code, role, gone, () => { if (G) alone(); }, back); } catch (e) { $('ls').textContent = 'Could not connect. Try again in a moment.'; return false; } if ($('online').hidden) { Net.close(); return false; } /* Back was pressed meanwhile */ run = fresh ? mapSeed : newSeed(); if (role === 'host' && run !== mapSeed) plant(run); lastRun = back?.left || 0; Net.code = code; lobbySend(); drawMenu(); roomPanel(role); return true;
 }
 function roomPanel(role) {
   const code = Net.code; $('online').hidden = false;
@@ -1291,7 +1302,7 @@ function roomPanel(role) {
     if (set.length > mateSet) snd('mate'); mateSet = set.length; drawReady(); const wait = here.filter(q => !q.ready), all = !wait.length && !away.length, text = !there ? '' : !ready ? all ? `${listOf(set.map(whoIs))} ${set.length > 1 ? 'are' : 'is'} ready. Only you are missing.` : 'Press “I am ready” when you have your hero.' : wait.length ? `Waiting for ${listOf(wait.map(whoIs))} to be ready.` : away.length ? `${listOf(away.map(whoIs))} ${away.length > 1 ? 'are' : 'is'} still in the last run.` : role === 'host' ? 'Everybody is ready. Press Play to start.' : 'Everybody is ready. Waiting for the host to press Play.';
     if (role === 'host') { const n = L.length + 1; $('ls').textContent = !L.length ? Net.trouble() || 'Give your friends this code. Up to four can play.' : `${text || `${listOf(away.map(whoIs))} ${away.length > 1 ? 'are' : 'is'} still in the last run and will come back here.`} ${n} of ${MAX_TEAM} players${n < MAX_TEAM ? ', more can join with this code' : ''}.`; tryStart(); return; }
     const seat = o?.go === 1 && Array.isArray(o.to) ? o.to.indexOf(Net.mine()) + 1 : 0, started = o && !o.lobby;
-    $('ls').textContent = Net.full() ? 'This game already has four players.' : started && !(seat && o.run !== lastRun) ? 'The others are still in a run. You can join when they come back here.' : o ? `${text || 'Starting…'} Difficulty: ${['', 'normal', 'hard', 'easy'][lvlOf(o)]}.${swapped}` : Net.trouble() || 'Looking for this game.';
+    $('ls').textContent = Net.full() ? 'This game already has four players.' : started && !(seat && o.run !== lastRun) ? 'The others are still in a run. You can join when they come back here.' : o ? `${text || 'Starting…'} Difficulty: ${['', 'normal', 'hard', 'easy'][lvlOf(o)]}.${swapped}` : Net.peer ? 'The host is away for a moment. Waiting for them to come back.' : Net.trouble() || 'Looking for this game.';
     if (seat && o.run !== lastRun) joinRun(o, seat);
   }, 250);
 }
@@ -1395,7 +1406,7 @@ function render(dt) {
   if (stage.r) stage.r.root.visible = !G; for (const m of stage.mates) m.r.root.visible = !G; if (!G) names(); world.sky.position.copy(cam.position); sun.position.set(x + SUN[0], y + SUN[1], z + SUN[2]); sun.target.position.set(x, y, z); { const m = G && G.players.find(p => p !== me && Math.hypot(p.x - me.x, p.z - me.z) < 32), S = map.seen; S[2].copy(cam.position); if (G) S[0].set(me.x, me.y, me.z); else S[0].copy(stage.r.root.position); if (m) S[1].set(m.x, m.y, m.z); else S[1].copy(S[0]); } map.cull(cam.position.x, cam.position.z, LEVELS[level].view); shadeN++; if (LEVELS[level].every === 1 || shadeN % 2) ren.shadowMap.needsUpdate = true; const w = map.group.userData.water; if (w) w.time.value = now; ren.render(world, cam);
 }
 function loop(t) { countFps(t); const raw = (t - last) / 1000; last = t; const dt = clamp(raw, 0, .05); frameMs = raw * 1000; if (raw > 1) { /* the page was in the background */ dt0 += frameMs; frameMs = 0; } if (!document.hidden) { now += dt; if (G) step(dt); render(dt); soundScene(); if (raw < .5) { slowT += raw; if (++frames === 60) { pace(slowT / 60); logPace(slowT / 60); frames = slowT = 0; } } } requestAnimationFrame(loop); }
-function start(d) { if (HERO_STATS[d?.hero]) hero = d.hero; window.claude?.hot?.snapshot(() => ({ hero })); setTimeout(async () => { await Promise.race([meetServer().catch(() => {}), new Promise(q => setTimeout(q, 2500))]); try { build(); gfxLevel(); } catch (e) { console.error(e); $('load').textContent = 'This browser cannot show the 3D game.'; return; } menuHero(); drawMenu(); muteText(); camText(); fit(); addEventListener('resize', fit); $('load').hidden = true; $('menu').hidden = false; Board.init(drawLead); if (window.claude?.use) Net.init(); else if (/^#join-[A-Z]{4}$/.test(location.hash)) lobby(); requestAnimationFrame(loop); }, 30); }
+function start(d) { if (HERO_STATS[d?.hero]) hero = d.hero; window.claude?.hot?.snapshot(() => ({ hero })); setTimeout(async () => { await Promise.race([meetServer().catch(() => {}), new Promise(q => setTimeout(q, 2500))]); try { build(); gfxLevel(); } catch (e) { console.error(e); $('load').textContent = 'This browser cannot show the 3D game.'; return; } menuHero(); drawMenu(); muteText(); camText(); fit(); addEventListener('resize', fit); $('load').hidden = true; $('menu').hidden = false; Board.init(drawLead); const back = lobbyBefore(); if (window.claude?.use && !back) Net.init(); else if (back || /^#join-[A-Z]{4}$/.test(location.hash)) lobby(back); requestAnimationFrame(loop); }, 30); }
 self.game = { stage, get G() { return G; }, get me() { return me; }, get deck() { return deck; }, get map() { return map; }, keys, begin, step(n, dt = .033) { for (let i = 0; i < n && G; i++) { now += dt; step(dt); } }, choose, get yaw() { return yaw; }, plant, get seed() { return mapSeed; }, set slots(n) { slots = n; drawSlots(); }, set acorns(n) { acorns = n; }, get info() { return { ...ren.info.memory, scene: world.children.length }; }, get hero() { return hero; }, toMenu, harm, finish, redraw: () => drawDeck(true), icon, addFoe, set yaw(v) { yaw = v; } };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
