@@ -24,6 +24,7 @@ const corner = i => [Math.cos(i * PI / 3) * HX, Math.sin(i * PI / 3) * HX];
 
 /* Every seed gives another map: hills, river, paths, trees and places. The same seed gives the same map on both players' screens. Returns null when a seed leaves too little room. */
 function makeMap(...a) { swap = LOOKS[look].swap; try { return growMap(...a); } finally { swap = null; } }
+const TREE_GAP = 4.9; // metres from trunk to trunk
 function growMap(diam, top, real, seed = 1) {
   const rs = k => hash0(seed % 9973 + k * 1.37, Math.floor(seed / 9973) % 9973 + k), ox = Math.floor(rs(1) * 900), oz = Math.floor(rs(2) * 900), hash = (a, b) => hash0(a + ox, b + oz), noise = (x, z) => noise0(x + ox, z + oz);
   const R = diam / 2, tiles = new Map(), n = Math.ceil(R / HX), levels = Math.round(top / STEP);
@@ -120,13 +121,16 @@ function growMap(diam, top, real, seed = 1) {
     G.rock = rockGeo();
     const put = {}; for (const k in G) put[k] = [];
     const add = (k, x, y, z, s, a) => put[k].push(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, 0)), V(s, s * (k === 'fir' ? .9 + hash(x, z) * .35 : 1), s)));
+    /* no tree stands closer than this to another tree or rock, so that heroes can walk through every forest and see the monsters in it */
+    const near = new Map(), cellOf = (x, z) => Math.floor(x / TREE_GAP) * 4096 + Math.floor(z / TREE_GAP), stand = (x, z) => { const k = cellOf(x, z); if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); };
+    const roomy = (x, z) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const s of near.get(cellOf(x + i * TREE_GAP, z + j * TREE_GAP)) || []) if (Math.hypot(x - s[0], z - s[1]) < TREE_GAP) return false; return true; };
     for (const t of tiles.values()) {
       const h = hash(t.q + 40, t.r + 7), forest = noise(t.x * .035 + 50, t.z * .035); if (t.river || t.clear) continue;
       const slot = i => { const a = i * 2.1 + t.n * 6, d = i ? 1.5 : .3; return [t.x + Math.cos(a) * d, t.z + Math.sin(a) * d]; };
       if (!t.path) {
-        if (!t.open && t.d > 13 && (forest > .5 ? h < .62 : h < .13)) { const m = forest > .62 ? 1 + Math.floor(t.n * 2.6) : 1; for (let i = 0; i < m; i++) { const [x, z] = slot(i), s = .8 + hash(i, t.n) * .75, k = hash(t.n, i) > .78 ? 'young' : 'fir'; add(k, x, t.y, z, s, t.n * 9 + i); solids(t, x, z, .42 * s); } }
-        else if (!t.open && t.d > 24 && h > .985 && t.lv < levels * .7) { add('tower', t.x, t.y, t.z, 1, t.n * 6); solids(t, t.x, t.z, 2.2); }
-        else if (!t.open && t.d > 13 && h > .9) { const s = .6 + t.n * 1.1; add('rock', t.x, t.y, t.z, s, t.n * 6); solids(t, t.x, t.z, s * .85); }
+        if (!t.open && t.d > 13 && (forest > .5 ? h < .62 : h < .13)) { const m = forest > .62 ? 1 + Math.floor(t.n * 2.6) : 1; for (let i = 0; i < m; i++) { const [x, z] = slot(i); if (!roomy(x, z)) continue; stand(x, z); const s = .8 + hash(i, t.n) * .75, k = hash(t.n, i) > .78 ? 'young' : 'fir'; add(k, x, t.y, z, s, t.n * 9 + i); solids(t, x, z, .42 * s); } }
+        else if (!t.open && t.d > 24 && h > .985 && t.lv < levels * .7) { stand(t.x, t.z); add('tower', t.x, t.y, t.z, 1, t.n * 6); solids(t, t.x, t.z, 2.2); }
+        else if (!t.open && t.d > 13 && h > .9) { if (!roomy(t.x, t.z)) continue; const s = .6 + t.n * 1.1; stand(t.x, t.z); add('rock', t.x, t.y, t.z, s, t.n * 6); solids(t, t.x, t.z, s * .85); }
         else if (h > .87) add('stump', t.x + 1, t.y, t.z, .9, t.n);
         for (let i = 0; i < 3; i++) { const a = hash(i, t.n) * 6.3, d = .6 + hash(t.n, i) * 1.8; add(i === 2 && h > .6 ? 'flower' : 'grass', t.x + Math.cos(a) * d, t.y, t.z + Math.sin(a) * d, .8 + t.n * .5, a); }
       }
