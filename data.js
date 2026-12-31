@@ -139,7 +139,7 @@ const POWER = { near: 15, kill: .014, elite: .09, time: 8 /* seconds the partner
 const CARRY = { first: 70, again: 100, speed: .62, min: 45, max: 80, reach: 4.6, pack: 7 }, SHIELD = 15; // SHIELD: seconds at a trader without being hurt, online
 const WHY = ['Level up', 'Shrine blessing', 'Golden chest', 'Giant acorn'];
 const BELL_TIME = 4, SHRINE_TIME = 6, points = d => d.boss ? 1000 : d.elite ? 150 : d.xp * 10, coinsFor = d => d.boss ? 0 : d.elite ? 10 : d.xp;
-// a suction machine pulls all XP and drops on the map to itself, once, for a short time
+// a suction machine pulls all XP on the map to itself, once, for a short time. Other drops stay where they are
 const MAGNET = { cost: 25, time: 12, reach: 5.6, orbit: 3, speed: 17 };
 const chestPrice = n => 5 * n * n + 15 * n + 30; // 30, 50, 80, 120, 170, 230 … coins for a player's first, second, third … chest
 // the trader: the price of a plain common card. It rises with the team's level and with each purchase; the value of the card multiplies it
@@ -208,7 +208,8 @@ const STAT_HELP = { dmg: 'All weapons hit harder', rate: 'Weapons fire faster', 
 const ICONS = {
   storm: [['b', '#8f7bff', 0, .1, 0, .5, 1.2, .1, 0, 0, -.5], ['b', '#b9a8ff', .2, .34, .06, .3, .8, .1, 0, 0, -.5], ['y', '#fff3d6', -.05, 0, .1, .04, 1.9, .04, 0, 0, -.5], ['b', '#ffe04a', .55, -.35, .1, .16, .55, .1, 0, 0, -.5], ['b', '#ffe04a', .5, -.75, .1, .16, .55, .1, 0, 0, -.5]],
   spore: [['y', '#f2e6cf', 0, -.3, 0, .24, .9, .24], ['s', '#8fd45a', 0, .28, 0, .82, .5, .82], ['s', '#eaffa0', .3, .58, .45, .16, .1, .14], ['s', '#eaffa0', -.35, .5, .5, .13, .1, .12], ['s', '#eaffa0', 0, .76, .1, .15, .08, .15], ['s', '#d8ff8a', .85, .8, 0, .1, .1, .1], ['s', '#d8ff8a', -.8, .95, .1, .08, .08, .08]],
-  dmg: [['b', '#ff7a4a', 0, 0, 0, 1.25, .95, .7], ...[0, 1, 2, 3].map(i => ['b', i % 2 ? '#ff8f5c' : '#ffa274', -.47 + i * .315, .1, .4, .29, .8, .3]), ['b', '#ffb38a', .1, -.3, .56, .95, .28, .24, 0, 0, .12], ['b', '#e2572e', 0, -.72, 0, .95, .55, .6], ['b', '#ffd24a', 0, -.98, 0, 1.08, .22, .72]],
+  /* the boxing glove of the damage card, for the Fury drop on the ground */
+  dmg: [['s', '#e8382f', .05, .3, 0, .68, .6, .56], ['s', '#e8382f', .02, -.08, 0, .54, .5, .48], ['s', '#e8382f', -.5, .02, .3, .22, .4, .24, 0, 0, -.35], ['s', '#f2483c', .1, .42, .22, .56, .42, .42], ['y', '#fff6e6', 0, -.66, 0, .52, .5, .52], ['y', '#ffc23a', 0, -.45, 0, .55, .1, .55], ['y', '#ffc23a', 0, -.9, 0, .57, .1, .57]],
   chill: [...[0, 1, 2].flatMap(i => [['b', i % 2 ? '#d8f6ff' : '#a8e4ff', 0, 0, i * .03, .17, 1.9, .16, 0, 0, i * 1.0472]]), ...[0, 1, 2, 3, 4, 5].flatMap(i => two(k => [['b', '#ffffff', Math.sin(i * 1.0472) * .62 + Math.cos(i * 1.0472) * k * .15, Math.cos(i * 1.0472) * .62 - Math.sin(i * 1.0472) * k * .15, .06, .12, .42, .13, 0, 0, -i * 1.0472 - k * .8]])), ['s', '#5fc4f0', 0, 0, .12, .24, .24, .16]],
   soup: [['s', '#c98a5a', 0, -.15, 0, .9, .55, .9], ['y', '#8a5238', 0, .16, 0, .95, .14, .95], ['y', '#ff9a4a', 0, .22, 0, .78, .08, .78], ['s', '#ffe08a', .25, .27, .2, .16, .05, .14], ['s', '#7fd45a', -.25, .27, .1, .14, .05, .12], ['y', '#e6ecf2', .6, .6, -.1, .05, 1, .05, 0, 0, -.6]]
 };

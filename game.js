@@ -687,7 +687,7 @@ function placeStep(dt) {
     P.shrine.forEach((c, i) => { if (G.shrines & 1 << i) return; const n = shrineTeam(c).length, was = G.charge[i]; if (n && !G.woken[i]) { G.woken[i] = 1; for (let k = 0; k < few(7 + min * 2); k++) { const a = R() * 6.28; addFoe(pickFoe(min), c.x + Math.cos(a) * 15, c.z + Math.sin(a) * 15); } } G.charge[i] = clamp(was + (n ? dt * n : -dt * .4), 0, SHRINE_TIME); if (G.charge[i] >= SHRINE_TIME) { G.shrines |= 1 << i; G.bonus++; for (const p of G.players) p.pts += 100; say('Shrine complete. Everyone gets an upgrade.'); ring(c.x, c.z, 9, '#7dffe0', .8); grant(1); } });
   }
   if (G.cleared !== G.clearSeen) { const d = G.cleared & ~G.clearSeen; G.clearSeen = G.cleared; P.nest.forEach((c, i) => { if (!(d & 1 << i)) return; if (Math.hypot(c.x - me.x, c.z - me.z) < 90) say('Nest destroyed, bonus coins earned. The arrow leads to the next one.'); ring(c.x, c.z, 9, '#ffd24a', .8); snd('clear'); }); }
-  if (G.mags !== G.magSeen) { const d = G.mags & ~G.magSeen; G.magSeen = G.mags; P.magnet.forEach((c, i) => { if (!(d & 1 << i)) return; say(Math.hypot(c.x - me.x, c.z - me.z) < 30 ? `All XP and drops fly here for ${MAGNET.time} seconds. Stay close.` : 'A partner started a suction machine.'); ring(c.x, c.z, 9, '#c58bff', .8); snd('magnet'); }); }
+  if (G.mags !== G.magSeen) { const d = G.mags & ~G.magSeen; G.magSeen = G.mags; P.magnet.forEach((c, i) => { if (!(d & 1 << i)) return; say(Math.hypot(c.x - me.x, c.z - me.z) < 30 ? `All XP flies here for ${MAGNET.time} seconds. Stay close.` : 'A partner started a suction machine.'); ring(c.x, c.z, 9, '#c58bff', .8); snd('magnet'); }); }
   if (G.shrines !== G.shrineSeen) { const d = G.shrines & ~G.shrineSeen; G.shrineSeen = G.shrines; P.shrine.forEach((c, i) => { if (d & 1 << i) { ring(c.x, c.z, 8, '#7dffe0', .8); Fx.flash(c.x, c.t.y + 2, c.z, '#7dffe0', 2.5, .5); } }); }
 }
 /* the trader's stall uses the card screen */
@@ -752,7 +752,7 @@ function drawGain(dt, at) {
 }
 function gemStep(dt) {
   G.pulls.forEach((t, i) => { if (t > 0) G.pulls[i] = Math.max(0, t - dt); }); const mags = map.places.magnet.filter((_, i) => G.pulls[i] > 0);
-  if (mags.length) for (const g of G.gems) if (!g.on) { let m = null, l = 1e9; for (const q of mags) { const e = Math.hypot(q.x - g.x, q.z - g.z); if (e < l) { l = e; m = q; } } if (l > MAGNET.orbit + .3) {
+  if (mags.length) for (const g of G.gems) if (!g.on && g.v) { /* only XP: hearts and other drops stay where they are */ let m = null, l = 1e9; for (const q of mags) { const e = Math.hypot(q.x - g.x, q.z - g.z); if (e < l) { l = e; m = q; } } if (l > MAGNET.orbit + .3) {
       const s = Math.min(l - MAGNET.orbit, (MAGNET.speed + l * .35) * dt) / l, dx = (m.x - g.x) * s, dz = (m.z - g.z) * s;
       /* a hero anywhere along this step's path catches it, however fast it flies */
       for (const p of G.players) if (up(p) && !g.on) { const u = clamp(((p.x - g.x) * dx + (p.z - g.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(p.x - g.x - dx * u, p.z - g.z - dz * u) < 3.2 * (1 + .01 * st(p, 'magnet'))) { g.on = 1; g.x += dx * u; g.z += dz * u; } }
