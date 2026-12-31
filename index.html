@@ -339,6 +339,13 @@ body:not(.touch):has(#stash:not([hidden])) #use{bottom:326px}@media(min-height:7
 @media(max-width:860px){#who.many{grid-template-columns:repeat(2,minmax(0,1fr))}#who.many .kit ul{grid-template-columns:1fr 1fr;gap:1px 12px;font-size:12px}#who.many .kit li{gap:4px}}
 @media(min-width:1180px) and (min-height:560px){#who.many{grid-template-columns:1fr 1fr 400px 1fr 1fr;align-items:end}#who.many .hero:nth-child(n+3){grid-column:4}#who.many .hero:nth-child(4){grid-column:5}}
 #rdy,.rit{display:contents}.rp{position:fixed;left:0;top:0;padding:4px 13px;border-radius:99px;border:2px solid #ffc9b5;background:#0d2733f0;color:#ffc9b5;font-weight:700;font-size:15px;line-height:1.3;white-space:nowrap;pointer-events:none}.rp.on{border-color:#7dffb0;background:#17573cf5;color:#7dffb0}.rp.on:before{content:"✓ "}
+/* the READY button: an empty box while you are not ready, a green button with a tick when you are */
+#gg:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:10px;padding-block:5px;white-space:nowrap}
+#gg i{flex:none;width:28px;height:28px;border-radius:8px;border:3px solid #3a1c12;background:#fff3}
+#gg span{display:grid;text-align:left;line-height:1.15}#gg b{font-size:17px}#gg small{font-size:13px;font-weight:600}
+#gg.on{background:#17573c;color:#eafff3;box-shadow:inset 0 0 0 3px #7dffb0}
+#gg.on i{border-color:#7dffb0;background:#7dffb0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2b1c' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 13l5 5L19.5 7'/%3E%3C/svg%3E") center/20px no-repeat;animation:tickin .25s ease-out}
+@keyframes tickin{from{transform:scale(.4)}60%{transform:scale(1.2)}}@media(prefers-reduced-motion:reduce){#gg.on i{animation:none}}
 #online #pl:disabled{background:#21404b;color:#9db6be;box-shadow:none;filter:none;opacity:1}
 @media(max-height:820px) and (min-width:621px){#online #verw+.row button{min-height:44px;padding-block:4px;white-space:nowrap}}
 #cards.loot .card:hover:enabled,#cards.loot .card:focus-visible{box-shadow:0 0 0 3px #ffd86a,0 0 36px #ffb52e}
