@@ -44,6 +44,7 @@ const TYPES = {
   mp3: 'audio/mpeg',
   svg: 'image/svg+xml',
   png: 'image/png',
+  webmanifest: 'application/manifest+json',
 };
 /* the names in assets/ hold a hash of the content, so browsers may keep these files for good */
 for (const f of readdirSync(`${DIR}/assets`)) {

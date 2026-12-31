@@ -3,7 +3,7 @@ import { touch } from '../core/dom.js';
 import { gfx, gfxOwn } from '../core/settings.js';
 import { Fx } from '../effects/Fx.js';
 import { lamps, ren, sun, world } from './scene.js';
-import { fit } from './viewport.js';
+import { fit, vh } from './viewport.js';
 
 export let ratio = Math.min(devicePixelRatio || 1, 1.5),
   level = 0,
@@ -71,11 +71,9 @@ export function pace(f, playing) {
     if (!STEPS[next]) break;
     step = next;
     /* a step that changes nothing on this screen does not count */
-    if (STEPS[step][0] !== before[0] || stepRatio(step, innerHeight, devicePixelRatio || 1) !== before[1])
-      n--;
+    if (STEPS[step][0] !== before[0] || stepRatio(step, vh, devicePixelRatio || 1) !== before[1]) n--;
   }
-  if (STEPS[step][0] === before[0] && stepRatio(step, innerHeight, devicePixelRatio || 1) === before[1])
-    return;
+  if (STEPS[step][0] === before[0] && stepRatio(step, vh, devicePixelRatio || 1) === before[1]) return;
   gfxLevel();
   try {
     localStorage.setItem(STEP_KEY, step);

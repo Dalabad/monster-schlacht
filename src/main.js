@@ -14,7 +14,7 @@ import { Board } from './net/Board.js';
 import { Net } from './net/Net.js';
 import { meetServer } from './net/account.js';
 import { gfxLevel } from './render/quality.js';
-import { fit } from './render/viewport.js';
+import { fit, vh, vw } from './render/viewport.js';
 import { initGameLog } from './systems/gameLog.js';
 import { initValley } from './systems/valley.js';
 import { exposeTestHooks } from './testHooks.js';
@@ -81,6 +81,10 @@ async function openGame() {
   camText();
   fit();
   addEventListener('resize', fit);
+  /* an iPhone tells about a turn before the page has its new size. In a timer, because a new size empties the picture that was just drawn. */
+  new ResizeObserver(([{ contentRect: r }]) => {
+    if (Math.round(r.width) !== vw || Math.round(r.height) !== vh) setTimeout(fit);
+  }).observe($('c'));
   $('load').hidden = true;
   $('menu').hidden = false;
   Board.init(drawLead);

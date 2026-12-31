@@ -7,11 +7,15 @@
       name="claude:search"
       content="A co-op monster survival game in 3D, in the genre of Megabonk and Vampire Survivors. Pick an animal hero, run over a hilly low-poly forest island, clear monster nests with automatic weapons, collect coins for chests and traders, choose upgrades and beat the boss. Play alone, with a computer partner, or online with up to four players and a game code. Works with keyboard and mouse or touch."
     />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- the iPhone keeps this from the moment the icon is added: without it an empty bar stays at the top in landscape -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#0e4456" />
     <meta name="apple-mobile-web-app-title" content="Monster Schlacht" />
     <link rel="icon" type="image/svg+xml" href="./src/images/favicon.svg" />
+    <link rel="manifest" href="./src/images/app.webmanifest" />
     <link rel="apple-touch-icon" href="./src/images/touch-icon.png" />
     <link
       rel="stylesheet"
@@ -415,6 +419,33 @@
             </form>
           </div>
         </div>
+      </div>
+    </div>
+    <div id="home" class="over" hidden role="dialog" aria-label="Full screen">
+      <div class="lb">
+        <header>
+          <h2>Full screen</h2>
+          <button class="go" id="homex">Close</button>
+        </header>
+        <p>
+          Safari on the iPhone shows only videos in full screen. As an app the game fills the whole screen:
+        </p>
+        <ol>
+          <li>
+            <b>1</b
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" /></svg
+            >Tap Share
+          </li>
+          <li>
+            <b>2</b
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="4" />
+              <path d="M12 8v8M8 12h8" /></svg
+            >Add to Home Screen
+          </li>
+          <li><b>3</b><img src="./src/images/touch-icon.png" alt="" />Open it from there</li>
+        </ol>
       </div>
     </div>
     <div id="myst" class="over" hidden role="dialog" aria-label="My stats">

@@ -3,6 +3,10 @@
   inset: 0;
   display: grid;
   overflow-y: auto;
+  /* keeps the content away from the notch, while the background still fills the screen */
+  border: solid transparent;
+  border-width: var(--st) var(--sr) var(--sb) var(--sl);
+  background-origin: border-box !important;
 }
 #menu {
   align-content: space-between;

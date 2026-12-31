@@ -1,3 +1,60 @@
+/* how an iPhone gets the game in full screen */
+#home {
+  z-index: 9;
+  place-items: center;
+  padding: 14px;
+}
+#home[hidden] {
+  display: none;
+}
+#home .lb {
+  grid-template-rows: none;
+  width: min(620px, 100%);
+  overflow-y: auto;
+}
+#home ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#home li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 8px 12px;
+  border: 3px solid #2b7486;
+  border-radius: 16px;
+  background: var(--plate);
+  font-weight: 700;
+  text-align: center;
+}
+#home li b {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  color: #ffd24a;
+  font:
+    900 24px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+#home li :is(svg, img) {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+#home li svg {
+  fill: none;
+  stroke: #7dffe0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* the settings page: one coloured card for each topic, like the cards of the other pages */
 #opts {
   z-index: 9;
@@ -149,5 +206,26 @@
   }
   #optl .pcode {
     gap: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .gfxd {
+    grid-template-columns: 74px 1fr;
+    font-size: 14px;
+  }
+  .gfxl button,
+  .gfxd button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 480px) {
+  .setc .gfxp {
+    grid-template-rows: none;
+    align-content: start;
+  }
+  /* a wide shadow would be cut off at the notch */
+  #pick,
+  .lb {
+    box-shadow: 0 6px 16px #0006;
   }
 }

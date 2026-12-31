@@ -241,7 +241,7 @@
 #toast {
   position: fixed;
   left: 50%;
-  top: 18px;
+  top: max(18px, var(--st));
   transform: translateX(-50%);
   z-index: 9;
   margin: 0;
@@ -682,7 +682,7 @@ body:not(.touch):has(#use:not([hidden])) #msg {
 }
 #fps {
   position: fixed;
-  right: 8px;
+  right: max(8px, var(--sr));
   bottom: 3px;
   z-index: 50;
   font:

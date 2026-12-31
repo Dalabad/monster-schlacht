@@ -12,8 +12,9 @@ export let vw = 1,
   vh = 1;
 
 export function fit() {
-  vw = innerWidth || 1;
-  vh = innerHeight || 1;
+  /* the size of the canvas as it is laid out: on an iPhone the size of the window is late after a turn */
+  vw = $('c').clientWidth || innerWidth || 1;
+  vh = $('c').clientHeight || innerHeight || 1;
   placeHud();
   const ratio = pickRatio(vh);
   ren.setPixelRatio(ratio);

@@ -211,7 +211,13 @@ button.bn i {
 }
 /* the display of a match moves from the edge to the center: --ix and --iy come from the slider */
 #hud {
-  inset: var(--iy, 0) var(--ix, 0);
+  inset: max(var(--iy, 0px), var(--st)) max(var(--ix, 0px), var(--sr)) max(var(--iy, 0px), var(--sb))
+    max(var(--ix, 0px), var(--sl));
+}
+/* the bar at the top goes on beside the notch */
+body:not(.inset) #xp {
+  left: calc(-1 * var(--sl));
+  right: calc(-1 * var(--sr));
 }
 .inset #xp {
   border-radius: 7px;

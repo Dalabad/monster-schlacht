@@ -91,7 +91,7 @@ const hopBtns = [...document.querySelectorAll('.hop')],
       label(b, 'Auto jump', autoHop);
     });
 
-/* full screen, for touch devices whose browser allows it (iPhones do not) */
+/* Full screen, for touch devices whose browser allows it. Safari on the iPhone does not: there the button in the menu shows how to add the game to the Home Screen. Only Safari on such devices knows navigator.standalone, it is true for the app. */
 const fullBtns = [...document.querySelectorAll('.full')],
   isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
@@ -182,6 +182,22 @@ export function initOptions() {
         }
       };
     });
+  else if (touch && navigator.standalone === false && !window.claude) {
+    const b = $('menu').querySelector('.full'),
+      close = () => {
+        $('home').hidden = true;
+        b.focus();
+      };
+    b.hidden = false;
+    b.onclick = () => {
+      $('home').hidden = false;
+      $('homex').focus();
+    };
+    $('homex').onclick = close;
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('home').hidden) close();
+    });
+  }
   for (const e of ['fullscreenchange', 'webkitfullscreenchange'])
     document.addEventListener(e, () => {
       fullBtns.forEach((b) => (b.textContent = isFull() ? 'Exit full screen' : 'Full screen'));
