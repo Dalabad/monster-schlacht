@@ -746,7 +746,10 @@ body:has(#cards:not([hidden])) #msg {
   gap: 10px;
   justify-content: center;
 }
-#sum div {
+#sum > div {
+  --c: #ffd24a;
+  position: relative; /* holds the bar along its lower edge */
+  overflow: hidden;
   display: grid;
   min-width: 104px;
   padding: 9px 14px;
@@ -764,7 +767,11 @@ body:has(#cards:not([hidden])) #msg {
   color: var(--soft);
   font-size: 14px;
 }
+#sum .mw {
+  height: 6px;
+}
 #sum .rec {
+  --c: #a4521c;
   background: var(--a);
   color: #33200a;
 }
@@ -1032,7 +1039,7 @@ body:has(#cards:not([hidden])) #msg {
   #sum {
     gap: 7px;
   }
-  #sum div {
+  #sum > div {
     min-width: 0;
     padding: 7px 11px;
   }
@@ -1077,7 +1084,7 @@ body:has(#cards:not([hidden])) #msg {
   #end .low {
     gap: 7px;
   }
-  #sum div {
+  #sum > div {
     grid-template-columns: auto auto auto;
     align-items: baseline;
     gap: 6px;

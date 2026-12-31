@@ -15,6 +15,7 @@ export default defineConfig({
   base: './', // GitHub Pages serves the game from a subfolder
   build: {
     target: 'es2022',
+    chunkSizeWarningLimit: 700, // three.js alone has 600 kB
     assetsInlineLimit: 0, // sounds load in the background and do not make the script larger
     rollupOptions: {
       output: { manualChunks: (id) => (id.includes('node_modules/three') ? 'three' : undefined) }, // changes far less often than the game

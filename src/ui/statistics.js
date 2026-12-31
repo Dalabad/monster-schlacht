@@ -25,17 +25,9 @@ export function battle(p) {
   return `<div class="btl"><div class="bh"><b>Weapon</b><span>Kills</span><span>Damage</span></div>${l.map(([k, [n, v]]) => `<div class="bw"><i style="width:${(v / top) * 100}%"></i>${icon[k] ? `<img src="${icon[k]}" alt="">` : `<em style="background:${TALLY[k]?.[1] || '#fff'}"></em>`}<b>${WEAPONS[k]?.name || TALLY[k]?.[0]}</b><span>${n}</span><span>${short(v)}</span></div>`).join('') || '<p>No damage done.</p>'}<p class="sl">${f.map(([k, n]) => `<span><b>${n}</b> ${ENEMIES.find((e) => e.id === k)?.name}</span>`).join('')}</p><p class="tk">Damage taken: <b>${short(p.taken || 0)}</b></p></div>`;
 }
 
-export function totText() {
-  const best = (o) => Object.entries(o).sort((a, b) => b[1] - a[1])[0],
-    h = best(tot.h),
-    w = best(tot.w);
-  return tot.n
-    ? `All your games: ${tot.n} played, ${tot.won} won, ${short(tot.k)} kills${h ? `, most played ${heroOf(h[0]).name} (${h[1]})` : ''}${w ? `, deadliest weapon ${WEAPONS[w[0]]?.name || TALLY[w[0]][0]}` : ''}`
-    : '';
-}
-
-/* the same totals as small tiles with pictures, below the logo */
+/* the totals of all games as small tiles with pictures: below the logo and on the end screen */
 export function totTiles() {
+  if (!tot.n) return '';
   const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0],
     h = top(tot.h),
     w = top(tot.w),

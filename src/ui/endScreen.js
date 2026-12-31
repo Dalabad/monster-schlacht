@@ -11,7 +11,7 @@ import { G, me } from '../core/state.js';
 import { st } from '../entities/player.js';
 import { icon, portrait } from '../render/icons.js';
 import { statNow, upChips } from './deckView.js';
-import { battle, totText } from './statistics.js';
+import { battle, totTiles } from './statistics.js';
 import { map } from '../world/activeMap.js';
 
 export function endScreen(won, rec) {
@@ -28,7 +28,7 @@ export function endScreen(won, rec) {
     : G.stage
       ? `You saved ${G.stage === 1 ? 'one valley' : G.stage + ' valleys'}, and that counts as a victory.`
       : G.t < RUN_TIME && !G.rung
-        ? `You held out for ${clockText(G.t)}. The Hollow Fir wakes at ${clockText(RUN_TIME)}.`
+        ? 'The Hollow Fir was still asleep.'
         : 'You made it to the Hollow Fir. So close!';
   $('leaves').innerHTML = Array.from(
     { length: 18 },
@@ -40,13 +40,14 @@ export function endScreen(won, rec) {
       G.hard ? 'Time, hard' : G.easy ? 'Time, easy' : 'Time',
       clockText(G.t),
       rec ? 'New best' : `Best ${clockText(G.hard ? bestHard : G.easy ? bestEasy : best)}`,
+      G.stage || G.rung ? 0 : G.t / RUN_TIME, // how far it was to the boss
     ],
     ['Level', G.lvl, ''],
-    ['Nests destroyed', bits(G.cleared), `of ${map.places.nest.length}`],
+    ['Nests', bits(G.cleared), `of ${map.places.nest.length}`, bits(G.cleared) / map.places.nest.length],
   ]
     .map(
-      ([k, v, x]) =>
-        `<div${x === 'New best' ? ' class="rec"' : ''}><small>${k}</small><b>${v}</b><small>${x}</small></div>`,
+      ([k, v, x, part]) =>
+        `<div${x === 'New best' ? ' class="rec"' : ''}><small>${k}</small><b>${v}</b><small>${x}</small>${part ? `<i class="mw"><u style="width:${Math.min(1, part) * 100}%"></u></i>` : ''}</div>`,
     )
     .join('');
   {
@@ -57,7 +58,7 @@ export function endScreen(won, rec) {
       `<div class="nutbox"><i class="nut"></i><p><b>+${G.acorns}</b> golden acorns${won ? ` <small>${acornsFor(0, true, G.hard, G.easy)} of them for the win</small>` : ''}</p>${cost ? `<div class="nb"><i style="--a:${Math.min(1, was / cost) * 100}%;--b:${Math.min(1, acorns / cost) * 100}%"></i></div><small>${acorns >= cost ? `Weapon slot ${slots + 1} is ready to unlock` : `${acorns} of ${cost} for weapon slot ${slots + 1}`}</small>` : `<small>${acorns} in total</small>`}</div>`,
     );
   }
-  $('tots').textContent = totText();
+  $('tots').innerHTML = totTiles();
   $('end').classList.remove('stats');
   $('eswap').textContent = 'Show the stats';
   const top = Math.max(...G.players.map((p) => p.pts)),

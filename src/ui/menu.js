@@ -146,7 +146,7 @@ export function drawMenu() {
   drawTop();
   setTot(cleanTot(tot));
   $('mtot').hidden = !tot.n;
-  $('mtot').innerHTML = tot.n ? totTiles() : '';
+  $('mtot').innerHTML = totTiles();
   if (!Net.room) {
     taken = '';
     swapped = '';

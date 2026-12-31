@@ -416,14 +416,14 @@
 .nutbox > small {
   grid-column: 1/-1;
 }
-#sum div {
+#sum > div {
   min-width: 0;
 }
 @media (min-width: 1000px) and (min-height: 481px) {
   #sum {
     width: 356px;
   }
-  #sum div {
+  #sum > div {
     padding: 8px 8px;
   }
   #sum b {
@@ -959,20 +959,19 @@ body:not(.touch):has(#use:not([hidden])) #msg {
   display: none;
 }
 #tots {
-  margin: 0;
-  font-size: 14px;
-  color: var(--soft);
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
 }
-@media (max-height: 480px) {
+/* low screens need the room for the heroes; the same numbers are under "My stats" */
+@media (max-height: 739px) {
   #tots {
     display: none;
   }
 }
 @media (max-height: 480px) {
-  #tots {
-    font-size: 12px;
-  }
   .btl {
     font-size: 12px;
     gap: 1px;
