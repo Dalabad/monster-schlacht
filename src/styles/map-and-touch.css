@@ -571,7 +571,7 @@
   .touch #gear {
     left: 138px;
     bottom: 40px;
-    max-width: calc(100vw - 276px - var(--sl) - var(--sr));
+    max-width: calc(var(--w) - 276px);
   }
   .touch #gear span {
     font-size: 12px;
@@ -868,7 +868,7 @@ body:not(.touch) #stash:not(.touch *) {
   right: 50%;
   bottom: 96px;
   transform: translateX(50%);
-  width: min(660px, calc(100vw - 32px));
+  width: min(660px, calc(var(--w) - 32px));
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
@@ -953,7 +953,7 @@ body:not(.touch) #stash:not(.touch *) {
   z-index: 1;
 }
 body:not(.touch) #stash:not(.touch *) {
-  width: min(800px, calc(100vw - 32px));
+  width: min(800px, calc(var(--w) - 32px));
   gap: 12px;
 }
 body:not(.touch) #stash:not(.touch *) .mini {
@@ -995,7 +995,7 @@ body:not(.touch) #stash:not(.touch *) .mini b {
 }
 @media (max-height: 480px) {
   .touch #stash {
-    width: min(580px, calc(100vw - 264px - 2 * max(var(--sl), var(--sr))));
+    width: min(580px, calc(var(--w) - 264px));
   }
   .touch #stash .mini img {
     width: 54px;
@@ -1058,7 +1058,7 @@ body:not(.touch):has(#stash:not([hidden])) #use {
   #menu .tools {
     flex-wrap: wrap;
     justify-content: flex-end;
-    max-width: calc(100vw - 24px);
+    max-width: calc(var(--w) - 24px);
     gap: 6px;
   }
   #menu .tools button {

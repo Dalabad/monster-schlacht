@@ -672,7 +672,7 @@
   .side .hero {
     flex: 0 1 640px;
     min-width: 0;
-    max-height: calc(100vh - 250px);
+    max-height: calc(var(--h) - 250px);
     overflow-y: auto;
     scrollbar-width: thin;
   }
@@ -720,7 +720,7 @@
     display: none;
   }
   .side .hero {
-    max-height: calc(100vh - 215px);
+    max-height: calc(var(--h) - 215px);
   }
 }
 /* three or four narrow panels: the monsters move over to the stats */

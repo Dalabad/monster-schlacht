@@ -4,6 +4,9 @@
   --sr: env(safe-area-inset-right, 0px);
   --sb: calc(env(safe-area-inset-bottom, 0px) / 2);
   --sl: env(safe-area-inset-left, 0px);
+  /* the size of the part of the screen that can hold content: use these, not the full 100vw and 100vh */
+  --w: calc(100vw - var(--sl) - var(--sr));
+  --h: calc(100vh - var(--st) - var(--sb));
   --panel: #0e4456;
   --card: #175a6d;
   --ink: #f2fffc;
@@ -877,7 +880,7 @@ body:has(#cards:not([hidden])) #shr {
   .touch #gear {
     left: 160px;
     bottom: 12px;
-    max-width: calc(100vw - 290px);
+    max-width: calc(var(--w) - 290px);
   }
   .touch #boost {
     flex-direction: row;

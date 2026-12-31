@@ -125,3 +125,54 @@
   font-size: 26px;
   white-space: nowrap;
 }
+
+/* a phone held upright: one row for the golden buttons, one for the small ones */
+@media (max-width: 480px) {
+  #end .ebtn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ebtn .tile {
+    min-width: 0;
+    font-size: 14px;
+  }
+  #modes .gold {
+    gap: 8px;
+    padding-inline: 6px;
+    font-size: 21px;
+    white-space: normal;
+  }
+  #modes .gold svg {
+    width: 26px;
+    height: 26px;
+  }
+  #items header p {
+    display: none;
+  }
+  #items header {
+    gap: 8px;
+  }
+  #items header > div:first-child {
+    flex: none;
+  }
+  #items header h2 {
+    font-size: 24px;
+  }
+  #items #itn,
+  #items #itn * {
+    font-size: 13px;
+  }
+  #items #itn {
+    margin-left: auto;
+    padding-inline: 8px;
+  }
+}
+/* a phone held sideways */
+@media (max-height: 480px) {
+  /* over the stats, not over the goods */
+  .shop #leave {
+    justify-self: start;
+  }
+  #cards:has(.gp) #cn {
+    display: none;
+  }
+}
