@@ -39,6 +39,7 @@ const DUMMY_KIND = 1; // the dummy takes the place of this monster, in this fram
 const OWNER = { bubble: 'coon', log: 'coon', bees: 'fox' }; // heroes for weapons that nobody starts with
 const heroFor = (w) => Object.keys(HERO_STATS).find((h) => HERO_STATS[h].w === w) || OWNER[w];
 const MATE = [-2.7, 1]; // where the friend stands, seen from the hero
+const MINE_NEARER = 0.9; // m
 const SPOTS = [
   [2.9, 0.4],
   [2.5, 2.5],
@@ -156,7 +157,11 @@ function step(dt) {
   setNow(now + dt);
   clock += dt;
   for (const p of G.players) {
+    /* the mines of the hero land nearer to the dummies, because these never come close enough to set off one at its feet */
+    const nearer = duo.a === 'mine' && mode !== 'attack' ? MINE_NEARER : 0;
+    p.x += nearer;
     fire(p, dt);
+    p.x -= nearer;
     show(p, dt);
   }
   moveFoes(dt);
