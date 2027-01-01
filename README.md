@@ -123,7 +123,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/Dalabad/monster-
 
 ## Credits
 
-The recorded sounds are CC0, from [Kenney](https://kenney.nl) and from rubberduck, artisticdude, BMacZero and the pack "Medieval sound effects - Weapon Textures" on [OpenGameArt](https://opengameart.org). The game makes the music and all other sounds itself.
+The recorded sounds are CC0, from [Kenney](https://kenney.nl) and from rubberduck, artisticdude, BMacZero, bretbernhoft, AntumDeluge, bart and the pack "Medieval sound effects - Weapon Textures" on [OpenGameArt](https://opengameart.org). The game makes the music and all other sounds itself.
 
 ## License
 
