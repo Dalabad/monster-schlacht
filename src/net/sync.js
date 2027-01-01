@@ -14,6 +14,7 @@ import { pop } from '../effects/bursts.js';
 import { turn } from '../entities/movement.js';
 import { maxHp, up } from '../entities/player.js';
 import { Board } from './Board.js';
+import { AHEAD, TOP_SPEED, runOn, share, speedOf } from './glide.js';
 import { Net } from './Net.js';
 import { ABC, pack, packPos, unpack, unpackPos } from './pack.js';
 import { cleanBuild, cleanCard, num } from './validate.js';
@@ -54,26 +55,54 @@ const packOf = (p) => [
     1,
     p.slots,
     p.ban,
+    +(p.runX || 0).toFixed(2),
+    +(p.runZ || 0).toFixed(2),
   ],
   buildOf = (p) => ({ w: p.w, s: p.s, u: p.u });
 
-function readMate(p, a, dt) {
-  if (!Array.isArray(a)) return;
+/* how fast the heroes of this device run, measured from one message to the next. A hidden tab stands still. */
+function clockHeroes() {
+  for (const p of G.players) {
+    if (p.kind === 'net') continue;
+    const l = p.sentAt;
+    if (l && now - l.t < 0.01 && !document.hidden) continue;
+    [p.runX, p.runZ] = l && !document.hidden ? speedOf(p.x - l.x, p.z - l.z, now - l.t) : [0, 0];
+    p.sentAt = { x: p.x, z: p.z, t: now };
+  }
+}
+
+/* the same message is read again in every frame until a new one arrives. Meanwhile the hero runs on, but not into a wall or off the map. */
+function aimOf(p, a) {
   const x = num(a[0], -200, 200, p.x),
     y = num(a[1], -60, 80, p.y),
-    z = num(a[2], -200, 200, p.z),
-    k = Math.min(1, dt * 12);
-  if (Math.hypot(x - p.x, z - p.z) > 12) {
-    p.x = x;
-    p.y = y;
-    p.z = z;
+    z = num(a[2], -200, 200, p.z);
+  if (p.news !== a) {
+    p.news = a;
+    p.heard = now;
+    p.runX = num(a[12], -TOP_SPEED, TOP_SPEED);
+    p.runZ = num(a[13], -TOP_SPEED, TOP_SPEED);
+    p.aim = [x, y, z];
   }
+  if (!G.hold && !p.down && !a[8] && (p.runX || p.runZ)) {
+    const [nx, nz] = runOn(x, z, p.runX, p.runZ, now - p.heard),
+      g0 = map.ground(x, z),
+      g = map.ground(nx, nz);
+    if (g0 !== null && g !== null && g - p.aim[1] < 0.95 && !map.blocked(nx, nz, 0.38))
+      p.aim = [nx, a[4] ? y : y + g - g0, nz];
+  }
+  return p.aim;
+}
+
+function readMate(p, a, dt) {
+  if (!Array.isArray(a)) return;
+  const [x, y, z] = aimOf(p, a),
+    k = share(Math.hypot(x - p.x, z - p.z), dt);
   p.x += (x - p.x) * k;
   p.y += (y - p.y) * k;
   p.z += (z - p.z) * k;
   turn(p, num(a[3], -1e4, 1e4), dt);
   p.air = a[4] ? 1 : 0;
-  p.mv = !!a[5];
+  p.mv = !!a[5] && now - p.heard < AHEAD;
   p.picking = Math.floor(num(a[6], 0, 2));
   p.paused = !!a[8];
   p.left = num(a[9], 0, 1, 1);
@@ -194,6 +223,7 @@ export function sync(dt) {
   sendT -= dt;
   if (sendT > 0) return;
   sendT = 1 / 15;
+  clockHeroes();
   const out = {
     nick,
     act: me.act || '',

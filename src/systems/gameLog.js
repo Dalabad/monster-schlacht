@@ -3,6 +3,7 @@ import { bits } from '../core/format.js';
 import { gfx, runLogs } from '../core/settings.js';
 import { G, me, now } from '../core/state.js';
 import { maxHp, up } from '../entities/player.js';
+import { Net } from '../net/Net.js';
 import { Own } from '../net/Own.js';
 import { level, ratio } from '../render/quality.js';
 import { ren } from '../render/scene.js';
@@ -48,6 +49,12 @@ const mateFar = (p) => {
   return l.length ? Math.round(Math.min(...l)) : -1;
 };
 
+/* seconds without news: a guest hears only the host, the host hears every guest */
+const silentFor = () =>
+  G.mode === 'guest'
+    ? now - (G.heard ?? now)
+    : Math.max(0, ...G.players.filter((p) => p.kind === 'net').map((p) => now - (p.heard ?? now)));
+
 export function logStep(dt) {
   if (!logOn()) return;
   const L = (G.log ||= { ev: [], line: [], fps: [], at: Date.now() });
@@ -62,7 +69,7 @@ export function logStep(dt) {
     logged('boss');
   }
   if (G.lvl !== L.lvl) L.lvl = G.lvl;
-  if (G.mode === 'guest') L.gap = Math.max(L.gap || 0, now - (G.heard ?? now));
+  L.gap = Math.max(L.gap || 0, silentFor());
   logT -= dt;
   if (logT > 0) return;
   logT = 15;
@@ -72,7 +79,8 @@ export function logStep(dt) {
 /* one line of the series, every 15 seconds and once at the end */
 function logRow(L) {
   const f = logF.splice(0).sort((a, b) => a - b),
-    q = (v) => (v ? Math.round(1 / v) : 0);
+    q = (v) => (v ? Math.round(1 / v) : 0),
+    line = Net.health();
   if (L.line.length < 160)
     L.line.push([
       Math.round(G.t),
@@ -99,6 +107,9 @@ function logRow(L) {
       slowF,
       Math.round(longF * 1000),
       +(L.gap || 0).toFixed(1),
+      +(line.gap / 1000).toFixed(1),
+      Math.round(line.delay),
+      line.again,
     ]);
   slowF = longF = L.gap = 0;
 }
@@ -160,7 +171,7 @@ export function sendLog(end) {
         .map((_, i) => ['C', 'D'][i])
         .map((k) => `,hp${k}%,dealt${k},taken${k}`)
         .join('') +
-      ',foesNear,partnerFar,slowFrames,longestMs,hostGap',
+      ',foesNear,partnerFar,slowFrames,longestMs,partnerGap,lineGap,lineDelayMs,reconnects',
     line: L.line,
     events: L.ev,
     device: {

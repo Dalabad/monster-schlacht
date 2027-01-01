@@ -204,6 +204,13 @@ function join(w, me) {
       n = 0;
     }
     if (binary || ++n > MAX_PER_SECOND) return;
+    /* a player asks whether the line still works. This is not for the others. */
+    const ping = data.length < 20 && /^ping:(\d{1,12})$/.exec(data.toString());
+    if (ping) {
+      w.alive = true;
+      send(w, { t: 'pong', n: +ping[1] });
+      return;
+    }
     let p;
     try {
       p = JSON.parse(data);
