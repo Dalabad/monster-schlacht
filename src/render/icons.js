@@ -71,6 +71,7 @@ export function studio(size = 128) {
     q.imageSmoothingQuality = 'high';
     q.drawImage(cv, 0, 0, size, size);
     icon[id] = sm.toDataURL();
+    return sm;
   };
   return {
     shot,

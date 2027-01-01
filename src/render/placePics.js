@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { DROPS } from '../config/drops.js';
 import { ENEMIES } from '../config/enemies.js';
 import { foeGeo } from './foeMesh.js';
-import { dropGeos } from './gemMesh.js';
+import { dropMesh } from './gemMesh.js';
 import { icon, studio } from './icons.js';
 import { goldMat, placeGeo, placeMat } from '../world/places.js';
 
-/* Pictures of the places, drops and monsters for the guide, taken when they are first needed. The models are the ones of the valley. */
+/* Pictures of the places and monsters for the guide, taken when they are first needed. The models are the ones of the valley. */
 const SIZE = 256;
 
 /* name: [model, parts that shine, rotation around x and y, further parts as [model, x, y, z, rotation around x, gold]] */
@@ -46,11 +46,18 @@ export function placePics() {
     }
     shot('place-' + name, g, null, rx, ry, 0);
   }
-  dropGeos().forEach((g, i) => {
-    shot('drop-' + DROPS[i].id, g, placeMat, 0.1, 0.35, 0);
-    g.dispose();
-  });
   shine.dispose();
+  done();
+}
+
+/* the drops are on the maps too, so their pictures are taken at the start: a picture during a run would stutter */
+export const dropPic = [];
+
+export function dropPics() {
+  const { shot, done } = studio(SIZE);
+  DROPS.forEach((d, i) => {
+    dropPic[i] = shot('drop-' + d.id, dropMesh[i].geometry, placeMat, 0.1, 0.35, 0);
+  });
   done();
 }
 
