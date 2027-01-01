@@ -3,6 +3,7 @@ import { NEST_KINDS } from '../config/nests.js';
 import { M, PI, V, clamp } from '../core/math.js';
 import { hash, hash0, noise0 } from '../core/noise.js';
 import { mix, tone } from '../render/colors.js';
+import { dotted } from '../render/seeThrough.js';
 import { DIR, HX, Q3, STEP, corner, key } from './hex.js';
 import { LOOKS, SKY, col, look, setSwap } from './palette.js';
 import { waterMat } from './water.js';
@@ -733,7 +734,7 @@ function growMap(diam, top, real, seed = 1, cast = null) {
       beams.push(b);
     }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    /* trees between the camera and a hero turn see-through. A fine dot pattern does it, so nothing needs sorting; shadows stay. */
+    /* trees between the camera and a hero turn see-through */
     const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     treeMat.onBeforeCompile = (q) => {
       q.uniforms.seen = { value: seen };
@@ -743,12 +744,7 @@ function growMap(diam, top, real, seed = 1, cast = null) {
           '#include <begin_vertex>',
           '#include <begin_vertex>\nvec3 root=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float w=1.75*length(instanceMatrix[0].xyz);vSee=.8*max(max(hides(root,seen[0],w),hides(root,seen[1],w)),1.-smoothstep(w+1.4,w+3.,distance(root.xz,seen[2].xz)));vSee=max(vSee,1.-smoothstep(w,w+1.2,distance(root.xz,seen[2].xz)));',
         );
-      q.fragmentShader =
-        'varying float vSee;\n' +
-        q.fragmentShader.replace(
-          'void main() {',
-          'void main() {\nif(vSee>.01){vec2 f=mod(floor(gl_FragCoord.xy),4.);vec2 h=mod(f,2.),k=floor(f/2.);float b=(4.*mod(2.*h.x+3.*h.y,4.)+mod(2.*k.x+3.*k.y,4.)+.5)/16.;if(b<vSee)discard;}',
-        );
+      q.fragmentShader = dotted(q.fragmentShader);
     };
     /* the same trees with a fraction of the triangles, for those far away */
     const FAR = {

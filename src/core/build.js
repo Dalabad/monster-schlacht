@@ -69,24 +69,27 @@ export async function build(pause, seed = newSeed()) {
     const n = e.elite || e.boss || e.core ? 8 : MAXF,
       g = foeGeo(e.m),
       m = new THREE.InstancedMesh(g, foeMat, n);
-    g.setAttribute('inst', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
+    g.setAttribute('inst', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
     m.castShadow = true;
     m.frustumCulled = false;
     m.count = 0;
     world.add(m);
     foeMesh[i] = m;
+    g.computeBoundingBox();
+    m.userData.top = g.boundingBox.max.y;
     if (n < MAXF) return;
     const h = foeGeo(
         e.m.filter((p) => p[5] * p[6] * p[7] > 0.0012 && Math.max(p[5], p[6], p[7]) > 0.1),
         partFar,
       ),
       w = new THREE.InstancedMesh(h, foeMat, n);
-    h.setAttribute('inst', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
+    h.setAttribute('inst', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
     w.castShadow = true;
     w.frustumCulled = false;
     w.count = 0;
     world.add(w);
     foeFar[i] = w;
+    w.userData.top = m.userData.top;
   });
   gemMeshes();
   dropGeos().forEach((g, i) => {

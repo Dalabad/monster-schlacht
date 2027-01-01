@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { G, now } from '../core/state.js';
+import { G, me, now } from '../core/state.js';
 import { foeFar, foeMesh } from './foeMesh.js';
 import { dropMesh, gemCol, gemEdge, gemGlow, gemMesh, gemTier, glowMesh } from './gemMesh.js';
 import { liftOf } from '../systems/foeSkills.js';
 import { look } from './quality.js';
 import { cam } from './scene.js';
+import { veil } from './seeThrough.js';
 import { map } from '../world/activeMap.js';
 
 /* ---------- drawing ---------- */
@@ -43,8 +44,9 @@ export function drawFoes() {
       mtx.compose(pv.set(f.x + pv.x, f.y + h + pv.y, f.z + pv.z), qt, sv.set(s, s, s));
     }
     const q = m.geometry.attributes.inst;
-    q.array[m.count * 2] = f.t * (f.d.boss ? 3 : f.d.fly ? 4 : 5 + f.d.sp);
-    q.array[m.count * 2 + 1] = Math.min(1, f.hit * 7);
+    q.array[m.count * 3] = f.t * (f.d.boss ? 3 : f.d.fly ? 4 : 5 + f.d.sp);
+    q.array[m.count * 3 + 1] = Math.min(1, f.hit * 7);
+    q.array[m.count * 3 + 2] = veil(f, m.userData.top, me, (me.cy ?? me.y) + 1.9, cam.position);
     m.setMatrixAt(m.count++, mtx);
   }
   for (const m of [...foeMesh, ...foeFar])
@@ -54,7 +56,7 @@ export function drawFoes() {
       const q = m.geometry.attributes.inst;
       for (const [a, n] of [
         [m.instanceMatrix, 16],
-        [q, 2],
+        [q, 3],
       ]) {
         a.clearUpdateRanges();
         a.addUpdateRange(0, m.count * n);
