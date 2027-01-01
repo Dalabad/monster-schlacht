@@ -506,7 +506,8 @@ button.bn {
 #myst,
 #items,
 #home,
-#opts {
+#opts,
+#guide {
   background: radial-gradient(circle at 50% 40%, #12405299, #081a22f2);
 }
 #ll {
