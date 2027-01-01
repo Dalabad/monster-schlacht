@@ -1,72 +1,6 @@
 :root {
   --mini: clamp(118px, 21vw, 250px);
 }
-#life {
-  position: absolute;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  width: min(440px, 38vw);
-  height: 38px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #1a0d14e6;
-  border: 3px solid #0b2530;
-  box-shadow: 0 0 0 2px #ffffff40;
-}
-#life i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  height: 100%;
-}
-#life .ghost {
-  background: #fff;
-}
-#life .now {
-  background: linear-gradient(#7be07a, #35a355);
-}
-#life.mid .now {
-  background: linear-gradient(#ffd65c, #e09a1c);
-}
-#life.low .now {
-  background: linear-gradient(#ff6b6b, #d01f35);
-}
-#life.low,
-#life.down {
-  box-shadow:
-    0 0 0 3px #ff3d4f,
-    0 0 22px #ff3d4f;
-  animation: beat 0.85s infinite;
-}
-#life.heals {
-  box-shadow:
-    0 0 0 3px #8dff8a,
-    0 0 20px #8dff8a;
-}
-#life b {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font:
-    900 24px/1 'Londrina Solid',
-    Impact,
-    sans-serif;
-  color: #fff;
-  text-shadow:
-    0 0 4px #000,
-    0 2px 2px #000;
-}
-@keyframes beat {
-  0%,
-  50%,
-  100% {
-    transform: translateX(-50%);
-  }
-  15% {
-    transform: translateX(-50%) scale(1.05);
-  }
-}
 #hurt {
   position: fixed;
   inset: 0;
@@ -76,28 +10,11 @@
   background: radial-gradient(ellipse, #e0102c00 45%, #e0102c70);
   z-index: 1;
 }
-#life.ouch {
-  box-shadow:
-    0 0 0 4px #fff,
-    0 0 26px 6px #ff2d45;
-  animation: ouch 0.28s;
-}
 .bar.ouch {
   background: #a3142a !important;
   box-shadow:
     0 0 0 3px #ff3d4f,
     0 0 16px #ff3d4f;
-}
-@keyframes ouch {
-  20% {
-    transform: translate(calc(-50% - 11px), 4px);
-  }
-  45% {
-    transform: translate(calc(-50% + 10px), -3px);
-  }
-  70% {
-    transform: translate(calc(-50% - 6px), 2px);
-  }
 }
 #wide {
   position: fixed;
@@ -205,23 +122,7 @@
     0 0 0 2px #ffd86a,
     0 0 24px #ffb52e70;
 }
-.touch #life {
-  bottom: auto;
-  top: auto;
-  bottom: 168px;
-  width: min(300px, 64vw);
-  height: 32px;
-}
 @media (max-height: 480px) {
-  #life,
-  .touch #life {
-    bottom: 10px;
-    width: min(300px, 32vw);
-    height: 30px;
-  }
-  #life b {
-    font-size: 20px;
-  }
   :root {
     --mini: clamp(104px, 30vh, 140px);
   }
@@ -232,7 +133,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #life,
   #nuts,
   #shr i {
     animation: none !important;
@@ -273,7 +173,7 @@
 #use {
   position: absolute;
   left: 50%;
-  bottom: 112px;
+  bottom: calc(118px + var(--up));
   transform: translateX(-50%);
   pointer-events: auto;
   display: flex;
@@ -294,9 +194,6 @@
     700 16px/1.3 Karla,
     sans-serif;
 }
-.touch #use {
-  bottom: 214px;
-}
 .touch #use kbd {
   display: none;
 }
@@ -309,7 +206,7 @@
 #need {
   position: absolute;
   left: 50%;
-  top: 112px;
+  bottom: calc(182px + var(--up)); /* above the button, the top middle is for bosses */
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -344,7 +241,6 @@
 }
 @media (max-width: 700px) {
   #need {
-    top: 190px;
     font-size: 14px;
     white-space: normal;
     width: max-content;
@@ -355,9 +251,13 @@
     height: 30px;
   }
 }
+#hud:has(#stash:not([hidden])) #need {
+  bottom: auto;
+  top: 36%;
+}
 @media (max-height: 480px) {
   #need {
-    top: 86px;
+    bottom: 112px;
   }
 }
 @media (max-height: 480px) {
@@ -475,9 +375,6 @@
 }
 /* phone held sideways: nothing may lie under the joystick or the jump button */
 @media (max-height: 480px) {
-  body:has(#hud:not([hidden])) #ver {
-    display: none;
-  }
   .touch {
     --mini: clamp(84px, 38vh, 130px);
   }
@@ -516,15 +413,6 @@
     font-size: 13px;
     padding: 1px 9px 1px 6px;
   }
-  .touch #time {
-    font-size: 27px;
-  }
-  .touch #lvl {
-    font-size: 13px;
-  }
-  .touch #lvl small {
-    font-size: 12px;
-  }
   .touch #mini {
     top: 15px;
   }
@@ -561,26 +449,6 @@
     width: 72px;
     height: 72px;
   }
-  .touch #life {
-    bottom: 8px;
-    height: 26px;
-  }
-  .touch #life b {
-    font-size: 18px;
-  }
-  .touch #gear {
-    left: 138px;
-    bottom: 40px;
-    max-width: calc(var(--w) - 276px);
-  }
-  .touch #gear span {
-    font-size: 12px;
-    padding: 2px 5px;
-  }
-  .touch #gear img {
-    width: 16px;
-    height: 16px;
-  }
   .touch #use {
     bottom: 74px;
     min-height: 38px;
@@ -600,9 +468,6 @@
   }
 }
 @media (min-height: 481px) {
-  .touch #gear {
-    bottom: 206px;
-  }
   .touch #msg {
     top: 46%;
   }
@@ -683,7 +548,7 @@
 }
 body:not(.touch):has(#use:not([hidden])) #msg {
   top: auto;
-  bottom: 178px;
+  bottom: calc(184px + var(--up));
 }
 #fps {
   position: fixed;
@@ -784,14 +649,6 @@ body:not(.touch):has(#use:not([hidden])) #msg {
     display: none;
   }
 }
-@media (max-width: 620px) {
-  #pow {
-    width: 96px;
-  }
-  #pow span {
-    font-size: 12px;
-  }
-}
 #stash {
   padding: 8px 12px 12px;
   border-radius: 20px;
@@ -817,7 +674,7 @@ body:not(.touch):has(#use:not([hidden])) #msg {
 }
 body:not(.touch) #stash:not(.touch *) {
   right: 50%;
-  bottom: 96px;
+  bottom: calc(112px + var(--up));
   transform: translateX(50%);
   width: min(660px, calc(var(--w) - 32px));
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -946,6 +803,7 @@ body:not(.touch) #stash:not(.touch *) .mini b {
 }
 @media (max-height: 480px) {
   .touch #stash {
+    bottom: calc(72px + var(--up));
     width: min(580px, calc(var(--w) - 264px));
   }
   .touch #stash .mini img {
@@ -967,11 +825,11 @@ body:not(.touch) #stash:not(.touch *) .mini b {
   }
 }
 body:not(.touch):has(#stash:not([hidden])) #use {
-  bottom: 326px;
+  bottom: calc(342px + var(--up));
 }
 @media (min-height: 700px) {
   body:not(.touch):has(#stash:not([hidden])) #use {
-    bottom: 374px;
+    bottom: calc(390px + var(--up));
   }
 }
 @keyframes stin {
@@ -1479,12 +1337,12 @@ body:not(.touch):has(#stash:not([hidden])) #use {
     height: 34px;
   }
   .touch:has(#stash:not([hidden])) #use {
-    bottom: 130px;
+    bottom: calc(160px + var(--up));
   }
 }
 @media (max-width: 620px) and (min-height: 481px) {
   .touch #stash {
-    bottom: 208px;
+    bottom: calc(218px + var(--up));
   }
   .touch #stash .mini {
     padding: 3px 4px 5px;
@@ -1495,7 +1353,7 @@ body:not(.touch):has(#stash:not([hidden])) #use {
     height: 30px;
   }
   .touch:has(#stash:not([hidden])) #use {
-    bottom: 310px;
+    bottom: calc(320px + var(--up));
   }
 }
 #stash em {
@@ -1507,12 +1365,9 @@ body:not(.touch):has(#stash:not([hidden])) #use {
     display: none;
   }
 }
-/* on a tablet the health bar moves up, so the chest cards do not hide it */
+/* on a tablet the button stands above the chest cards */
 @media (min-width: 621px) and (min-height: 481px) {
-  .touch:has(#stash:not([hidden])) #life {
-    bottom: 246px;
-  }
   .touch:has(#stash:not([hidden])) #use {
-    bottom: 290px;
+    bottom: calc(318px + var(--up));
   }
 }

@@ -23,7 +23,7 @@ function drawPause() {
   $('pface').src = portrait(me.id);
   $('pface').style.setProperty('--c', COL[me.i]);
   $('pwho').textContent =
-    `${heroOf(me.id).name}, level ${G.lvl}${G.hard ? ', hard' : G.easy ? ', easy' : ''}`;
+    `${heroOf(me.id).name}, ${G.stage ? `valley ${G.stage + 1}, ` : ''}level ${G.lvl}${G.hard ? ', hard' : G.easy ? ', easy' : ''}`;
   $('pboth').hidden = G.mode !== 'host' && G.mode !== 'guest';
   $('pnum').innerHTML = [
     [G.t < G.bossAt ? clockText(G.bossAt - G.t) : 'Now', 'until the boss'],

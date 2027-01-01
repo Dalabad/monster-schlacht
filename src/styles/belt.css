@@ -1,0 +1,503 @@
+/* the belt at the bottom of the screen: weapons left, the hero in the middle, stats right */
+#hud {
+  --slot: clamp(96px, 6.5vw, 104px);
+  --tile: clamp(40px, 3.5vw, 56px);
+  --life: clamp(220px, calc(100vw - 1012px), 440px);
+  --round: 78px;
+  --belt: 20px; /* from the bottom of the screen to the belt */
+  --up: 0px; /* how much the things above the belt move up */
+}
+#hud:has(#boost:not([hidden])) {
+  --up: 62px;
+}
+#belt {
+  position: absolute;
+  left: 50%;
+  bottom: var(--belt);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+}
+#me {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin-right: -12px;
+}
+#face {
+  display: block;
+  width: var(--round);
+  height: var(--round);
+  border-radius: 50%;
+  background: var(--p1);
+  border: 4px solid #0b2530;
+  box-shadow: 0 0 0 2px #ffffff40;
+}
+#belt:has(#life.low, #life.down) #face {
+  background: #ff3d4f;
+}
+#lvl {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  min-width: 34px;
+  padding: 3px 6px;
+  border: 2px solid #0b2530;
+  border-radius: 9px;
+  background: #7dffe0;
+  color: #0b2530;
+  text-align: center;
+  font:
+    900 19px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+#life {
+  position: relative;
+  width: var(--life);
+  height: 38px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1a0d14e6;
+  border: 3px solid #0b2530;
+  box-shadow: 0 0 0 2px #ffffff40;
+}
+#life i {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+#life .ghost {
+  background: #fff;
+}
+#life .now {
+  background: linear-gradient(#7be07a, #35a355);
+}
+#life.mid .now {
+  background: linear-gradient(#ffd65c, #e09a1c);
+}
+#life.low .now {
+  background: linear-gradient(#ff6b6b, #d01f35);
+}
+/* one notch for every 25 health */
+#life::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 55%;
+  background: repeating-linear-gradient(90deg, #0000 0 calc(var(--n) - 2px), #0b253099 0 var(--n));
+}
+#life b {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font:
+    900 24px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+  color: #fff;
+  text-shadow:
+    0 0 4px #000,
+    0 2px 2px #000;
+}
+#life.low,
+#life.down {
+  box-shadow:
+    0 0 0 3px #ff3d4f,
+    0 0 22px #ff3d4f;
+  animation: beat 0.85s infinite;
+}
+#life.heals {
+  box-shadow:
+    0 0 0 3px #8dff8a,
+    0 0 20px #8dff8a;
+}
+#life.ouch {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 26px 6px #ff2d45;
+  animation: ouch 0.28s;
+}
+@keyframes beat {
+  15% {
+    transform: scale(1.05);
+  }
+  50% {
+    transform: none;
+  }
+}
+@keyframes ouch {
+  20% {
+    transform: translate(-11px, 4px);
+  }
+  45% {
+    transform: translate(10px, -3px);
+  }
+  70% {
+    transform: translate(-6px, 2px);
+  }
+}
+#xp {
+  height: 13px;
+  margin: 6px 8px 0;
+  border-radius: 7px;
+  background: #0b2530e0;
+  box-shadow: 0 0 0 2px #ffffff40;
+}
+#xp i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 7px;
+  background: #7dffe0;
+  transition: width 0.15s;
+}
+#xp.hit i {
+  animation: xphit 0.5s;
+}
+/* team attack: a ring that fills up */
+#pow {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--round);
+  height: var(--round);
+  min-height: 0;
+  margin-left: -12px;
+  padding: 0;
+  border: 4px solid #0b2530;
+  border-radius: 50%;
+  background: conic-gradient(var(--p1) var(--u, 0%), #3d5a66 0);
+  box-shadow: 0 0 0 2px #ffffff40;
+  color: #9fb9c2;
+  pointer-events: auto;
+}
+#pow svg {
+  width: 72%;
+  height: 72%;
+  padding: 11%;
+  border-radius: 50%;
+  background: #0b2530;
+}
+#pow.full {
+  box-shadow: 0 0 0 3px var(--p1);
+  color: #3a2408;
+  animation: useit 0.8s infinite alternate;
+}
+#pow.full svg {
+  background: var(--p1);
+}
+#pow kbd {
+  position: absolute;
+  right: -10px;
+  top: -12px;
+  padding: 4px 9px;
+  border: 2px solid #0b2530;
+  border-radius: 8px;
+  background: #fff;
+  color: #0b2530;
+  font:
+    900 20px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+#pow small {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  padding: 3px 10px;
+  border-radius: 9px;
+  background: #0b2530e6;
+  color: var(--p1);
+  font-size: 14px;
+  white-space: nowrap;
+}
+/* weapons */
+#weapons {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+}
+.slot {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  width: var(--slot);
+  min-height: calc(var(--slot) * 1.18);
+  padding: 3px;
+  border: 3px solid #ffffff38;
+  border-radius: 16px;
+  background: #0b2530e6;
+}
+.slot .pic {
+  display: grid;
+  place-items: center;
+  height: calc(var(--slot) * 0.62);
+  border-radius: 10px;
+  background: var(--plate);
+}
+.slot .pic img {
+  width: calc(var(--slot) * 0.58);
+  height: calc(var(--slot) * 0.58);
+  filter: var(--lift);
+}
+.slot .ups {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-evenly;
+}
+.slot .ups span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 19px;
+  letter-spacing: -0.4px;
+  color: #a8fff0;
+}
+.slot .ups img {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.friends {
+  position: absolute;
+  right: -7px;
+  top: -10px;
+  display: flex;
+}
+.friends img {
+  width: 30px;
+  height: 30px;
+  margin-left: -9px;
+  border: 2px solid #0b2530;
+  border-radius: 50%;
+  background: var(--c);
+}
+.friends .far {
+  filter: grayscale(1) brightness(0.6);
+}
+/* stats */
+#tiles {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  width: calc(var(--tile) * 7 + 30px);
+}
+.stat {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: var(--tile);
+  height: calc(var(--tile) * 1.1);
+  border-bottom: 3px solid #b9a8ff;
+  border-radius: 11px;
+  background: #0b2530d9;
+}
+.stat.attack {
+  border-color: #ff9a5a;
+}
+.stat.survive {
+  border-color: #7be07a;
+}
+.stat img {
+  width: 54%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 1px #fff);
+}
+.stat b {
+  font-size: clamp(12px, calc(var(--tile) * 0.25), 14px);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+}
+/* a new value shows itself once */
+:is(.slot, .stat).pop {
+  z-index: 1;
+  animation: gained 0.9s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes gained {
+  25% {
+    transform: scale(1.28);
+    box-shadow:
+      0 0 0 3px var(--p1),
+      0 0 26px var(--p1);
+  }
+}
+/* Fury and Swift */
+#boost {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--belt) + var(--round) + 10px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+#boost div {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 3px solid #0b2530;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) var(--u), #0b2530 0);
+}
+#boost img {
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #0b2530;
+}
+/* the time until the boss, on the edge of the map */
+#time {
+  position: absolute;
+  right: calc(12px + var(--mini) / 2);
+  top: calc(4px + var(--mini));
+  transform: translateX(50%);
+  min-width: 84px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: #0b2530;
+  box-shadow: 0 0 0 2px #ffffff40;
+  text-align: center;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+#btns {
+  top: calc(52px + var(--mini));
+}
+/* narrow windows: two rows of weapons, more rows of stats */
+@media (max-width: 1240px) {
+  :root:not(.touch) body:not(.touch) #weapons {
+    flex-wrap: wrap-reverse;
+    width: calc(var(--slot) * 2 + 8px);
+  }
+  :root:not(.touch) body:not(.touch) #tiles {
+    width: calc(var(--tile) * 4 + 15px);
+  }
+  #hud:has(#stash:not([hidden])) :is(#weapons, #tiles) {
+    visibility: hidden;
+  }
+}
+/* touch: the corners belong to the joysticks and the jump button, so weapons and stats stand above them */
+.touch #hud {
+  --slot: 96px;
+  --tile: 42px;
+  --life: clamp(180px, calc(100vw - 460px), 400px);
+}
+.touch #pow kbd {
+  display: none;
+}
+.touch:has(#stash:not([hidden])) :is(#weapons, #tiles) {
+  visibility: hidden; /* the chest's cards need the room */
+}
+.touch #weapons {
+  bottom: 164px;
+}
+.touch #tiles {
+  bottom: 252px;
+}
+@media (max-width: 1060px) {
+  .touch #use {
+    bottom: 290px;
+  }
+}
+@media (max-width: 900px) {
+  .touch #use {
+    bottom: 370px;
+  }
+}
+@media (max-width: 620px) {
+  .touch #hud {
+    --slot: 62px;
+    --tile: 38px;
+    --round: 56px;
+    --life: calc(100vw - 130px);
+    --belt: 150px; /* above the joysticks and the jump button */
+  }
+  .touch .slot {
+    min-height: 0;
+  }
+  .touch .slot .ups {
+    display: none;
+  }
+  .touch #use {
+    bottom: calc(232px + var(--up));
+  }
+  .touch #weapons {
+    bottom: 232px;
+  }
+  .touch #tiles {
+    bottom: 326px;
+  }
+}
+/* phone held sideways */
+@media (max-height: 480px) {
+  #hud,
+  .touch #hud {
+    --slot: 46px;
+    --tile: 36px;
+    --round: 50px;
+    --life: min(300px, 32vw);
+    --belt: 10px;
+  }
+  #life {
+    height: 26px;
+  }
+  #life b {
+    font-size: 18px;
+  }
+  #xp {
+    height: 8px;
+    margin-top: 4px;
+  }
+  #lvl {
+    font-size: 14px;
+    min-width: 26px;
+    padding: 1px 4px;
+  }
+  .slot {
+    min-height: 0;
+    border-radius: 11px;
+  }
+  .slot .ups {
+    display: none;
+  }
+  .friends img {
+    width: 20px;
+    height: 20px;
+  }
+  .touch #weapons {
+    left: 138px;
+    bottom: 72px;
+  }
+  .touch #tiles {
+    right: 138px;
+    bottom: 72px;
+  }
+  #time {
+    font-size: 18px;
+    min-width: 58px;
+    padding: 3px 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #life,
+  #pow.full,
+  :is(.slot, .stat).pop {
+    animation: none !important;
+  }
+}

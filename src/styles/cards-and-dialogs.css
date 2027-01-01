@@ -566,47 +566,6 @@ body:has(#cards:not([hidden])) #msg {
     margin: 0;
   }
 }
-#pow {
-  width: 170px;
-  margin: 5px auto 0;
-}
-#pow[hidden] {
-  display: none;
-}
-#pow div {
-  height: 9px;
-  border-radius: 5px;
-  background: #0b2530d0;
-  overflow: hidden;
-}
-#pow i {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #7dffe0, #ffd24a);
-  transition: width 0.2s;
-}
-#pow span {
-  font-size: 13px;
-  font-weight: 700;
-}
-#pow.full {
-  color: #ffd24a;
-}
-#pow.full div {
-  animation: useit 0.8s infinite alternate;
-}
-#boost .du {
-  background: #0b2530e8;
-  color: var(--d);
-  box-shadow: inset 0 0 0 2px var(--d);
-}
-#boost .du.off {
-  opacity: 0.6;
-  box-shadow: none;
-  color: #cfe4e8;
-}
 #stash {
   position: absolute;
   right: 12px;
@@ -646,7 +605,7 @@ body:has(#cards:not([hidden])) #msg {
 }
 .touch #stash {
   right: 50%;
-  bottom: 42px;
+  bottom: calc(112px + var(--up));
   transform: translateX(50%);
   width: min(430px, calc(var(--w) - 230px));
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -672,11 +631,8 @@ body:has(#cards:not([hidden])) #msg {
 .touch #stash .mini small {
   font-size: 12px;
 }
-.touch:has(#stash:not([hidden])) #gear {
-  display: none;
-}
 .touch:has(#stash:not([hidden])) #use {
-  bottom: 180px;
+  bottom: calc(318px + var(--up));
 }
 @media (max-width: 620px) {
   .touch #stash {
@@ -785,12 +741,6 @@ body:has(#cards:not([hidden])) #msg {
   .nickf input {
     width: 124px;
   }
-  #time {
-    font-size: 28px;
-  }
-  #lvl span {
-    display: none;
-  }
   #side {
     width: 124px;
   }
@@ -804,21 +754,8 @@ body:has(#cards:not([hidden])) #msg {
     margin-top: 98px;
     font-size: 38px;
   }
-  #gear {
-    max-width: calc(var(--w) - 136px);
-  }
-  #gear span {
-    font-size: 13px;
-    padding: 3px 7px;
-  }
   .bar small {
     font-size: 13px;
-  }
-  #boost {
-    bottom: 120px;
-  }
-  #boss {
-    top: 128px;
   }
 }
 @media (max-height: 480px) {
@@ -1458,6 +1395,10 @@ body:has(#cards:not([hidden])) #msg {
     0 0 3px #000a;
   pointer-events: none;
   white-space: nowrap;
+}
+/* during a run only on the pause screen */
+body:has(#hud:not([hidden])):has(#stop[hidden]) #ver {
+  display: none;
 }
 .pcode {
   display: grid;

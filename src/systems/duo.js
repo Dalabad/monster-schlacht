@@ -16,6 +16,14 @@ export const duoList = () =>
     return l.length && { D, on: nearTo(me, DUO_RANGE).some((q) => l.includes(q)) };
   }).filter(Boolean);
 
+/* the friends who make a duo with my weapon k. on: close enough */
+export const duoMates = (k) => {
+  const close = nearTo(me, DUO_RANGE);
+  return mates()
+    .filter((q) => DUOS.some((D) => (D.a === k && q.w[D.b]) || (D.b === k && q.w[D.a])))
+    .map((q) => ({ q, on: close.includes(q) }));
+};
+
 export function duoHit(f, d, p, id) {
   if ((p.duoT || 0) > now) return;
   const Q = nearTo(p, DUO_RANGE);

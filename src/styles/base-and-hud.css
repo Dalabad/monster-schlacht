@@ -109,24 +109,6 @@ canvas {
   inset: 0;
   pointer-events: none;
 }
-#xp {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 14px;
-  background: #0b2530d0;
-}
-#xp i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: #7dffe0;
-  transition: width 0.15s;
-}
-#xp.hit i {
-  animation: xphit 0.5s;
-}
 @keyframes xphit {
   0% {
     background: #fff;
@@ -136,25 +118,6 @@ canvas {
     background: var(--c);
     box-shadow: 0 0 20px 5px var(--c);
   }
-}
-#top {
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  text-shadow: 0 2px 0 #0008;
-}
-#time {
-  font-size: 36px;
-}
-#lvl {
-  font-weight: 700;
-}
-#lvl small {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
 }
 #side {
   position: absolute;
@@ -253,42 +216,6 @@ canvas {
   padding: 0 12px;
   font-size: 14px;
 }
-#gear {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  display: grid;
-  gap: 6px;
-  max-width: min(29vw, 440px);
-}
-#gear div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-#gear span {
-  border-radius: 9px;
-  padding: 4px 9px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-#gear .s {
-  background: #0f6260f0;
-}
-#gear em {
-  font-style: normal;
-  color: #a8fff0;
-}
-#gear span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-#gear img {
-  width: 20px;
-  height: 20px;
-}
 .cd button:disabled {
   opacity: 0.55;
   cursor: default;
@@ -296,21 +223,6 @@ canvas {
 #leave {
   justify-self: center;
   min-width: 200px;
-}
-#boost {
-  position: absolute;
-  left: 50%;
-  bottom: 74px;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-}
-#boost span {
-  color: #241014;
-  border-radius: 12px;
-  padding: 7px 14px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 /* partner is busy: the whole screen shows it */
 #mate {
@@ -772,7 +684,7 @@ body:has(#cards:not([hidden])) #shr {
 #boss {
   position: absolute;
   left: 50%;
-  top: 88px;
+  top: 20px;
   transform: translateX(-50%);
   width: min(56vw, 460px);
   text-align: center;
@@ -858,34 +770,7 @@ body:has(#cards:not([hidden])) #shr {
   background: #fffd;
   pointer-events: none;
 }
-#gear b {
-  font-weight: 600;
-}
-.touch #gear {
-  bottom: 160px;
-  max-width: min(62vw, 300px);
-}
-.touch #gear b {
-  display: none;
-}
-.touch #gear span {
-  padding: 3px 6px;
-}
-.touch #boost {
-  bottom: auto;
-  top: 104px;
-  flex-direction: column;
-}
 @media (max-height: 480px) {
-  .touch #gear {
-    left: 160px;
-    bottom: 12px;
-    max-width: calc(var(--w) - 290px);
-  }
-  .touch #boost {
-    flex-direction: row;
-    top: 92px;
-  }
   #msg,
   #shr {
     top: 36%;
