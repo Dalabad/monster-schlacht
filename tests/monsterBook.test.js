@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { ENEMIES } from '../src/config/enemies.js';
-import { addToBook, book, known, unlocks } from '../src/systems/monsterBook.js';
+import { addToBook, book, known, newIn, unlocks } from '../src/systems/monsterBook.js';
 import { setTot } from '../src/systems/tally.js';
 
 const fall = (id) => {
@@ -33,4 +33,10 @@ test('kills of earlier versions count', () => {
   setTot({ f: { boar: 3, fuse: 9 } });
   expect(known('boar')).toBe(true);
   expect(known('fuse')).toBe(false);
+});
+
+test('only monsters that were still locked are announced, and once', () => {
+  setTot({ f: { boar: 3 } });
+  expect(newIn(['boar', 'mud'])).toEqual({ more: true, fresh: ['mud'] });
+  expect(newIn(['boar', 'mud'])).toEqual({ more: false, fresh: [] });
 });

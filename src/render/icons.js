@@ -141,6 +141,18 @@ function nextPic() {
   if (wantPic.length) picT = setTimeout(nextPic, 20);
 }
 
+/* pictures of these monsters at once, for what has to be shown during a run */
+export function foePics(list) {
+  if (!list.length) return;
+  const { shot, done } = studio();
+  for (const e of list) {
+    const g = foeGeo(e.m);
+    shot('foe-' + e.id, g, foeMat, 0.12, 0.4, 0);
+    g.dispose();
+  }
+  done();
+}
+
 export function takeIcons(fm) {
   foeMat = fm;
   const { shot, done } = studio();

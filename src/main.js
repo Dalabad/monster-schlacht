@@ -3,6 +3,7 @@ import './render/fog.js';
 import './styles/index.css';
 import './render/fog.js';
 import { initPlayback } from './audio/playback.js';
+import { ENEMIES } from './config/enemies.js';
 import { HERO_STATS } from './config/heroes.js';
 import { build } from './core/build.js';
 import { $ } from './core/dom.js';
@@ -14,9 +15,11 @@ import { warmUp } from './core/warmUp.js';
 import { Board } from './net/Board.js';
 import { Net } from './net/Net.js';
 import { meetServer } from './net/account.js';
+import { foePics } from './render/icons.js';
 import { gfxLevel } from './render/quality.js';
 import { fit, vh, vw } from './render/viewport.js';
 import { initGameLog } from './systems/gameLog.js';
+import { known } from './systems/monsterBook.js';
 import { initValley } from './systems/valley.js';
 import { exposeTestHooks } from './testHooks.js';
 import { openAddress } from './ui/address.js';
@@ -75,6 +78,7 @@ async function openGame() {
     await build(loaded);
     gfxLevel();
     menuHero();
+    foePics(ENEMIES.filter((e) => !e.core && !known(e.id))); // the note about a new monster needs its picture in the run
     await loaded(0.75);
     warmUp();
     await loaded(1);
