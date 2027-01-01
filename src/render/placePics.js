@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { DROPS } from '../config/drops.js';
-import { STRONG } from '../config/guide.js';
+import { ENEMIES } from '../config/enemies.js';
 import { foeGeo } from './foeMesh.js';
 import { dropGeos } from './gemMesh.js';
 import { icon, studio } from './icons.js';
 import { goldMat, placeGeo, placeMat } from '../world/places.js';
 
-/* Pictures of the places and drops for the guide, taken when they are first needed. The models are the ones of the valley. */
+/* Pictures of the places, drops and monsters for the guide, taken when they are first needed. The models are the ones of the valley. */
 const SIZE = 256;
 
 /* name: [model, parts that shine, rotation around x and y, further parts as [model, x, y, z, rotation around x, gold]] */
@@ -46,15 +46,22 @@ export function placePics() {
     }
     shot('place-' + name, g, null, rx, ry, 0);
   }
-  for (const e of STRONG) {
-    const g = foeGeo(e.m);
-    shot('place-' + e.id, g, placeMat, 0.12, 0.4, 0);
-    g.dispose();
-  }
   dropGeos().forEach((g, i) => {
     shot('drop-' + DROPS[i].id, g, placeMat, 0.1, 0.35, 0);
     g.dispose();
   });
   shine.dispose();
+  done();
+}
+
+export function monsterPics() {
+  if (icon['guide-stump']) return;
+  const { shot, done } = studio(SIZE);
+  for (const e of ENEMIES) {
+    if (e.core) continue;
+    const g = foeGeo(e.m);
+    shot('guide-' + e.id, g, placeMat, 0.12, 0.4, 0);
+    g.dispose();
+  }
   done();
 }

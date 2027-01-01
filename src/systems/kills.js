@@ -3,12 +3,14 @@ import { HARD } from '../config/difficulty.js';
 import { DROPS, LUCKY, WORTH } from '../config/drops.js';
 import { COIN_NEAR, coinsFor, points } from '../config/economy.js';
 import { R } from '../core/math.js';
-import { G } from '../core/state.js';
+import { store } from '../core/settings.js';
+import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { blow, pop, ring } from '../effects/bursts.js';
 import { addFoe } from '../entities/foes.js';
 import { maxHp } from '../entities/player.js';
 import { drop } from './drops.js';
+import { addToBook, unlocks } from './monsterBook.js';
 import { gain } from './spawner.js';
 import { tally } from './tally.js';
 import { charge } from './teamAttack.js';
@@ -21,9 +23,19 @@ export const coinNear = (p, x, z) => Math.hypot(p.x - x, p.z - z) <= COIN_NEAR,
     for (const p of G.players) if (coinNear(p, x, z)) p.earn += n;
   };
 
+/* the guide of the hero who did it, and of all close to it, gets this monster. The host tells the guests, see net/sync.js */
+function teach(f, by) {
+  const id = unlocks(f);
+  if (!id || G.demo) return;
+  for (const p of G.players)
+    if ((p === by || coinNear(p, f.x, f.z)) && !p.book?.includes(id)) (p.book ||= []).push(id);
+  if (addToBook(me?.book)) store();
+}
+
 export function kill(f, by) {
   if (f.dead) return;
   f.dead = 1;
+  if (G.mode !== 'guest') teach(f, by);
   if (f.d.core) {
     if (G.mode === 'guest') return;
     blowNest(f);

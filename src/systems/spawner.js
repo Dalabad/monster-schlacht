@@ -30,6 +30,7 @@ export function pickFoe(min) {
   const open = ENEMIES.map((d, k) => [d, k]).filter(
       ([d]) =>
         d.n &&
+        G.cast.has(d.id) &&
         isNew(d) <= G.stage &&
         (isNew(d) ? G.t - G.stageAt > d.from * 60 || isNew(d) < G.stage : min >= d.from),
     ),
@@ -40,7 +41,9 @@ export function pickFoe(min) {
 
 const pickNew = () => {
   const l = ENEMIES.flatMap((d, k) =>
-    d.stage && d.stage <= G.stage ? Array(d.n * (d.stage === G.stage ? 2 : 1)).fill(k) : [],
+    d.stage && d.stage <= G.stage && G.cast.has(d.id)
+      ? Array(d.n * (d.stage === G.stage ? 2 : 1)).fill(k)
+      : [],
   );
   return l.length ? l[Math.floor(R() * l.length)] : 0;
 };
@@ -143,7 +146,7 @@ export function director(dt) {
           R() < (G.hard ? HARD.guard : G.easy ? 0.45 * EASY.count : 0.45)
         ) {
           const e = ENEMIES.map((d, k) => [d, k])
-            .filter(([d]) => d.elite && min >= d.from - 0.4)
+            .filter(([d]) => d.elite && G.cast.has(d.id) && min >= d.from - 0.4)
             .sort(([a], [b]) => (b.id === kind.guard) - (a.id === kind.guard));
           if (e.length) {
             const f = addFoe(e[0][1], o.x, o.z, { nest: i });

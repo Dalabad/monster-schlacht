@@ -8,7 +8,7 @@ import { $ } from '../core/dom.js';
 import { personName } from '../core/format.js';
 import { R, clamp } from '../core/math.js';
 import { finish } from '../core/run.js';
-import { cleanBans, nick } from '../core/settings.js';
+import { cleanBans, nick, store } from '../core/settings.js';
 import { G, me, now } from '../core/state.js';
 import { pop } from '../effects/bursts.js';
 import { turn } from '../entities/movement.js';
@@ -20,6 +20,7 @@ import { ABC, pack, packPos, unpack, unpackPos } from './pack.js';
 import { cleanBuild, cleanCard, num } from './validate.js';
 import { MAXF } from '../render/foeMesh.js';
 import { GEMS, gemTier } from '../render/gemMesh.js';
+import { addToBook } from '../systems/monsterBook.js';
 import { gotDrop } from '../systems/drops.js';
 import { gotXp } from '../systems/gems.js';
 import { heal } from '../systems/health.js';
@@ -160,6 +161,7 @@ function fromHost(o, dt) {
     G.bell = num(o.bl, 0, BELL_TIME, 0);
   }
   const q = o.ak;
+  if (addToBook(o.bk?.[me.i])) store();
   G.ask =
     Array.isArray(q) && Array.isArray(q[0])
       ? {
@@ -329,6 +331,7 @@ export function sync(dt) {
           painOf(p),
         ])
       : null;
+    out.bk = P.map((p) => p.book || []);
     out.ak = G.ask ? [G.ask.v, +Math.max(0, G.ask.l).toFixed(2)] : null;
     out.pw = [+G.pow.toFixed(2), G.powN, ...(G.powAt || [0, 0]).map(Math.round)];
     out.nu = [

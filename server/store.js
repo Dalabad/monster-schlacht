@@ -76,6 +76,7 @@ const settingsOf = (o) => ({
   gfxOwn: detailsOf(o.gfxOwn),
   logs: o.logs !== false,
   tot: totOf(o.tot),
+  book: (Array.isArray(o.book) ? o.book : []).filter(id).slice(0, 60),
 });
 
 // all runs of a player so far: counts per hero, weapon and monster

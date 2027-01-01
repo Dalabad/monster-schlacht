@@ -9,11 +9,7 @@ import { BOND, CARRY, DUO_DOES, POWER, SHIELD, bondDamage } from './team.js';
 /* The texts of the guide. The numbers come from the rules themselves, so the guide stays right when the balance changes. */
 const pct = (part) => `${Math.round(part * 100)}%`;
 
-/* the strong monsters with the orange health bar, by their names: the players know no other word for them */
-export const STRONG = ENEMIES.filter((e) => e.elite);
-
-const strong = (word) => STRONG.map((e) => e.name).join(` ${word} `),
-  purse = ENEMIES.filter((e) => e.xp && !e.elite).map(coinsFor);
+const purse = ENEMIES.filter((e) => e.xp).map(coinsFor);
 
 /* what a duo effect does with one hit. tiles: [number, text]. extra: more damage to the monster that is hit, others: damage to each one around it, both as a share of the hit */
 export const DUO_HELPS = {
@@ -55,7 +51,7 @@ function burnTotal() {
   return DUO_DOES.burn.d * (DUO_DOES.burn.time / DUO_DOES.burn.every);
 }
 
-/* a card: pic is a picture (see ui/guideCards.js), tiles are [number, text, pictures of monsters], formula is a list of such tiles and the signs between them, bars are [text, share from 0 to 1] */
+/* a card: pic is a picture (see ui/guideCards.js), tiles are [number, text], formula is a list of such tiles and the signs between them, bars are [text, share from 0 to 1] */
 export const TEAM_CARDS = [
   {
     pic: 'bond',
@@ -78,8 +74,7 @@ export const TEAM_CARDS = [
       [`${POWER.time} s`, 'for the friend to answer'],
     ],
     bars: [
-      ['Other monsters', Math.min(1, POWER.hit.foe)],
-      [strong('and'), POWER.hit.elite],
+      ['Most monsters', Math.min(1, POWER.hit.foe)],
       ['Nests', POWER.hit.core],
       ['Boss', POWER.hit.boss],
     ],
@@ -113,9 +108,8 @@ export const TEAM_CARDS = [
       ['1 bar', 'of XP for all of you'],
       [
         `${Math.min(...purse)} to ${Math.max(...purse)} coins`,
-        'from all other monsters, but some carry none',
+        'from a monster. Stronger ones give more, a few carry none',
       ],
-      [`${coinsFor(STRONG[0])} coins`, `from a ${strong('or')}`, STRONG.map((e) => e.id)],
     ],
   },
 ];

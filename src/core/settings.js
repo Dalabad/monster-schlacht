@@ -10,6 +10,7 @@ import { Own } from '../net/Own.js';
 import { num } from '../net/validate.js';
 import { gfxLevel } from '../render/quality.js';
 import { ren } from '../render/scene.js';
+import { addToBook, book } from '../systems/monsterBook.js';
 import { setTot, tot } from '../systems/tally.js';
 
 export let hero = 'coon',
@@ -66,6 +67,7 @@ export const adopt = (o) => {
   gfxOwn = cleanDetails(o.gfxOwn);
   runLogs = o.logs !== false;
   setTot(o.tot && typeof o.tot === 'object' ? o.tot : {});
+  addToBook(o.book);
   if (ren) gfxLevel();
 };
 
@@ -94,6 +96,7 @@ export const settings = () => ({
   gfxOwn,
   logs: runLogs,
   tot,
+  book,
 });
 
 export const keep = () => {

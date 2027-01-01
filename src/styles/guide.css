@@ -116,21 +116,6 @@ body.stage > :not(canvas) {
     Impact,
     sans-serif;
 }
-/* a tile with pictures of monsters */
-.gtiles .foes {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.foes span {
-  flex: 1;
-}
-.foes img {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  filter: var(--lift);
-}
 .gtrack {
   display: flex;
   height: 14px;
@@ -479,8 +464,9 @@ body.stage > :not(canvas) {
     sans-serif;
 }
 
-/* teamwork and the valley */
+/* teamwork, monsters and the valley */
 #gbody > [data-t='team'],
+#gbody > [data-t='foes'],
 #gbody > [data-t='valley'] {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -582,6 +568,54 @@ body.stage > :not(canvas) {
   background: linear-gradient(90deg, #4f9dff 65%, #0b2530 65%);
 }
 
+/* monsters: one group for each valley, the locked ones as shadows */
+.gfoes > h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 2px 8px;
+}
+.gfoes > p + h3 {
+  margin-top: 12px;
+}
+.gfoes > p {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.gfoes > header .gtrack {
+  flex: 1;
+}
+.gfoes > header b,
+.gfoes > h3 b {
+  color: #ffd24a;
+}
+.gfoes .gcard.small,
+.gfoes .gcard.small:last-child:nth-child(odd) {
+  grid-column: span 3;
+}
+.gfoes .gcard {
+  grid-template-rows: 130px 1fr;
+}
+.gfoes .gcard .gpic > img {
+  width: 120px;
+  height: 120px;
+}
+.gfoes .gtiles {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+}
+.gfoes .locked {
+  background: #134454;
+  color: var(--soft);
+}
+.gfoes .locked .gpic {
+  background: none;
+}
+.gfoes .locked img {
+  filter: brightness(0) opacity(0.55);
+}
+
 /* upright tablets: the fights above, the pairs below */
 @media (max-width: 1020px) {
   .gsteps {
@@ -610,6 +644,14 @@ body.stage > :not(canvas) {
   .gcard.small {
     grid-column: span 6;
     grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+}
+@media (max-width: 1020px) {
+  .gfoes .gcard.small,
+  .gfoes .gcard.small:last-child:nth-child(odd) {
+    grid-column: span 6;
+    grid-template-columns: 130px minmax(0, 1fr);
     grid-template-rows: 1fr;
   }
 }

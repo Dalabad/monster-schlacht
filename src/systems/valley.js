@@ -113,7 +113,7 @@ export function moveOn(stage, bossAt) {
       l.length = 0;
     }
     Fx.clear();
-    plant((G.run % 1e9) + 7919 * stage, stage % LOOKS.length);
+    plant((G.run % 1e9) + 7919 * stage, stage % LOOKS.length, G.run);
     setFresh(false);
     Object.assign(G, {
       stage,
@@ -168,7 +168,7 @@ export function moveOn(stage, bossAt) {
     drawBars(true);
     logged('valley', stage + 1);
     {
-      const l = ENEMIES.filter((e) => e.stage === stage).map((e) => e.name);
+      const l = ENEMIES.filter((e) => e.stage === stage && G.cast.has(e.id)).map((e) => e.name);
       say(
         `Valley ${stage + 1}. ${l.length ? 'New here: ' + l.join(', ') + '.' : 'The monsters keep growing.'}`,
       );
