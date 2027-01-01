@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 // The version shown in the game is the number of commits. A build in a container has no git and gets it as VERSION.
@@ -28,6 +29,20 @@ export default defineConfig({
     {
       name: 'game-version',
       transformIndexHtml: (html) => html.replace('Version dev', `Version ${readVersion()}`),
+    },
+    {
+      // Vite does not read the manifest, so the icons it names are placed next to it here, under the names it uses.
+      // Browsers keep files in assets/ for good: a changed icon needs a new name.
+      name: 'manifest-icons',
+      generateBundle() {
+        const { icons } = JSON.parse(readFileSync('src/images/app.webmanifest', 'utf8'));
+        for (const src of new Set(icons.map((icon) => icon.src)))
+          this.emitFile({
+            type: 'asset',
+            fileName: `assets/${src}`,
+            source: readFileSync(`src/images/${src}`),
+          });
+      },
     },
   ],
   test: { include: ['tests/**/*.test.js'] },
