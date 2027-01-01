@@ -51,6 +51,7 @@ import { drawMenu, menuMate, stage } from '../ui/menu.js';
 import { say } from '../ui/message.js';
 import { wideMap } from '../ui/minimap.js';
 import { nutToast } from '../ui/nutToast.js';
+import { clearUnlocks } from '../ui/unlockNote.js';
 import { lob, lobbySend, run, setLastRun, setRun } from '../ui/ready.js';
 import { replayText } from '../ui/replay.js';
 import { setShop } from '../ui/shop.js';
@@ -206,6 +207,7 @@ function endRun() {
   arrow.visible = false;
   setMateWas('');
   setHuntSeen(0);
+  clearUnlocks();
   for (const i of ['mate', 'cards', 'stop', 'end', 'hud']) $(i).hidden = true;
   fxc.clearRect(0, 0, vw, vh);
 }

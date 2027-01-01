@@ -9,6 +9,7 @@ import { raw } from '../render/colors.js';
 import { MAXF, foeFar, foeGeo, foeMaterial, foeMesh, partFar } from '../render/foeMesh.js';
 import { dropGeos, dropMesh, gemEdge, gemGlow, gemMesh, gemMeshes, glowMesh } from '../render/gemMesh.js';
 import { takeIcons } from '../render/icons.js';
+import { dropPics } from '../render/placePics.js';
 import { geo, mat } from '../render/pool.js';
 import { gfxLevel, look } from '../render/quality.js';
 import { envLight, lamps, ren, setRen, setSun, setWorld, sun, world } from '../render/scene.js';
@@ -105,5 +106,6 @@ export async function build(pause, seed = newSeed()) {
   await pause(0.5);
   Fx.init(world, touch);
   takeIcons(fm);
+  dropPics();
   geo.wave = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2);
 }

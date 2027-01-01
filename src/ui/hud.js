@@ -18,6 +18,7 @@ import { drawNeeds } from './mateNeeds.js';
 import { msgT, setMsgT } from './message.js';
 import { drawMap, largePic, mapN, mapPic, setMapN } from './minimap.js';
 import { drawStash } from './stash.js';
+import { unlockNote } from './unlockNote.js';
 
 export let hitT = 0;
 
@@ -129,6 +130,7 @@ function drawLife(dt) {
 export function hud(dt) {
   drawLife(dt);
   drawUse();
+  unlockNote(dt);
   /* the small map turns with the camera, so it is drawn with every frame; on slow devices with every second one */ setMapN(
     mapN + 1,
   );

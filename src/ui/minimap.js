@@ -1,10 +1,10 @@
-import { DROPS } from '../config/drops.js';
 import { heroOf } from '../config/heroLooks.js';
 import { COL } from '../core/constants.js';
 import { yaw } from '../core/controls.js';
 import { $, calm } from '../core/dom.js';
 import { PI } from '../core/math.js';
 import { G, me, now } from '../core/state.js';
+import { dropPic } from '../render/placePics.js';
 import { needs } from './mateNeeds.js';
 import { map } from '../world/activeMap.js';
 import { bell, bellOpen } from '../world/bossBell.js';
@@ -163,6 +163,40 @@ export const signImg = (k) =>
     return c.toDataURL();
   })());
 
+/* a drop on the maps: the picture of its model with a light rim, so that the dark bomb stands out too */
+const DROP_N = 96,
+  dropSigns = [];
+function dropSign(i) {
+  if (dropSigns[i]) return dropSigns[i];
+  const c = document.createElement('canvas'),
+    m = c.getContext('2d'),
+    rim = 7,
+    n = DROP_N - 4 * rim;
+  c.width = c.height = DROP_N;
+  const ring = (r, colour) => {
+    const s = document.createElement('canvas'),
+      q = s.getContext('2d');
+    s.width = s.height = DROP_N;
+    for (let a = 0; a < 24; a++)
+      q.drawImage(
+        dropPic[i],
+        2 * rim + Math.cos((a * PI) / 12) * r,
+        2 * rim + Math.sin((a * PI) / 12) * r,
+        n,
+        n,
+      );
+    q.globalCompositeOperation = 'source-in';
+    q.fillStyle = colour;
+    q.fillRect(0, 0, DROP_N, DROP_N);
+    m.drawImage(s, 0, 0);
+  };
+  ring(rim * 1.7, '#0b2530');
+  ring(rim, '#fff');
+  m.imageSmoothingQuality = 'high';
+  m.drawImage(dropPic[i], 2 * rim, 2 * rim, n, n);
+  return (dropSigns[i] = c);
+}
+
 const MINI_R = 78;
 
 /* near: round map around the hero, up is where the camera looks. Otherwise the whole valley, north up. */
@@ -259,13 +293,8 @@ export function drawMap(cv, pic, near) {
     if (g.k) {
       const [a, b] = at(g.x, g.z);
       if (near && Math.hypot(a, b) > rim) continue;
-      m.fillStyle = DROPS[g.k - 1].c;
-      m.strokeStyle = '#0b2530';
-      m.lineWidth = 2 * u;
-      m.beginPath();
-      m.arc(a, b, 4 * u, 0, 7);
-      m.stroke();
-      m.fill();
+      const r = 10 * u;
+      m.drawImage(dropSign(g.k - 1), a - r, b - r, 2 * r, 2 * r);
     }
   for (const f of G.foes) if (f.d.elite || f.d.boss) sign('foe', f.x, f.z, f.d.boss ? 10 : 6, f.d.boss);
   if (G.nut) {

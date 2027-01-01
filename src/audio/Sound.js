@@ -421,6 +421,7 @@ export const Sound = (() => {
         tone(hz(m), { type: 'triangle', v: 0.16, at, d: 0.8, echo: 0.4 });
     },
     mate: (o) => chime([81, 76], { v: 0.09, step: 0.1, d: 0.5 }),
+    learn: (o) => chime([74, 78, 81, 86], { step: 0.08, v: 0.1, d: 0.7 }),
     need: (o) => {
       chime([74, 81, 74, 81], { step: 0.13, v: 0.15, d: 0.5 });
     },
