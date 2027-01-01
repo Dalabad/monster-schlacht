@@ -5,7 +5,7 @@ import { ENEMIES } from './enemies.js';
 import { NEST } from './nests.js';
 import { BELL_TIME, MAGNET, SHRINE_TIME } from './places.js';
 import { RUN_TIME } from './rules.js';
-import { BOND, CARRY, DUO_DOES, POWER, SHIELD, bondDamage } from './team.js';
+import { BOND, CARRY, DUO_DOES, POWER, SHIELD } from './team.js';
 
 /* The texts of the guide. The numbers come from the rules themselves, so the guide stays right when the balance changes. */
 const pct = (part) => `${Math.round(part * 100)}%`;
@@ -52,25 +52,16 @@ function burnTotal() {
   return DUO_DOES.burn.d * (DUO_DOES.burn.time / DUO_DOES.burn.every);
 }
 
-/* a card: pic is a picture (see ui/guideCards.js), tiles are [number, text, icon], formula is a list of such tiles and the signs between them, bars are [text, share from 0 to 1, icon] */
+/* an entry: pic is a picture (see ui/guideCards.js), tiles are [number, text, icon], bars are [text, share from 0 to 1, icon] */
 export const TEAM_CARDS = [
   {
     pic: 'bond',
     title: 'The bond',
     text: 'Stand close to a friend and a band of light joins you. It burns every monster that touches it.',
     tiles: [
+      [`${BOND.base} + ${BOND.grow} × level`, 'damage per second', 'dmg'], // as in bondDamage()
       [`${BOND.near} m`, 'longest bond', 'area'],
-      [bondDamage(1), 'at level 1', 'dmg'],
-      [bondDamage(20), 'at level 20', 'dmg'],
     ],
-    formula: [
-      [BOND.base, 'base', 'dmg'],
-      '+',
-      [BOND.grow, 'bonus', 'dmg'],
-      '×',
-      ['Level', 'of your team', 'xp'],
-    ],
-    formulaTitle: 'Damage per second to each monster',
   },
   {
     pic: 'power',
@@ -81,11 +72,10 @@ export const TEAM_CARDS = [
       [`${POWER.time} s`, 'for the friend to answer', 'glass'],
     ],
     bars: [
-      ['Most monsters', Math.min(1, POWER.hit.foe), 'skull'],
-      ['Nests', POWER.hit.core, 'place-nest'],
-      ['Boss', POWER.hit.boss, 'place-bell'],
+      ['Most monsters lose', Math.min(1, POWER.hit.foe), 'skull'],
+      ['Nests lose', POWER.hit.core, 'place-nest'],
+      ['Boss loses', POWER.hit.boss, 'place-bell'],
     ],
-    barTitle: 'Health they lose',
   },
   {
     pic: 'revive',
@@ -181,6 +171,9 @@ export const VALLEY_CARDS = [
       [`${BELL_TIME} s`, 'in the circle calls it now', 'glass'],
     ],
   },
+];
+
+export const LOOT_CARDS = [
   {
     pic: 'acorn',
     title: 'Golden acorns',
@@ -191,7 +184,6 @@ export const VALLEY_CARDS = [
     ],
   },
   ...DROPS.map((d) => ({
-    small: true,
     pic: 'drop-' + d.id,
     title: d.name,
     text: {
