@@ -27,7 +27,7 @@ import { moveFoes } from '../systems/foeStep.js';
 import { hitNumber } from '../ui/hitNumbers.js';
 import { fire } from '../weapons/fire.js';
 import { moveShots } from '../weapons/shots.js';
-import { DUMMY } from './dummy.js';
+import { dressAsDummy } from './dummy.js';
 import { map, mapSeed } from '../world/activeMap.js';
 import { SUN } from '../world/palette.js';
 
@@ -35,8 +35,7 @@ import { SUN } from '../world/palette.js';
    Two small fights in one world of the real game: left or above a hero alone, right or below the same hero with a friend. They are far apart, so that only the second one has a duo. */
 
 const SEED = 7; // a valley with enough level ground for both fights
-const DUMMY_KIND = 1, // the dummy takes the place of this monster, in this frame only
-  LOOK = -0.75; // dummies turn half to the hero and half to the camera
+const DUMMY_KIND = 1; // the dummy takes the place of this monster, in this frame only
 const OWNER = { bubble: 'coon', log: 'coon', bees: 'fox' }; // heroes for weapons that nobody starts with
 const heroFor = (w) => Object.keys(HERO_STATS).find((h) => HERO_STATS[h].w === w) || OWNER[w];
 const MATE = [-2.7, 1]; // where the friend stands, seen from the hero
@@ -145,7 +144,7 @@ function hold(dt = 0) {
     f.z = at[f.side][1] + f.home[1];
     f.y = map.ground(f.x, f.z) ?? f.y;
     f.hp = 1e9;
-    f.dir = LOOK;
+    f.dir = Math.atan2(at[f.side][0] - f.x, at[f.side][1] - f.z); // it looks at the hero who attacks
     /* it stands still and shakes for a moment after a hit */
     f.shake = f.hit > 0 ? 1 : Math.max(0, (f.shake || 0) - dt * 3);
     f.t = Math.sin(clock * 24) * 0.05 * f.shake;
@@ -337,14 +336,15 @@ export async function openStage() {
   document.getElementById('c').removeAttribute('tabindex'); // begin() gives it the focus, which has to stay in the guide
   silence();
   try {
-    ENEMIES[DUMMY_KIND] = { ...ENEMIES[0], m: DUMMY };
+    ENEMIES[DUMMY_KIND] = { ...ENEMIES[0] };
     initSettings();
     await build((share) => {
       tell('progress', share);
       return breath();
     }, SEED);
     gfxLevel();
-    foeFar[DUMMY_KIND] = null; // the simple model for far away has no target on its chest
+    foeFar[DUMMY_KIND] = null; // no simple model for far away
+    dressAsDummy(DUMMY_KIND);
     at = findSpots();
     tell('progress', 0.8);
     await breath();
