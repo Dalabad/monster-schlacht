@@ -7,11 +7,12 @@ import { Board } from '../net/Board.js';
 import { Own } from '../net/Own.js';
 import { otherPlayer } from '../net/account.js';
 import { photo } from '../render/icons.js';
+import { showAddress } from './address.js';
 import { drawMenu, menuHero } from './menu.js';
 import { camText, muteText } from './options.js';
 
 /* leaderboard */
-let leadBy = 'all';
+export let leadBy = 'all';
 
 /* the best five runs in the main menu, and my own best one if it is further down */
 export function drawTop() {
@@ -46,18 +47,35 @@ export function drawLead() {
       .join('') || '<li class="none">No runs yet. Finish one to get on the list.</li>';
 }
 
-function openLead() {
+export function openLead(level = leadBy) {
+  leadBy = level;
   $('lead').hidden = false;
   $('nick').value = nick;
   Own.again?.();
   drawLead();
   $('lx').focus();
+  showAddress();
 }
 
-const closeOpts = () => {
+export function closeLead() {
+  $('lead').hidden = true;
+  if (!$('end').hidden) $('again').focus();
+  showAddress();
+}
+
+/* settings in the main menu: the same switches as in the pause screen */
+export function openOpts() {
+  $('opts').hidden = false;
+  muteText();
+  $('ox').focus();
+  showAddress();
+}
+
+export function closeOpts() {
   $('opts').hidden = true;
   $('setb').focus();
-};
+  showAddress();
+}
 
 /* event listeners and first texts, called once by main.js */
 export function initLeaderboard() {
@@ -114,28 +132,21 @@ export function initLeaderboard() {
       q('.pin').onkeydown = (e) => e.stopPropagation();
     }
   }
-  /* settings in the main menu: the same switches as in the pause screen */
-  $('setb').onclick = () => {
-    $('opts').hidden = false;
-    muteText();
-    $('ox').focus();
-  };
+  $('setb').onclick = openOpts;
   $('ox').onclick = closeOpts;
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('opts').hidden) closeOpts();
   });
-  $('lx').onclick = () => {
-    $('lead').hidden = true;
-    if (!$('end').hidden) $('again').focus();
-  };
+  $('lx').onclick = closeLead;
   $('lt3').onclick = (e) => {
     const b = e.target.closest('[data-b]');
     if (b) {
       leadBy = b.dataset.b;
       drawLead();
+      showAddress();
     }
   };
-  for (const b of document.querySelectorAll('.lead')) b.onclick = openLead;
+  for (const b of document.querySelectorAll('.lead')) b.onclick = () => openLead();
   for (const f of document.querySelectorAll('.nickf'))
     f.onsubmit = (e) => {
       e.preventDefault();

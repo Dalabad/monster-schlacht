@@ -36,6 +36,7 @@ import { setHuntSeen } from '../systems/spawner.js';
 import { addTotals } from '../systems/tally.js';
 import { mates } from '../systems/team.js';
 import { spotOf } from '../systems/valley.js';
+import { showAddress } from '../ui/address.js';
 import { setPainDirs } from '../ui/damageFeedback.js';
 import { setDeck, setTeamSeen } from '../ui/deck.js';
 import { endScreen } from '../ui/endScreen.js';
@@ -165,7 +166,8 @@ export function begin(mode, team, run, tough = hard, soft = easy, seat = 0) {
   setPitch(0.36);
   stage.visible = false;
   $('menu').hidden = true;
-  $('opts').hidden = true;
+  for (const i of ['opts', 'items', 'myst', 'lead']) $(i).hidden = true;
+  showAddress();
   $('hud').hidden = false;
   $('jump').hidden = $('look').hidden = $('stick').hidden = !touch;
   $('boss').hidden = true;
@@ -225,6 +227,7 @@ export function leaveRun() {
   roomPanel(Net.role);
   drawMenu();
   lobbySend();
+  showAddress();
   nutToast(got);
 }
 
@@ -251,6 +254,7 @@ export function toMenu() {
   $('modes').hidden = false;
   $('menu').hidden = false;
   stage.visible = true;
+  showAddress();
 }
 
 /* golden acorns stay with this player and unlock weapon slots for good */
@@ -309,5 +313,6 @@ export function finish(won) {
   $('again').disabled = true;
   setTimeout(() => ($('again').disabled = false), 1200);
   G.overAt = performance.now();
+  showAddress();
   replayText();
 }

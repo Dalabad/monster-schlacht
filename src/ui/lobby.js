@@ -4,6 +4,7 @@ import { MAX_TEAM } from '../core/constants.js';
 import { grab } from '../core/controls.js';
 import { $ } from '../core/dom.js';
 import { personName } from '../core/format.js';
+import { lobbyRoute } from '../core/route.js';
 import { begin, finish, toMenu } from '../core/run.js';
 import { easy, hard, hero, nick } from '../core/settings.js';
 import { G } from '../core/state.js';
@@ -11,6 +12,7 @@ import { Net } from '../net/Net.js';
 import { num } from '../net/validate.js';
 import { logged } from '../systems/gameLog.js';
 import { online } from '../systems/teamDraft.js';
+import { showAddress } from './address.js';
 import { setTeamKey } from './deck.js';
 import { crew, drawLevel, drawMenu, swapped, uniqueHero } from './menu.js';
 import { say } from './message.js';
@@ -39,12 +41,19 @@ import {
 } from './ready.js';
 import { fresh, mapSeed, newSeed, plant } from '../world/activeMap.js';
 
-export async function lobby(back) {
+/* roomCode: the lobby this player is in or on the way to. ownCode: the last one that was opened on this page, so that the way back to it opens it again. */
+export let roomCode = '';
+let ownCode = '';
+
+/* code: the lobby to join, from a friend's link */
+export async function lobby(back, code = '') {
   if (!$('online').hidden) return; /* already open, for example through a link */
   $('modes').hidden = true;
   const o = $('online');
   o.hidden = false;
   o.innerHTML = '<p>Connecting…</p>';
+  roomCode = back?.code || code;
+  showAddress();
   const slow = setTimeout(() => {
     if (!Net.api) lobbyOff();
   }, 9000);
@@ -52,14 +61,12 @@ export async function lobby(back) {
   clearTimeout(slow);
   if (o.hidden) return;
   if (!api) return lobbyOff();
-  /* a friend's link joins their game, once. Otherwise a game with a code of its own opens at once, and the panel also takes a friend's code. */
-  const link = api.direct && /^#join-([A-Z]{4})$/.exec(location.hash)?.[1];
+  /* a friend's link joins their game. Otherwise a game with a code of its own opens at once, and the panel also takes a friend's code. */
   o.innerHTML =
     '<p id="ls" role="status">Connecting…</p><div class="row" style="margin-top:10px"><button class="dark" id="bk">Back</button></div>';
   $('bk').onclick = toMenu;
-  if (link) {
-    history.replaceState(null, '', location.pathname + location.search);
-    if (await enter(link, 'guest')) return;
+  if (api.direct && code) {
+    if (await enter(code, code === ownCode ? 'host' : 'guest')) return;
   } else if (back)
     for (let i = 0; i < 8 && !o.hidden; i++) {
       /* the old connection can take some seconds to end */ if (await enter(back.code, back.role, back))
@@ -123,6 +130,8 @@ function lobbyOff() {
 
 async function enter(code, role, back) {
   $('ls').textContent = 'Connecting…';
+  roomCode = code;
+  showAddress();
   try {
     await Net.open(
       code,
@@ -135,6 +144,8 @@ async function enter(code, role, back) {
     );
   } catch (e) {
     $('ls').textContent = 'Could not connect. Try again in a moment.';
+    if (!back) roomCode = '';
+    showAddress();
     return false;
   }
   if ($('online').hidden) {
@@ -145,6 +156,7 @@ async function enter(code, role, back) {
   if (role === 'host' && run !== mapSeed) plant(run);
   setLastRun(back?.left || 0);
   Net.code = code;
+  if (role === 'host') ownCode = code;
   lobbySend();
   drawMenu();
   roomPanel(role);
@@ -167,7 +179,7 @@ export function roomPanel(role) {
   setMateSet(0);
   $('cl').hidden = !Net.api.direct;
   $('cl').onclick = async () => {
-    const u = location.href.split('#')[0] + '#join-' + code;
+    const u = location.href.split('#')[0] + lobbyRoute(code);
     try {
       await navigator.clipboard.writeText(u);
       $('cl').textContent = 'Link copied';

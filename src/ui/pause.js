@@ -8,6 +8,7 @@ import { leaveRun } from '../core/run.js';
 import { G, me } from '../core/state.js';
 import { portrait } from '../render/icons.js';
 import { purse } from '../systems/economy.js';
+import { deck } from './deck.js';
 import { keysText } from './keyHints.js';
 import { drawPauseSlots } from './weaponSlots.js';
 import { drawMap, largePic, signImg, wideMap } from './minimap.js';
@@ -41,6 +42,9 @@ function drawPause() {
     row('royal', 'Golden chests opened', bits(G.open), map.peaks.length) +
     `<li><img src="${signImg('shop')}" alt="">Traders<b>${P.shop.length}</b></li>`;
 }
+
+/* not while cards, a question or the way to the next valley already hold the game */
+export const mayPause = () => G && !deck && !G.team && !G.ask && !G.moving && !G.over && $('stop').hidden;
 
 export function pause(esc) {
   if (!G || G.over) return;

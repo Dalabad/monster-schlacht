@@ -5,6 +5,7 @@ import { WEAPONS } from '../config/weapons.js';
 import { $ } from '../core/dom.js';
 import { acorns, banSlots, bans, keep, setAcorns, setBanSlots } from '../core/settings.js';
 import { icon } from '../render/icons.js';
+import { showAddress } from './address.js';
 import { buySlot, flipSlot, slotPanel } from './weaponSlots.js';
 
 /* the Unlocks page: weapon slots, everything the game can offer, and what this player does not want to be offered */
@@ -54,22 +55,26 @@ function drawItems() {
     }`;
 }
 
-const itemsBack = () => {
+export function openItems() {
+  itemSays = '';
+  drawItems();
+  $('items').hidden = false;
+  $('itx').focus();
+  showAddress();
+}
+
+export function closeItems() {
   $('items').hidden = true;
   $('itb').focus();
-};
+  showAddress();
+}
 
 /* event listeners and first texts, called once by main.js */
 export function initItems() {
-  $('itb').onclick = () => {
-    itemSays = '';
-    drawItems();
-    $('items').hidden = false;
-    $('itx').focus();
-  };
-  $('itx').onclick = itemsBack;
+  $('itb').onclick = openItems;
+  $('itx').onclick = closeItems;
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('items').hidden) itemsBack();
+    if (e.key === 'Escape' && !$('items').hidden) closeItems();
   });
   $('itl').onclick = (e) => {
     wakeSound();
