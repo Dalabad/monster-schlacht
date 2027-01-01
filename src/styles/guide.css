@@ -15,7 +15,7 @@ body.stage > :not(canvas) {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 12px;
-  width: min(1560px, 100%);
+  width: 100%;
   height: calc(var(--h) - 24px);
   max-height: none;
   padding: 14px 16px;
@@ -290,7 +290,7 @@ body.stage > :not(canvas) {
 }
 .ghalf {
   position: absolute;
-  inset: 0 0 50% 0;
+  inset: 0 50% 0 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -299,16 +299,16 @@ body.stage > :not(canvas) {
   pointer-events: none;
 }
 .ghalf.both {
-  inset: 50% 0 0 0;
-  border-top: 4px solid var(--panel);
+  inset: 0 0 0 50%;
+  border-left: 4px solid var(--panel);
 }
 .tall .ghalf {
-  inset: 0 50% 0 0;
+  inset: 0 0 50% 0;
 }
 .tall .ghalf.both {
-  inset: 0 0 0 50%;
-  border-top: 0;
-  border-left: 4px solid var(--panel);
+  inset: 50% 0 0 0;
+  border-left: 0;
+  border-top: 4px solid var(--panel);
 }
 .ghalf h3 {
   padding: 6px 13px;
