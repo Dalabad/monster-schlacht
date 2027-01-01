@@ -149,6 +149,45 @@ body.stage > :not(canvas) {
   text-align: right;
 }
 
+/* a formula: tiles with signs between them */
+.gformula {
+  display: grid;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.gformula small {
+  font-size: 14px;
+}
+.gformula div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 2px solid #ffd24a;
+  border-radius: 12px;
+  background: #0b2530;
+}
+.gformula span {
+  flex: 1;
+  text-align: center;
+  line-height: 1.25;
+}
+.gformula b {
+  display: block;
+  color: #ffd24a;
+  font:
+    900 30px/1.1 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.gformula i {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+  font-style: normal;
+}
+
 /* how duo weapons work */
 .gsteps {
   display: grid;

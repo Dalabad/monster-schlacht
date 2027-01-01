@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { bondDamage } from '../src/config/team.js';
 import { pairsOf, touching } from '../src/systems/bondRules.js';
 
 const at = (x, z = 0) => ({ x, z }),
@@ -24,4 +25,8 @@ test('the bond touches monsters on the line, also at its edge, but not beside or
   const on = foe(5, 0.8),
     l = [on, foe(5, 0.9), foe(-2, 0), foe(3, 0, true)];
   expect(touching(at(0), at(10), l)).toEqual([[on, 0.5]]);
+});
+
+test('the damage is the base and a fixed bonus for each level', () => {
+  expect([1, 2, 20].map(bondDamage)).toEqual([18, 21, 75]);
 });

@@ -2,12 +2,10 @@ import { DROPS } from './drops.js';
 import { COIN_NEAR, chestPrice } from './economy.js';
 import { BELL_TIME, MAGNET, SHRINE_TIME } from './places.js';
 import { RUN_TIME } from './rules.js';
-import { BOND, CARRY, DUO_DOES, POWER, SHIELD } from './team.js';
+import { BOND, CARRY, DUO_DOES, POWER, SHIELD, bondDamage } from './team.js';
 
 /* The texts of the guide. The numbers come from the rules themselves, so the guide stays right when the balance changes. */
 const pct = (part) => `${Math.round(part * 100)}%`;
-
-const BOND_HIT = (level) => Math.round((BOND.dmg + BOND.grow * level) / BOND.every);
 
 /* what a duo effect does with one hit. tiles: [number, text]. extra: more damage to the monster that is hit, others: damage to each one around it, both as a share of the hit */
 export const DUO_HELPS = {
@@ -49,7 +47,7 @@ function burnTotal() {
   return DUO_DOES.burn.d * (DUO_DOES.burn.time / DUO_DOES.burn.every);
 }
 
-/* a card: pic is a picture (see ui/guideCards.js), tiles are [number, text], bars are [text, share from 0 to 1] */
+/* a card: pic is a picture (see ui/guideCards.js), tiles are [number, text], formula is a list of such tiles and the signs between them, bars are [text, share from 0 to 1] */
 export const TEAM_CARDS = [
   {
     pic: 'bond',
@@ -57,9 +55,11 @@ export const TEAM_CARDS = [
     text: 'Stand close to a friend and a band of light joins you. It burns every monster that touches it.',
     tiles: [
       [`${BOND.near} m`, 'longest bond'],
-      [BOND_HIT(1), 'damage per second at level 1'],
-      [BOND_HIT(20), 'at level 20'],
+      [bondDamage(1), 'at level 1'],
+      [bondDamage(20), 'at level 20'],
     ],
+    formula: [[BOND.base, 'base'], '+', [BOND.grow, 'bonus'], '×', ['Level', 'of your team']],
+    formulaTitle: 'Damage per second to each monster',
   },
   {
     pic: 'power',

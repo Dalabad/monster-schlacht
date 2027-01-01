@@ -9,8 +9,8 @@ import { tiles } from './guideCards.js';
 
 /* The duo weapons in the guide: how they work, all pairs, and each effect live beside the normal weapon. The live pictures come from guide/duoStage.js in a frame. */
 const MODES = [
-    ['six', '6 monsters'],
-    ['one', '1 monster'],
+    ['six', '6 dummies'],
+    ['one', '1 dummy'],
     ['attack', 'Attack wave'],
   ],
   SPEEDS = [
@@ -46,7 +46,7 @@ const half = (cls) =>
   `<div class="ghalf ${cls}"><h3></h3><div class="gmeter"><div><span></span><b></b></div><span class="gtrack"><i></i></span></div></div>`;
 
 const buttons = (name, list) =>
-  `<div class="gseg" role="group" aria-label="${name === 'mode' ? 'Monsters' : 'Speed'}">${list.map(([v, text]) => `<button data-${name}="${v}">${text}</button>`).join('')}</div>`;
+  `<div class="gseg" role="group" aria-label="${name === 'mode' ? 'Targets' : 'Speed'}">${list.map(([v, text]) => `<button data-${name}="${v}">${text}</button>`).join('')}</div>`;
 
 /* one hit as bars: the plain damage, and in the colour of the duo what comes on top */
 function hitBars(D) {
@@ -73,7 +73,7 @@ function list() {
             .join('')}`,
       )
       .join('') +
-    `<p>The percentage is the extra damage of the whole weapon over two minutes against ${mode === 'one' ? 'one monster' : 'six monsters'}, without upgrades.</p>`;
+    `<p>The percentage is the extra damage of the whole weapon over two minutes against ${mode === 'one' ? 'one dummy' : 'six dummies'}, without upgrades.</p>`;
 }
 
 /* show what is chosen. scroll: bring the pair into view in the list */

@@ -228,8 +228,11 @@ export const duosWith = (a, close) => DUOS.filter((D) => D.a === a && close.some
 export const duoFrom = (list, shown, random = Math.random) =>
   list.includes(shown) ? shown : (list[Math.floor(random() * list.length)] ?? null);
 
-// The bond between two heroes who are close: it hurts each monster that touches it, `every` so many seconds. grow: more damage per level, reach: how close to the line, min: heroes closer than this have no bond between them
-export const BOND = { near: 15, min: 1.5, every: 0.2, dmg: 3.5, grow: 0.5, reach: 0.35 };
+// The bond between two heroes who are close: it hurts each monster that touches it, `every` so many seconds. base, grow: see bondDamage, reach: how close to the line, min: heroes closer than this have no bond between them
+export const BOND = { near: 15, min: 1.5, every: 0.2, base: 15, grow: 3, reach: 0.35 };
+
+/* damage per second to each monster in the bond. The guide shows this formula to the players. */
+export const bondDamage = (level) => BOND.base + BOND.grow * level;
 
 // Team attack: kills near each other fill a shared bar, then both heroes press the key within `time` seconds
 export const POWER = {
