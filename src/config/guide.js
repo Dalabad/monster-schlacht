@@ -102,11 +102,10 @@ export const TEAM_CARDS = [
   {
     pic: 'share',
     title: 'XP and coins',
-    text: 'XP fills one shared bar, and then everybody picks a card of their own. Each of you has your own coins: everybody close to a beaten monster gets the full amount.',
+    text: 'XP fills one shared bar, and then everybody picks a card of their own. Coins are your own: every player close to a beaten monster gets the full amount.',
     tiles: [
       ['1 bar', 'of XP for all of you'],
-      [`${BIG} + ${BIG}`, `coins for two of you, when a big monster is worth ${BIG}`],
-      [`${COIN_NEAR} m`, 'from the monster or closer, otherwise you get no coins'],
+      [`${BIG} coins`, `for every player within ${COIN_NEAR} m of a beaten big monster`],
     ],
   },
 ];
