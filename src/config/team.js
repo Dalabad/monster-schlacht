@@ -211,6 +211,16 @@ export const DUO_RANGE = 15,
     },
   ];
 
+/* what an effect does, as a share of the damage of the hit. gap: seconds between two effects of one hero.
+   blast: also on everything within r. chain: on `jumps` more monsters. chill: slow for `time` seconds. burn: every `every` seconds, for `time` seconds */
+export const DUO_DOES = {
+  gap: 0.25,
+  blast: { d: 0.75, r: 2.6 },
+  chain: { d: 0.8, jumps: 3, far: 7 },
+  chill: { d: 0.7, time: 2.5 },
+  burn: { d: 0.55, every: 0.5, time: 3 },
+};
+
 /* the duos that weapon a sets off, with the heroes who are close enough */
 export const duosWith = (a, close) => DUOS.filter((D) => D.a === a && close.some((q) => q.w[D.b]));
 
@@ -228,6 +238,8 @@ export const POWER = {
   elite: 0.09,
   time: 8 /* seconds the partner has to answer */,
   r: 17,
+  /* the part of their health that monsters lose */
+  hit: { foe: 1.2, elite: 0.6, core: 0.35, boss: 0.05 },
 };
 
 // The giant acorn: one hero carries it to a shrine and cannot fight, the other protects them. Both get a choice of epic and legendary cards.

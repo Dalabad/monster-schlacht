@@ -18,6 +18,7 @@ How the code of Monster Schlacht is organised. Back to the [readme](../README.md
 | `src/ui/` | menu, lobby, cards, display during a run |
 | `src/net/` | links between players, checks of everything they send, account |
 | `src/audio/` | sounds and music |
+| `src/guide/` | the live pictures of the guide: the game opens its own page in a frame (`?stage`) and runs two small fights there, apart from a paused run |
 | `src/styles/` | CSS; `index.css` sets the order |
 | `server/` | optional server: game files, rooms, leaderboard, game logs |
 | `tests/` | unit tests |

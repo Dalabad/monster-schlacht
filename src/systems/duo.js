@@ -1,5 +1,5 @@
 import { snd } from '../audio/playback.js';
-import { DUOS, DUO_RANGE, duoFrom, duosWith } from '../config/team.js';
+import { DUOS, DUO_DOES, DUO_RANGE, duoFrom, duosWith } from '../config/team.js';
 import { V, clamp } from '../core/math.js';
 import { G, me, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
@@ -24,7 +24,7 @@ export const duoMates = (k) => {
     .map((q) => ({ q, on: close.includes(q) }));
 };
 
-const DUO_GAP = 0.25, // seconds between two duo effects of one hero
+const { gap: DUO_GAP, blast, chain, chill, burn } = DUO_DOES,
   LOADED = ['bow']; // these take the duo along when they are fired. All others set it off when they hit
 
 const ready = (p) => (p.duoT || 0) <= now,
@@ -76,26 +76,26 @@ export function duoHit(f, d, p, id, shown) {
     const pts = [V(f.x, y, f.z)],
       done = [f];
     let e = f;
-    for (let i = 0; i < 3; i++) {
-      e = near(e.x, e.z, 7, done);
+    for (let i = 0; i < chain.jumps; i++) {
+      e = near(e.x, e.z, chain.far, done);
       if (!e) break;
       done.push(e);
       pts.push(V(e.x, e.y + 0.6 * e.sc, e.z));
     }
     if (pts.length > 1) Fx.lightning(pts);
     duoBurst(D, f, 1.5);
-    for (const e of done.slice(1)) hurt(e, d * 0.8, p);
+    for (const e of done.slice(1)) hurt(e, d * chain.d, p);
   } else if (D.do === 'blast') {
-    duoBurst(D, f, 2.6);
-    area(f.x, f.z, 2.6, d * 0.75, p);
+    duoBurst(D, f, blast.r);
+    area(f.x, f.z, blast.r, d * blast.d, p);
   } else if (D.do === 'chill') {
-    f.slow = 2.5;
-    f.cold = { l: 2.5, D };
+    f.slow = chill.time;
+    f.cold = { l: chill.time, D };
     duoBurst(D, f, 1.5);
-    hurt(f, d * 0.7, p);
+    hurt(f, d * chill.d, p);
   } else {
     duoBurst(D, f, f.fire ? 0.8 : 1.4);
-    f.fire = { l: 3, t: 0.4, d: d * 0.55, p, D };
+    f.fire = { l: burn.time, t: 0.4, d: d * burn.d, p, D };
   }
   setArm(id, shown);
 }
@@ -124,7 +124,7 @@ export function duoStep(dt) {
     b.t -= dt;
     clingTo(f, b.D, dt * 30);
     if (b.t <= 0) {
-      b.t = 0.5;
+      b.t = burn.every;
       hurt(f, b.d, b.p);
     }
     if (b.l <= 0) f.fire = null;

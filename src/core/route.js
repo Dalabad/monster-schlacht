@@ -1,6 +1,6 @@
 /* The addresses of the game, the part behind the #. GitHub Pages only knows the one page, so everything else has to stand there. */
 const LEVELS = ['easy', 'normal', 'hard'],
-  PAGES = ['unlocks', 'settings', 'stats', 'leaderboard'];
+  PAGES = ['guide', 'unlocks', 'settings', 'stats', 'leaderboard'];
 
 /* → { at: 'menu' }, { at: 'page', page, level }, { at: 'play', mode } or { at: 'online', code }. The end screen, 'result', cannot be opened again once it is gone. An address that nobody knows is the menu. */
 export function readRoute(hash) {

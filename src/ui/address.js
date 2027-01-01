@@ -3,6 +3,7 @@ import { lobbyRoute, readRoute } from '../core/route.js';
 import { leaveRun, toMenu } from '../core/run.js';
 import { G } from '../core/state.js';
 import { Net } from '../net/Net.js';
+import { closeGuide, openGuide } from './guide.js';
 import { closeItems, openItems } from './items.js';
 import { closeLead, closeOpts, leadBy, openLead, openOpts } from './leaderboard.js';
 import { lobby, roomCode } from './lobby.js';
@@ -14,6 +15,7 @@ import { closeMine, openMine } from './statistics.js';
    Each entry in the browser's history knows its depth: 0 the menu, 1 a page, a lobby or a run, 2 a page on top of a lobby or the end screen.
    Going deeper adds an entry, going up walks back to the one that is already there, so the back button never meets a closed page. */
 const PAGES = {
+  guide: ['guide', openGuide, closeGuide],
   unlocks: ['items', openItems, closeItems],
   settings: ['opts', openOpts, closeOpts],
   stats: ['myst', openMine, closeMine],
@@ -87,11 +89,13 @@ export function showAddress() {
 
 /* leads the game to an address. A run that is going on is never left this way, it only pauses. */
 function go(to) {
+  const open = openPage();
   if (G && !G.over) {
-    if (mayPause()) pause();
+    if (open && open !== to.page)
+      PAGES[open][2](); // the guide on top of the pause screen
+    else if (mayPause()) pause();
     return;
   }
-  const open = openPage();
   if (open && open !== to.page) PAGES[open][2]();
   if (to.at === 'page') {
     PAGES[to.page][1](to.level);

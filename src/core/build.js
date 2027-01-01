@@ -19,7 +19,7 @@ import { setPlaceMat } from '../world/places.js';
 import { skyDome } from '../world/sky.js';
 
 /* pause: is awaited between the parts, so that the loading screen can show how far it is */
-export async function build(pause) {
+export async function build(pause, seed = newSeed()) {
   gfxLevel();
   setRen(
     new THREE.WebGLRenderer({
@@ -101,7 +101,7 @@ export async function build(pause) {
   buildBonds();
   buildArrow();
   await pause(0.3);
-  plant(newSeed());
+  plant(seed);
   await pause(0.5);
   Fx.init(world, touch);
   takeIcons(fm);

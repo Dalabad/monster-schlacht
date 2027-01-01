@@ -61,8 +61,8 @@ export function gfxLevel() {
 export const needsReload = () =>
   !!ren && (gfx > 0 || 'smooth' in gfxOwn) && ren.getContextAttributes().antialias !== !!look.smooth;
 
-/* called once per second. f: mean time of a frame, playing: in the middle of a run */
-export function pace(f, playing) {
+/* called once per second. f: mean time of a frame, playing: in the middle of a run, keep: remember the step for the next visit */
+export function pace(f, playing, keep = true) {
   if (gfx) return;
   const way = pacer(f, playing),
     before = [level, ratio];
@@ -75,6 +75,7 @@ export function pace(f, playing) {
   }
   if (STEPS[step][0] === before[0] && stepRatio(step, vh, devicePixelRatio || 1) === before[1]) return;
   gfxLevel();
+  if (!keep) return;
   try {
     localStorage.setItem(STEP_KEY, step);
   } catch (e) {}

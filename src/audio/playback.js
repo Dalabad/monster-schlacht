@@ -23,7 +23,12 @@ export function snd(id, x, z, extra) {
   );
 }
 
-export const wakeSound = () => Sound.wake();
+let silent = false;
+
+/* for the live pictures of the guide */
+export const silence = () => (silent = true);
+
+export const wakeSound = () => silent || Sound.wake();
 
 /* event listeners and first texts, called once by main.js */
 export function initPlayback() {

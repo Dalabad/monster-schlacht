@@ -42,7 +42,7 @@ export function hurt(f, d, p, slow, by = p) {
         crit ? '#fff0b0' : '#ffd9a0',
         crit ? 7 : 4,
       );
-    if (p === me && G.nums.length < (crit ? 48 : 30))
+    if ((p === me || (G.demo && p)) && G.nums.length < (crit ? 48 : 30))
       G.nums.push({
         hit: crit ? 2 : 1,
         x: f.x + R() - 0.5,

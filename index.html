@@ -119,9 +119,9 @@
         ><span class="rit" hidden><span class="rp"></span></span>
       </div>
       <div class="tools">
-        <button class="dark" id="itb">Unlocks</button><button class="dark" id="setb">Settings</button
-        ><button class="dark" id="myb">My stats</button><button class="dark lead">Leaderboard</button
-        ><button class="dark full" hidden>Full screen</button>
+        <button class="dark" id="gb">Guide</button><button class="dark" id="itb">Unlocks</button
+        ><button class="dark" id="setb">Settings</button><button class="dark" id="myb">My stats</button
+        ><button class="dark lead">Leaderboard</button><button class="dark full" hidden>Full screen</button>
       </div>
       <div>
         <h1 aria-label="Monster Schlacht">
@@ -267,7 +267,9 @@
           <div id="pnum"></div>
           <p id="pboth" hidden>The game is paused for everybody.</p>
           <p class="mstat" hidden></p>
-          <button class="go" id="resume">Keep playing</button>
+          <div class="pgo">
+            <button class="go" id="resume">Keep playing</button><button class="alt" id="gb2">Guide</button>
+          </div>
           <div class="gfxp"></div>
           <div class="popt">
             <button class="alt" id="mute2">Sound on</button><button class="alt fpsb">Show FPS: off</button
@@ -474,6 +476,16 @@
           <button class="go" id="myx">Close</button>
         </header>
         <div id="myl"></div>
+      </div>
+    </div>
+    <div id="guide" class="over" hidden role="dialog" aria-label="Guide">
+      <div class="lb">
+        <header>
+          <h2>Guide</h2>
+          <div id="gtabs" role="tablist"></div>
+          <button class="go" id="gx">Close</button>
+        </header>
+        <div id="gbody"></div>
       </div>
     </div>
     <div id="items" class="over" hidden role="dialog" aria-label="Unlocks">
