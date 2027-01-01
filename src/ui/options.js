@@ -13,7 +13,9 @@ import {
   setAutoHop,
   setMuted,
   setRunLogs,
+  setShowCounts,
   setShowFps,
+  showCounts,
   showFps,
 } from '../core/settings.js';
 import { G } from '../core/state.js';
@@ -54,6 +56,9 @@ const fpsBtns = [...document.querySelectorAll('.fpsb')],
     fpsBtns.forEach((b) => label(b, 'Show FPS', showFps));
   };
 
+const countBtns = [...document.querySelectorAll('.countb')],
+  countText = () => countBtns.forEach((b) => label(b, 'Nests and chests below the map', showCounts));
+
 const logBtns = [...document.querySelectorAll('.logb')],
   logText = () => {
     logBtns.forEach((b) => {
@@ -77,6 +82,7 @@ export function countFps(t) {
 const camBtns = [...document.querySelectorAll('.camera')];
 export const camText = () =>
   fpsText() ||
+  countText() ||
   logText() ||
   drawGraphics() ||
   camBtns.forEach((b) => {
@@ -138,6 +144,14 @@ export function initOptions() {
         setShowFps(!showFps);
         keep();
         fpsText();
+      }),
+  );
+  countBtns.forEach(
+    (b) =>
+      (b.onclick = () => {
+        setShowCounts(!showCounts);
+        keep();
+        countText();
       }),
   );
   initGraphics();
