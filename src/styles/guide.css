@@ -246,7 +246,7 @@ body.stage > :not(canvas) {
 /* the two live fights */
 .gduo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 390px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 500px);
   gap: 12px;
   min-height: 0;
 }
@@ -419,11 +419,18 @@ body.stage > :not(canvas) {
   padding: 2px 4px 8px 2px;
 }
 .glist h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 12px 4px 6px;
   font-size: 20px !important;
 }
-.glist h3:first-child {
+.glist section:first-child h3 {
   margin-top: 0;
+}
+.glist h3 img {
+  width: 26px;
+  height: 26px;
 }
 .glist p {
   padding: 6px 4px 0;
@@ -870,6 +877,175 @@ body.stage > :not(canvas) {
   .galbum section > div {
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     grid-auto-rows: minmax(0, 1fr);
+  }
+}
+/* large windows: the fights need no more than half of the width. The other half shows the steps, the chosen pair and all pairs, one row for each weapon. */
+@media (min-width: 1300px) and (min-height: 760px) {
+  #gbody > [data-t='duo']:not([hidden]) {
+    --g: clamp(14px, min(0.72vw, 1.4vh), 26px);
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 12px 16px;
+    font-size: var(--g);
+  }
+  .gduo,
+  .gside {
+    display: contents;
+  }
+  .gstage {
+    grid-area: 1 / 1 / 4 / 2;
+  }
+  .gsteps,
+  .gnow,
+  .glist {
+    grid-column: 2;
+  }
+  .gsteps li {
+    gap: 9px;
+    padding: 8px 10px;
+    font-size: max(13px, 0.85em);
+    line-height: 1.2;
+  }
+  #guide .gsteps h3 {
+    font-size: 1.3em;
+  }
+  .gsteps span :is(b, i) {
+    font-size: 1.6em;
+  }
+  .gsteps img,
+  .gsteps img:has(+ b) {
+    width: 2.1em;
+    height: 2.1em;
+    margin-right: 4px;
+  }
+  /* left the name and the buttons, right the numbers */
+  .gnow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7em 1.3em;
+    align-items: center;
+    padding: 1em 1.2em;
+  }
+  .gnow > * {
+    grid-column: 1;
+  }
+  .gnow .gwho {
+    grid-area: 1 / 2;
+  }
+  .gnow .ggain {
+    grid-area: 2 / 2 / 5 / 3;
+  }
+  #guide .gname {
+    font-size: 2.5em !important;
+  }
+  .gdoes {
+    font-size: 1.2em;
+  }
+  .gnow :is(.gwho, .gseg button, .gbars, .gtiles > div) {
+    font-size: 1em;
+  }
+  .gnow .gwho img {
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .gnow .gtiles b {
+    font-size: 1.9em;
+  }
+  .glist {
+    display: grid;
+    grid-auto-rows: minmax(min-content, 1fr);
+    gap: 5px;
+    padding: 0 2px;
+  }
+  .glist section {
+    display: grid;
+    grid-template-columns: 12.5em minmax(0, 1fr);
+    align-items: center;
+  }
+  #guide .glist h3 {
+    margin: 0;
+    font-size: 1.3em !important;
+  }
+  .glist h3 img {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  .glist section > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 5px 8px;
+    height: 100%;
+  }
+  .gpair {
+    grid-template-columns: 2.1em minmax(0, 1fr) auto;
+    margin: 0;
+    min-height: 0;
+    padding: 0 12px 0 8px;
+    line-height: 1.12;
+  }
+  .gpair img {
+    width: 2.1em;
+    height: 2.1em;
+  }
+  .gpair small {
+    font-size: max(12px, 0.83em);
+  }
+  .gpair > b {
+    font-size: 1.45em;
+  }
+  .glist p {
+    align-self: center;
+    padding: 0 4px;
+    font-size: max(12px, 0.8em);
+  }
+}
+/* narrow laptops have no room for four steps in one row */
+@media (min-width: 1300px) and (max-width: 1699px) and (min-height: 760px) {
+  .gsteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .gsteps li {
+    padding: 4px 10px;
+  }
+  .glist section {
+    grid-template-columns: 10.5em minmax(0, 1fr);
+  }
+  .gpair small {
+    display: none;
+  }
+}
+/* phones: the page scrolls as a whole */
+@media (max-width: 760px), (max-height: 560px) {
+  #gbody > [data-t='duo']:not([hidden]) {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .gduo,
+  .gside {
+    display: block;
+  }
+  .gsteps {
+    margin-bottom: 10px;
+  }
+  .gsteps li {
+    gap: 8px;
+    padding: 8px;
+  }
+  .gstage {
+    height: min(100vw, 560px);
+    margin-bottom: 10px;
+  }
+  .gnow {
+    margin-bottom: 10px;
+    overflow: visible;
+  }
+}
+@media (max-width: 480px) {
+  .gsteps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
 }
 /* two columns: what you collect comes below teamwork */
