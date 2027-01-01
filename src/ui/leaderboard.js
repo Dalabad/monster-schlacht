@@ -8,6 +8,7 @@ import { Own } from '../net/Own.js';
 import { otherPlayer } from '../net/account.js';
 import { photo } from '../render/icons.js';
 import { showAddress } from './address.js';
+import { listPlace } from './listColumns.js';
 import { drawMenu, menuHero } from './menu.js';
 import { camText, muteText } from './options.js';
 
@@ -36,15 +37,45 @@ export function drawLead() {
   for (const b of $('lt3').children) b.setAttribute('aria-pressed', b.dataset.b === leadBy);
   $('ln').textContent =
     Board.note || (Board.db ? 'Scores of everyone who plays on this page.' : 'Scores of this device.');
-  $('ll').className = l.length > 2 ? 'podium' : '';
-  $('ll').innerHTML =
-    l
-      .slice(0, 50)
-      .map(
-        (r, i) =>
-          `<li class="${r.mine ? 'mine' : ''}${i < 3 ? ` m${i + 1}` : ''}" style="--h:${heroOf(r.h).shirt};--hd:${heroOf(r.h).shirt2}"><b class="rk">${i + 1}</b><span class="pf2">${photo('hero-' + r.h)}</span><span class="wh"><b>${e(r.name)}${r.mine ? ' <small class="you">You</small>' : ''}</b><small>${heroOf(r.h).name}${r.m ? (r.bot ? ' with computer partner' : ` with ${r.mn ? e(r.mn) + ', ' : ''}${heroOf(r.m).name}${r.n > 2 ? ` and ${r.n - 2} more` : ''}`) : ', alone'}</small></span><span class="tg">${r.hard ? '<i class="hd">Hard</i>' : r.easy ? '<i class="hd ez">Easy</i>' : ''}${r.won ? '<i class="wn">Won</i>' : ''}<small>${clockText(r.t)}, ${r.k} kills</small></span><b class="pt">${r.p.toLocaleString('en')}</b></li>`,
-      )
-      .join('') || '<li class="none">No runs yet. Finish one to get on the list.</li>';
+  const partner = (r) =>
+      !r.m
+        ? ', alone'
+        : r.bot
+          ? ' with computer'
+          : ` with ${r.mn ? `${e(r.mn)} (${heroOf(r.m).name})` : heroOf(r.m).name}${r.n > 2 ? ` and ${r.n - 2} more` : ''}`,
+    line = (r, i) =>
+      `<li class="${r.mine ? 'mine' : ''}${i < 3 ? ` m${i + 1}` : ''}" style="--h:${heroOf(r.h).shirt};--hd:${heroOf(r.h).shirt2}">${i < 3 ? `<span class="whole">${photo('whole-' + r.h)}</span><div class="blk">` : ''}<b class="rk">${i + 1}</b><span class="pf2">${photo('hero-' + r.h)}</span><span class="wh"><b>${e(r.name)}${r.mine ? ' <small class="you">You</small>' : ''}</b><small>${heroOf(r.h).name}${partner(r)}</small></span><span class="tg">${r.hard ? '<i class="hd">Hard</i>' : r.easy ? '<i class="hd ez">Easy</i>' : ''}${r.won ? '<i class="wn">Won</i>' : ''}<small>${clockText(r.t)}, ${r.k.toLocaleString('en')} kills</small></span><b class="pt">${r.p.toLocaleString('en')}</b>${i < 3 ? '</div>' : ''}</li>`,
+    lines = l.slice(0, 50).map(line);
+  $('lp').innerHTML =
+    lines.slice(0, 3).join('') || '<li class="none">No runs yet. Finish one to get on the list.</li>';
+  $('ll').innerHTML = lines.slice(3).join('') || '<li class="none">The next places are still free.</li>';
+  $('ll').hidden = !lines.length;
+  layLead();
+}
+
+/* a column and a row of the list, in font sizes, and the pixels between rows. leaderboard.css has the same gap. */
+const COL_WIDTH = 29,
+  ROW_HEIGHT = 3.1,
+  ROW_MOST = 4.2,
+  ROW_GAP = 7;
+
+/* wide windows: the places go down the first column, then down the next one. What does not fit follows below in the same way. */
+function layLead() {
+  const box = $('ll'),
+    look = getComputedStyle(box);
+  if ($('lead').hidden || box.hidden) return;
+  const wide = look.overflowY === 'auto',
+    em = parseFloat(look.fontSize),
+    free = box.clientHeight + ROW_GAP,
+    rows = Math.max(1, Math.floor(free / (em * ROW_HEIGHT + ROW_GAP))),
+    n = box.children.length,
+    cols = n > rows ? Math.max(1, Math.floor(box.clientWidth / (em * COL_WIDTH))) : 1;
+  box.style.setProperty('--n', cols);
+  box.style.setProperty('--row', `${Math.min(ROW_MOST * em, free / rows - ROW_GAP)}px`);
+  [...box.children].forEach((c, i) => {
+    const { row, col } = listPlace(i, rows, cols);
+    c.style.gridArea = wide ? `${row} / ${col}` : '';
+  });
 }
 
 export function openLead(level = leadBy) {
@@ -53,6 +84,7 @@ export function openLead(level = leadBy) {
   $('nick').value = nick;
   Own.again?.();
   drawLead();
+  $('ll').scrollTop = $('lbody').scrollTop = 0;
   $('lx').focus();
   showAddress();
 }
@@ -138,11 +170,13 @@ export function initLeaderboard() {
     if (e.key === 'Escape' && !$('opts').hidden) closeOpts();
   });
   $('lx').onclick = closeLead;
+  addEventListener('resize', layLead);
   $('lt3').onclick = (e) => {
     const b = e.target.closest('[data-b]');
     if (b) {
       leadBy = b.dataset.b;
       drawLead();
+      $('ll').scrollTop = $('lbody').scrollTop = 0;
       showAddress();
     }
   };

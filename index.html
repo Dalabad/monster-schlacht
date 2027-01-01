@@ -507,20 +507,23 @@
       <div class="lb">
         <header>
           <h2>Leaderboard</h2>
+          <div class="lrow">
+            <div id="lt3" role="group" aria-label="Difficulty">
+              <button data-b="all">All</button><button data-b="easy">Easy</button
+              ><button data-b="normal">Normal</button><button data-b="hard">Hard</button>
+            </div>
+            <p id="ln" role="status"></p>
+            <form class="nickf">
+              <label>Your name <input id="nick" maxlength="16" autocomplete="nickname" /></label
+              ><button class="alt">Save name</button>
+            </form>
+          </div>
           <button class="go" id="lx">Close</button>
         </header>
-        <div class="lrow">
-          <div id="lt3" role="group" aria-label="Difficulty">
-            <button data-b="all">All</button><button data-b="easy">Easy</button
-            ><button data-b="normal">Normal</button><button data-b="hard">Hard</button>
-          </div>
-          <form class="nickf">
-            <label>Your name <input id="nick" maxlength="16" autocomplete="nickname" /></label
-            ><button class="alt">Save name</button>
-          </form>
+        <div id="lbody">
+          <ol id="lp" aria-label="The best three"></ol>
+          <ol id="ll" start="4" aria-label="All other places"></ol>
         </div>
-        <p id="ln" role="status"></p>
-        <ol id="ll"></ol>
         <div class="pcode" hidden>
           <section class="pcme">
             <h3>Your player code</h3>

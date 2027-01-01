@@ -9,3 +9,11 @@ export function listColumns(lengths, room, fit) {
   const cols = at(rows);
   return { cols, rows: Math.max(...lengths.map((n, i) => Math.ceil(n / cols[i]))) };
 }
+
+/* Where entry i of one long list stands when it reads down the first column, then down the next one.
+   rows, cols: what fits without scrolling. Entries beyond that fill the next screen below in the same way. */
+export function listPlace(i, rows, cols) {
+  const screen = Math.floor(i / (rows * cols)),
+    left = i % (rows * cols);
+  return { row: screen * rows + (left % rows) + 1, col: Math.floor(left / rows) + 1 };
+}
