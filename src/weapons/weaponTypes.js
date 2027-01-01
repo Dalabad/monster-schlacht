@@ -3,7 +3,7 @@ import { PI, R, V } from '../core/math.js';
 import { G } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
-import { LOOKS, motes } from '../effects/duoLooks.js';
+import { LOOKS, halo, motes } from '../effects/duoLooks.js';
 import { dress } from '../effects/duoSkin.js';
 import { duoWear } from '../effects/duoTrail.js';
 import { near } from '../entities/foes.js';
@@ -59,12 +59,13 @@ function iceBubbles(D, p, a, r, wide, n) {
 
 /* what the duos of these weapons look like on the way, see duoWear */
 const WEAR = {
-  hammer: { n: 90, s: 1.4, w: 0.5, halo: 1.8 },
   quill: { n: 42, s: 0.85, w: 0.1, halo: 0.9, back: 0.04 },
   twig: { n: 120, s: 1.3, w: 0.5, halo: 1.7, back: 0.06 },
   horn: { n: 60, s: 1, w: 0.4, halo: 1.6 },
   mine: { n: 34, s: 1.1, w: 0.4, halo: 2.1 },
 };
+
+const HEAD = 1; // how far the head of the hammer is from the end of its handle
 
 export const MORE = {
   whip(p, w, d, ar, multi) {
@@ -128,13 +129,25 @@ export const MORE = {
         q.set(p.x + sx * 0.7, p.y + 1 + Math.sin(u * PI) * 0.25, p.z + cz * 0.7);
         m.rotation.set(-1.1 + u * u * 2.75, a, 0);
         s.duo = shotDuo(p, 'hammer', s.duo);
-        duoWear(m, s.duo, duoPower(p), dt, WEAR.hammer);
-        if (s.duo)
-          motes(s.duo, dt * 160, 1.3, () => [
-            q.x + sx * u + Fx.any(0.3),
-            q.y + 1.1 * (1 - u) + Fx.any(0.3),
-            q.z + cz * u + Fx.any(0.3),
-          ]);
+        const power = duoPower(p),
+          head = V(0, HEAD * m.scale.y, 0)
+            .applyQuaternion(m.quaternion)
+            .add(q)
+            .toArray();
+        dress(m, s.duo, power);
+        if (s.duo) {
+          const last = s.head || head;
+          halo(
+            s.duo,
+            ...head,
+            1.8,
+            dt,
+            power,
+            head.map((v, i) => (v - last[i]) / dt),
+          );
+          motes(s.duo, dt * 220 * power, 1.3, () => head.map((v) => v + Fx.any(0.3)));
+        }
+        s.head = head;
         Fx.many(dt * 60, () =>
           Fx.puff(q.x + sx * u, q.y + 1.1 * (1 - u), q.z + cz * u, {
             s: 0.5,

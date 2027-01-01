@@ -157,7 +157,7 @@ export function halo(D, x, y, z, s, dt, a = 1, v = [0, 0, 0]) {
   if (!roomy()) return;
   Fx.many(dt * 45, () =>
     /* one step back, because it moves before it is drawn */
-    Fx.puff(x - v[0] * dt, y, z - v[2] * dt, {
+    Fx.puff(x - v[0] * dt, y - v[1] * dt, z - v[2] * dt, {
       v,
       s: s * 1.1,
       e: s * 0.8,
