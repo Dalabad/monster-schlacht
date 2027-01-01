@@ -145,6 +145,9 @@ export const DUO_RANGE = 15,
     },
   ];
 
+/* the duos that weapon a sets off, with the heroes who are close enough */
+export const duosWith = (a, close) => DUOS.filter((D) => D.a === a && close.some((q) => q.w[D.b]));
+
 // Team attack: kills near each other fill a shared bar, then both heroes press the key within `time` seconds
 export const POWER = {
   near: 15,

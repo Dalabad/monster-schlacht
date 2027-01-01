@@ -1,5 +1,5 @@
 import { snd } from '../audio/playback.js';
-import { DUOS, DUO_RANGE } from '../config/team.js';
+import { DUOS, DUO_RANGE, duosWith } from '../config/team.js';
 import { R, V } from '../core/math.js';
 import { G, me, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
@@ -24,14 +24,29 @@ export const duoMates = (k) => {
     .map((q) => ({ q, on: close.includes(q) }));
 };
 
-export function duoHit(f, d, p, id) {
-  if ((p.duoT || 0) > now) return;
-  const Q = nearTo(p, DUO_RANGE);
-  if (!Q.length) return;
-  const l = DUOS.filter((D) => D.a === id && Q.some((q) => q.w[D.b]));
-  if (!l.length) return;
-  const D = l[Math.floor(R() * l.length)];
-  p.duoT = now + 0.25;
+const DUO_GAP = 0.25, // seconds between two duo effects of one hero
+  LOADED = ['bow']; // these show the duo in flight, so it is decided when they are fired and not when they hit
+
+function pickDuo(p, id) {
+  const ready = (p.duoT || 0) <= now;
+  if (!ready && !p.duoBack) return null;
+  const l = duosWith(id, nearTo(p, DUO_RANGE));
+  if (!l.length) return null;
+  if (ready) p.duoT = now + DUO_GAP;
+  else p.duoBack--;
+  return l[Math.floor(R() * l.length)];
+}
+
+/* the duo that a shot takes along, or null */
+export const loadDuo = (p, id) => (LOADED.includes(id) ? pickDuo(p, id) : null);
+
+/* a shot that hit nothing: the next one may take the duo along without the wait */
+export const missedDuo = (p) => (p.duoBack = (p.duoBack || 0) + 1);
+
+/* loaded: the duo that the shot took along */
+export function duoHit(f, d, p, id, loaded) {
+  const D = LOADED.includes(id) ? loaded : pickDuo(p, id);
+  if (!D) return;
   setArm(null);
   const y = f.y + 0.6 * f.sc;
   if (D.do === 'chain') {

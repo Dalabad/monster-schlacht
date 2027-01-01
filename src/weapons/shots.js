@@ -3,8 +3,10 @@ import { R } from '../core/math.js';
 import { G, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
+import { duoTrail } from '../effects/duoTrail.js';
 import { near } from '../entities/foes.js';
 import { area, hurt, setArm } from '../systems/damage.js';
+import { missedDuo } from '../systems/duo.js';
 import { map } from '../world/activeMap.js';
 
 /* splinters and dust where a rock hits */
@@ -86,7 +88,11 @@ export function moveShots(dt) {
       continue;
     }
     s.l -= dt;
-    if (s.l <= 0) s.end = 1;
+    if (s.l <= 0) {
+      s.end = 1;
+      if (s.duo) missedDuo(s.p);
+      s.duo = null;
+    }
     if (s.w.home) {
       /* each bee keeps its own enemy and looks for a free one when that is gone */ if (
         !s.aim ||
@@ -160,7 +166,8 @@ export function moveShots(dt) {
             a: 0.7,
           }),
         );
-      } else if (!s.w.home)
+      } else if (s.duo) duoTrail(q, s, dt);
+      else if (!s.w.home)
         Fx.many(dt * 55, () =>
           Fx.puff(q.x - s.vx * 0.02, q.y, q.z - s.vz * 0.02, {
             s: 0.3,
@@ -181,9 +188,10 @@ export function moveShots(dt) {
         Math.hypot(f.x - q.x, f.z - q.z) < f.d.r + s.rr
       ) {
         s.hit.push(f);
-        setArm(s.id);
+        setArm(s.id, s.duo);
         hurt(f, s.d, s.p, s.w.slow);
         setArm(null);
+        s.duo = null; // used up: the rest of the flight looks normal
         if (s.w.slow)
           Fx.many(6, () =>
             Fx.puff(q.x, q.y, q.z, {

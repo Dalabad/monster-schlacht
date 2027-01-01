@@ -12,11 +12,13 @@ import { src, tally } from './tally.js';
 
 /* ---------- duo weapons, team attack, giant acorn ---------- */
 export let arm = null; /* the weapon that is hitting right now */
+let armDuo = null; /* the duo that its shot took along */
 
 // all damage goes through here; on the guest's screen it only draws the number
 export function hurt(f, d, p, slow, by = p) {
   if (f.dead) return;
   const with1 = arm,
+    duo = armDuo,
     base = d;
   let crit = false;
   if (p) {
@@ -52,7 +54,7 @@ export function hurt(f, d, p, slow, by = p) {
         side: R() * 2 - 1,
       });
   }
-  if (with1 && p) duoHit(f, base, p, with1);
+  if (with1 && p) duoHit(f, base, p, with1, duo);
   if (f.dead || G.mode === 'guest') return;
   if (by) {
     const real = Math.min(d, Math.max(0, f.hp));
@@ -76,6 +78,7 @@ export function area(x, z, r, d, p, by = p) {
     if (!f.dead && Math.hypot(f.x - x, f.z - z) < r + f.d.r) hurt(f, d, p, 0, by);
 }
 
-export function setArm(value) {
+export function setArm(value, duo = null) {
+  armDuo = duo;
   return (arm = value);
 }
