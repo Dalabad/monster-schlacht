@@ -20,7 +20,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL 3.0"></a>
 </p>
 
-![Four heroes fight the Hollow Fir, a giant tree with teeth](docs/images/boss.jpg)
+![Fenn the fox and Bruna the bear fight a pack of monsters beside their nest](docs/images/coop.jpg)
 
 No download and no account. Your weapons attack on their own, and you decide where to run, when to jump and which upgrades to take.
 
