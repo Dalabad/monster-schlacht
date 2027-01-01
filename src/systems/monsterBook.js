@@ -6,7 +6,7 @@ import { tot } from './tally.js';
    It counts for the hero who does it and for everybody close to it. */
 export let book = [];
 
-export const hasNest = (id) => NEST_KINDS.some((n) => ENEMIES[n.foe].id === id);
+export const hasNest = (id) => NEST_KINDS.some((n) => n.foe === id);
 
 /* older saves have no such list, but they know which monsters the player has beaten */
 export const known = (id) => book.includes(id) || (!hasNest(id) && !!tot.f?.[id]);
@@ -23,6 +23,6 @@ export function addToBook(ids) {
 /* which monster the fall of f unlocks, '' for none */
 export function unlocks(f) {
   const first = ENEMIES.findIndex((e) => e.core);
-  if (f.d.core) return ENEMIES[NEST_KINDS[f.k - first].foe].id;
+  if (f.d.core) return NEST_KINDS[f.k - first].foe;
   return hasNest(f.d.id) ? '' : f.d.id;
 }

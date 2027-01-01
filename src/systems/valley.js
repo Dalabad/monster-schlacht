@@ -1,5 +1,5 @@
 import { snd } from '../audio/playback.js';
-import { ENEMIES, FIR, GRIM } from '../config/enemies.js';
+import { ENEMIES } from '../config/enemies.js';
 import { RUN_TIME } from '../config/rules.js';
 import { CARRY } from '../config/team.js';
 import { grab } from '../core/controls.js';
@@ -10,6 +10,8 @@ import { G, frameMs, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { maxHp } from '../entities/player.js';
 import { free } from '../render/pool.js';
+import { bossOf } from './cast.js';
+import { clearHazards } from './hazards.js';
 import { logged } from './gameLog.js';
 import { setShopNear, setUseAt } from './interact.js';
 import { mates, namesOf } from './team.js';
@@ -29,6 +31,7 @@ export function bossDown() {
   G.boss = null;
   for (const q of G.foes) q.dead = 1;
   G.strikes = [];
+  clearHazards();
   G.nut = null;
   G.vote = 0;
   G.ask = { v: G.players.map(() => 0), l: 1 };
@@ -78,8 +81,8 @@ export function askStep() {
     const L = mates().filter((p) => p.kind === 'net' && !p.ai),
       yes = L.filter((p) => q.v[p.i] === 1),
       wait = L.filter((p) => q.v[p.i] !== 1);
-    $('nh').textContent = `${ENEMIES[G.stage % 2 ? GRIM : FIR].name} has fallen`;
-    $('nb').textContent = `${ENEMIES[G.stage % 2 ? FIR : GRIM].name}${G.stage ? '' : ', a giant bear,'}`;
+    $('nh').textContent = `${bossOf(G.run, G.stage).name} has fallen`;
+    $('nb').textContent = bossOf(G.run, G.stage + 1).name;
     $('nyes').className = 'go' + (G.vote === 1 ? ' set' : '');
     $('nst').textContent =
       G.vote === 1 && wait.length
@@ -113,6 +116,8 @@ export function moveOn(stage, bossAt) {
       l.length = 0;
     }
     Fx.clear();
+    G.spits = [];
+    G.pools = [];
     plant((G.run % 1e9) + 7919 * stage, stage % LOOKS.length, G.run);
     setFresh(false);
     Object.assign(G, {

@@ -26,6 +26,7 @@ export function graze(s, q, r) {
   for (const f of G.foes)
     if (
       !f.dead &&
+      !f.under &&
       !s.hit.includes(f) &&
       Math.abs(f.y + 0.5 * f.sc - q.y) < 1.3 * f.sc + 0.7 &&
       Math.hypot(f.x - q.x, f.z - q.z) < f.d.r + r
@@ -55,7 +56,7 @@ export function skim(q, vx, vz, dt) {
 /* one target for each of n projectiles: all different, the nearest first. Only when there are fewer enemies do several share one, side by side (off). */
 export function volley(p, r, n) {
   const L = G.foes
-      .filter((f) => !f.dead)
+      .filter((f) => !f.dead && !f.under)
       .map((f) => [Math.hypot(f.x - p.x, f.z - p.z) - f.d.r, f])
       .filter((q) => q[0] < r)
       .sort((a, b) => a[0] - b[0])

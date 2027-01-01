@@ -1,6 +1,6 @@
 import { snd } from '../audio/playback.js';
 import { EASY, GROW, HARD } from '../config/difficulty.js';
-import { ENEMIES, FIR, GRIM, isNew } from '../config/enemies.js';
+import { ENEMIES, isNew, kindOf } from '../config/enemies.js';
 import { NEST, NEST_KINDS, ROAM } from '../config/nests.js';
 import { bits } from '../core/format.js';
 import { R } from '../core/math.js';
@@ -8,6 +8,7 @@ import { G } from '../core/state.js';
 import { AWAY, CORE, addFoe, awayBy, perHero } from '../entities/foes.js';
 import { up } from '../entities/player.js';
 import { MAXF } from '../render/foeMesh.js';
+import { bossOf } from './cast.js';
 import { logged } from './gameLog.js';
 import { payOut } from './kills.js';
 import { say } from '../ui/message.js';
@@ -173,7 +174,7 @@ export function director(dt) {
         const a = R() * 6.28,
           d = 2 + R() * 8;
         /* in later valleys the nests also breed the new kinds */ const k =
-          G.stage && R() < 0.45 ? pickNew() : kind.foe;
+          G.stage && R() < 0.45 ? pickNew() : kindOf(kind.foe);
         return addFoe(k, o.x + Math.cos(a) * d, o.z + Math.sin(a) * d, { nest: i, poor });
       };
       if (n.q > 0) {
@@ -214,7 +215,7 @@ export function director(dt) {
   if (!G.boss && G.t >= G.bossAt) {
     const s = ringSpot(16, 22);
     if (s) {
-      G.boss = addFoe(G.stage % 2 ? GRIM : FIR, ...s);
+      G.boss = addFoe(ENEMIES.indexOf(bossOf(G.run, G.stage)), ...s);
       if (!G.boss) {
         G.foes.find((f) => !f.d.core).dead = 1;
       } else {

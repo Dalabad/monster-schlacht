@@ -14,7 +14,7 @@ export const near = (x, z, r, skip) => {
   let b = null,
     q = r;
   for (const f of G.foes) {
-    if (f.dead || skip?.includes(f)) continue;
+    if (f.dead || f.under || skip?.includes(f)) continue;
     const d = Math.hypot(f.x - x, f.z - z) - f.d.r;
     if (d < q) {
       q = d;

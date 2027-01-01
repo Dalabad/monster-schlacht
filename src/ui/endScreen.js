@@ -1,18 +1,19 @@
-import { ENEMIES, FIR, GRIM } from '../config/enemies.js';
 import { SLOTS, SLOT_COST, acornsFor } from '../config/progress.js';
 import { RUN_TIME } from '../config/rules.js';
 import { $, label } from '../core/dom.js';
 import { bits, clockText } from '../core/format.js';
 import { acorns, best, bestEasy, bestHard, slots } from '../core/settings.js';
 import { G, me } from '../core/state.js';
+import { bossOf } from '../systems/cast.js';
 import { heroPanel } from './heroPanel.js';
 import { totTiles } from './statistics.js';
 import { map } from '../world/activeMap.js';
 
 export function endScreen(won, rec) {
+  const boss = bossOf(G.run, G.stage).name;
   $('end').className = 'over ' + (won ? 'won' : 'lost');
   $('et').textContent = won
-    ? `${ENEMIES[G.stage % 2 ? GRIM : FIR].name} has fallen`
+    ? `${boss} has fallen`
     : G.stage
       ? `Valley ${G.stage + 1} wins`
       : 'The forest wins';
@@ -23,8 +24,8 @@ export function endScreen(won, rec) {
     : G.stage
       ? `You saved ${G.stage === 1 ? 'one valley' : G.stage + ' valleys'}, and that counts as a victory.`
       : G.t < RUN_TIME && !G.rung
-        ? 'The Hollow Fir was still asleep.'
-        : 'You made it to the Hollow Fir. So close!';
+        ? `${boss} was still asleep.`
+        : `You made it to ${boss}. So close!`;
   $('leaves').innerHTML = Array.from(
     { length: 18 },
     (_, i) =>

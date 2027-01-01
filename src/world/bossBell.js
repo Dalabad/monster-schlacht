@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { snd } from '../audio/playback.js';
-import { ENEMIES, FIR, GRIM } from '../config/enemies.js';
+import { bossOf } from '../systems/cast.js';
 import { BELL_TIME } from '../config/places.js';
 import { clamp } from '../core/math.js';
 import { G, me, now } from '../core/state.js';
@@ -116,7 +116,7 @@ export function bellSign(at) {
   if (!q) return;
   const c = bellCrew(),
     n = c.filter(atBell).length,
-    boss = ENEMIES[G.stage % 2 ? GRIM : FIR].name;
+    boss = bossOf(G.run, G.stage).name;
   const l =
     n && n === c.length
       ? [`${boss} comes in ${Math.ceil(BELL_TIME - (G.bell || 0))} s`, 'Leave the circle to stop']

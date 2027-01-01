@@ -9,6 +9,7 @@ import { ring } from '../effects/bursts.js';
 import { CALM, addFoe } from '../entities/foes.js';
 import { base, up } from '../entities/player.js';
 import { harm } from './health.js';
+import { skillLooks, useSkill } from './foeSkills.js';
 import { kill } from './kills.js';
 import { few, pickFoe, ringSpot } from './spawner.js';
 import { strikes } from './strikes.js';
@@ -16,6 +17,7 @@ import { map } from '../world/activeMap.js';
 
 export function moveFoes(dt) {
   strikes(dt);
+  skillLooks(dt);
   const L = G.players.filter(up);
   for (const f of G.foes) {
     f.t += dt;
@@ -122,6 +124,12 @@ export function moveFoes(dt) {
         }
         f.dir = Math.atan2(vx, vz);
       }
+      const go = useSkill(f, p, l, dt, calm);
+      if (go) {
+        vx = go[0];
+        vz = go[1];
+        sp *= go[2];
+      }
       if (f.d.mend && !calm && l < 11) {
         vx = -dx;
         vz = -dz;
@@ -140,7 +148,7 @@ export function moveFoes(dt) {
           f.az = dz;
         }
       }
-      if (l < f.d.r + 0.3 && !f.d.dash) {
+      if (l < f.d.r + 0.3 && !f.d.dash && !go) {
         vx = vz = 0;
       }
       for (const o of G.foes)
@@ -163,7 +171,7 @@ export function moveFoes(dt) {
         f.x = nx;
         f.z = nz;
       }
-      if (!f.wait && l < f.d.r + 0.75 && Math.abs(p.y - f.y) < 1.5 + f.sc * 0.3) {
+      if (!f.wait && !f.under && !(f.air > 0) && l < f.d.r + 0.75 && Math.abs(p.y - f.y) < 1.5 + f.sc * 0.3) {
         if (f.d.boom) {
           kill(f);
           continue;

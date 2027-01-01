@@ -2,6 +2,7 @@ import { snd } from '../audio/playback.js';
 import { HARD } from '../config/difficulty.js';
 import { DROPS, LUCKY, WORTH } from '../config/drops.js';
 import { COIN_NEAR, coinsFor, points } from '../config/economy.js';
+import { CLOUD } from '../config/skills.js';
 import { R } from '../core/math.js';
 import { store } from '../core/settings.js';
 import { G, me } from '../core/state.js';
@@ -10,6 +11,7 @@ import { blow, pop, ring } from '../effects/bursts.js';
 import { addFoe } from '../entities/foes.js';
 import { maxHp } from '../entities/player.js';
 import { drop } from './drops.js';
+import { pool } from './hazards.js';
 import { addToBook, unlocks } from './monsterBook.js';
 import { gain } from './spawner.js';
 import { tally } from './tally.js';
@@ -58,6 +60,7 @@ export function kill(f, by) {
   charge(f);
   if (f.d.split && !f.kid) for (const o of [-0.6, 0.6]) addFoe(f.k, f.x + o, f.z, { k: 0.6, nest: f.nest });
   if (f.d.boom) blow(f);
+  if (f.d.cloud) pool(f.x, f.z, CLOUD.r, CLOUD.time, f.d.a, f.d.id);
   const n = f.d.xp;
   if (n && !f.kid && !f.poor) {
     let v = WORTH[n] || n;

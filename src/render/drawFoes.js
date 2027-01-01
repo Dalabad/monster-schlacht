@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { G, now } from '../core/state.js';
 import { foeFar, foeMesh } from './foeMesh.js';
 import { dropMesh, gemCol, gemEdge, gemGlow, gemMesh, gemTier, glowMesh } from './gemMesh.js';
+import { liftOf } from '../systems/foeSkills.js';
 import { look } from './quality.js';
 import { cam } from './scene.js';
 import { map } from '../world/activeMap.js';
@@ -29,7 +30,7 @@ export function drawFoes() {
           : Math.abs(Math.sin(f.t * (f.d.fly ? 2.4 : 8))),
       s = f.sc * f.born * (f.hit > 0 ? 1.16 : 1) * (f.d.core ? 1 + Math.sin(now * 5 + f.id) * 0.05 : 1);
     mtx.compose(
-      pv.set(f.x, f.y + (f.d.fly || 0) + hop * 0.22, f.z),
+      pv.set(f.x, f.y + (f.d.fly || 0) + hop * 0.22 + liftOf(f), f.z),
       qt.setFromEuler(eu.set(0, f.dir, f.d.fly || f.d.core ? 0 : Math.sin(f.t * 8) * 0.08)),
       sv.set(s * (1.04 - hop * 0.07), s * (0.95 + hop * 0.1), s * (1.04 - hop * 0.07)),
     );

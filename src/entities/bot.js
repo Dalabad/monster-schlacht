@@ -35,6 +35,14 @@ export function bot(p, dt) {
       gz = m.z + Math.cos(b) * 5;
     }
   }
+  /* out of red circles and clouds first, unless a friend needs help */
+  const bad =
+    !m.down && [...G.strikes, ...(G.pools || [])].find((q) => Math.hypot(p.x - q.x, p.z - q.z) < q.r + 0.4);
+  if (bad) {
+    const a = Math.atan2(p.x - bad.x, p.z - bad.z);
+    gx = p.x + Math.sin(a) * 4;
+    gz = p.z + Math.cos(a) * 4;
+  }
   const dx = gx - p.x,
     dz = gz - p.z,
     l = Math.hypot(dx, dz);

@@ -1,27 +1,7 @@
-export const INK = '#241c2e';
-const PI2 = Math.PI * 2;
-export const two = (f) => [-1, 1].flatMap(f),
-  around = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * PI2, i)).flat();
+import { FIRST, GLOOMCAP } from './enemiesFirst.js';
+import { INK, around, eyes, feet, teeth, two } from './modelParts.js';
 
-// A model part: shape (s ball, b box, c cone, y cylinder, h half cylinder), colour, position, size, rotation, then for legs and arms: swing direction and pivot height.
-// Colours in GLOW shine in the dark.
-export const GLOW = new Set(['#ffc02e', '#ff5a2e', '#7dfff0', '#b9fff6', '#ff3f5e', '#ffe58a', '#c8ff7a']);
-
-const eyes = (y, z, g, s, c = '#ffc02e') =>
-  two((k) => [
-    ['s', INK, k * g, y, z - s * 0.35, s * 1.35, s * 1.5, s],
-    ['s', c, k * g, y - s * 0.1, z + s * 0.25, s * 0.85, s, s * 0.7],
-    ['b', INK, k * g, y + s * 1.25, z + s * 0.3, s * 2.7, s * 0.75, s * 1.1, 0, 0, k * 0.42],
-  ]);
-
-const feet = (c, g, w, l) =>
-  two((k) => [
-    ['b', c, k * g, 0.16, 0, w, 0.3, w, 0, 0, 0, k, 0.34],
-    ['s', c, k * g, 0.07, l * 0.35, w * 0.75, 0.09, l, 0, 0, 0, k, 0.34],
-  ]);
-
-const teeth = (y, z, n, w, h, c = '#fff1dc') =>
-  Array.from({ length: n }, (_, i) => ['c', c, (i - (n - 1) / 2) * w, y, z, w * 0.42, h, w * 0.42, Math.PI]);
+export { GLOW, INK, around, two } from './modelParts.js';
 
 // a: damage, r: body radius, from: minute it first appears, n: how common
 export const ENEMIES = [
@@ -385,6 +365,7 @@ export const ENEMIES = [
   },
   {
     id: 'fir',
+    home: 0,
     name: 'The Hollow Fir',
     hp: 2900,
     sp: 3.8,
@@ -620,6 +601,97 @@ export const ENEMIES = [
         ]),
       ],
     ],
+    [
+      'Spitbud nest',
+      95,
+      '#ff8fbe',
+      [
+        ['s', '#3f7a3a', 0, 0.75, 0, 0.6, 0.45, 0.6],
+        ['s', '#e86aa0', 0, 1.3, 0, 0.5, 0.62, 0.5],
+        ['s', '#ffe58a', 0, 1.75, 0.08, 0.24, 0.24, 0.24],
+        ...around(7, (a, i) => [
+          [
+            's',
+            i % 2 ? '#ff8fbe' : '#ffb3d2',
+            Math.sin(a) * 0.55,
+            1.45,
+            Math.cos(a) * 0.55,
+            0.2,
+            0.46,
+            0.1,
+            Math.cos(a) * 0.45,
+            a,
+            -Math.sin(a) * 0.45,
+          ],
+        ]),
+      ],
+    ],
+    [
+      'Molekin nest',
+      125,
+      '#a9835c',
+      [
+        ['s', '#6b4a36', 0, 0.7, 0, 0.95, 0.6, 0.9],
+        ['s', '#8a6248', 0, 1.15, -0.1, 0.62, 0.46, 0.58],
+        ['s', INK, 0, 0.95, 0.66, 0.42, 0.42, 0.2],
+        ['s', '#ffc02e', -0.15, 1, 0.83, 0.07, 0.09, 0.05],
+        ['s', '#ffc02e', 0.15, 1, 0.83, 0.07, 0.09, 0.05],
+        ...around(5, (a) => [
+          [
+            'c',
+            '#a9835c',
+            Math.sin(a) * 0.5,
+            1.5,
+            Math.cos(a) * 0.45 - 0.1,
+            0.07,
+            0.6,
+            0.07,
+            0.3,
+            0,
+            a * 0.2 - 0.5,
+          ],
+        ]),
+      ],
+    ],
+    [
+      'Sporeling nest',
+      105,
+      '#b07be0',
+      [
+        ['y', '#e9dcf5', 0, 0.85, 0, 0.3, 0.9, 0.3],
+        ['s', '#7a3fb0', 0, 1.5, 0, 0.85, 0.66, 0.85],
+        ['s', '#5c2c8c', 0, 1.22, 0, 0.8, 0.2, 0.8],
+        ...around(6, (a, i) => [
+          ['s', '#c8ff7a', Math.sin(a) * 0.62, 1.55 + (i % 2) * 0.24, Math.cos(a) * 0.62, 0.15, 0.15, 0.15],
+        ]),
+        ['s', '#9a5fd0', 0.75, 0.75, 0.3, 0.32, 0.26, 0.32],
+        ['s', '#9a5fd0', -0.7, 0.68, -0.25, 0.27, 0.22, 0.27],
+      ],
+    ],
+    [
+      'Thornhopper nest',
+      105,
+      '#8fd04a',
+      [
+        ['s', '#5f9a34', 0, 1.05, 0, 0.55, 0.75, 0.55],
+        ['s', '#c8ff7a', 0, 1.15, 0.28, 0.34, 0.46, 0.32],
+        ...around(8, (a, i) => [
+          [
+            'c',
+            i % 2 ? '#3f6f2a' : '#7fbf3c',
+            Math.sin(a) * 0.6,
+            1 + (i % 3) * 0.18,
+            Math.cos(a) * 0.6,
+            0.11,
+            0.9,
+            0.11,
+            Math.cos(a) * 1.1,
+            0,
+            -Math.sin(a) * 1.1,
+          ],
+        ]),
+      ],
+    ],
   ].map(([name, hp, c, m], i) => ({
     id: 'heart' + i,
     name,
@@ -638,6 +710,7 @@ export const ENEMIES = [
   // the boss of the second valley
   {
     id: 'grim',
+    home: 1,
     name: 'Old Grimpaw',
     hp: 3600,
     sp: 4.6,
@@ -945,6 +1018,8 @@ export const ENEMIES = [
       ...two((k) => [['s', '#a78bff', k * 0.42, 0.5, 0.14, 0.09, 0.07, 0.1, 0, 0, 0, k, 0.5]]),
     ],
   },
+  ...FIRST,
+  GLOOMCAP,
 ];
 
 // The boss: roots burst out of the ground where a hero is about to be, and it leaps at heroes who keep their distance. Below half health it is faster.
@@ -962,9 +1037,8 @@ export const BOSS = {
   reach: 28,
 };
 
-export const FIR = ENEMIES.findIndex((e) => e.id === 'fir'),
-  GRIM = ENEMIES.findIndex((e) => e.id === 'grim'),
-  isNew = (d) => d.stage || 0; // the bosses take turns
+export const isNew = (d) => d.stage || 0,
+  kindOf = (id) => ENEMIES.findIndex((e) => e.id === id);
 
 // Old Grimpaw in the second valley: the same attacks, only quicker and harder
 export const BEAR = { every: 2.9, fast: 1.8, leapAt: 9, leapEvery: 4.4, a: 11, leapR: 5.6, leapA: 17 };
