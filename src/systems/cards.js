@@ -5,7 +5,7 @@ import { G, me } from '../core/state.js';
 import { base, half, st } from '../entities/player.js';
 import { logged } from './gameLog.js';
 import { asFor, canUse } from './teamDraft.js';
-import { gear } from '../ui/hud.js';
+import { gear } from '../ui/belt.js';
 import { shop } from '../ui/shop.js';
 
 /* cards */

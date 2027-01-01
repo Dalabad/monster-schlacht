@@ -60,15 +60,19 @@
       <canvas id="wide" width="900" height="900" hidden aria-label="Large map"></canvas
       ><button id="use" class="go" hidden><b>Press</b><kbd>E</kbd><span></span></button>
       <div id="need" hidden role="status"><img alt="" /><span></span></div>
-      <div id="life"><i class="ghost"></i><i class="now"></i><b></b></div>
-      <div id="xp"><i></i></div>
-      <div id="top">
-        <div id="time" class="big">0:00</div>
-        <div id="lvl">Level 1</div>
-        <div id="pow" hidden>
-          <div><i></i></div>
-          <span></span>
+      <div id="belt">
+        <div id="me"><img id="face" alt="" /><b id="lvl">1</b></div>
+        <div>
+          <div id="life"><i class="ghost"></i><i class="now"></i><b></b></div>
+          <div id="xp"><i></i></div>
         </div>
+        <button id="pow" aria-label="Team attack" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 1l2.600 6.200L21 4.800l-2.400 6.400L23 14l-6.200 1.300L17 22l-5-4.400L7 22l.2-6.700L1 14l4.400-2.800L3 4.800l6.400 2.400z"
+            /></svg
+          ><kbd hidden>E</kbd><small hidden></small>
+        </button>
       </div>
       <div id="stash" hidden></div>
       <div id="side">
@@ -77,6 +81,7 @@
         <div id="nuts"><i class="nut"></i><b>0</b><em></em></div>
       </div>
       <canvas id="mini" width="480" height="480" role="button" aria-label="Map. Opens the large map"></canvas>
+      <div id="time" class="big" role="timer" aria-label="Time until the boss">0:00</div>
       <div id="btns">
         <button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button
         ><button class="dark full" hidden>Full screen</button>
@@ -91,7 +96,8 @@
       </div>
       <p id="msg" hidden role="status"></p>
       <div id="boost" hidden></div>
-      <div id="gear"></div>
+      <div id="weapons"></div>
+      <div id="tiles"></div>
       <div id="stick" hidden><i></i></div>
       <div id="look" hidden>
         <i

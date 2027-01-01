@@ -404,7 +404,7 @@ body:not(.inset) #xp {
   }
 }
 body:not(.touch):has(#use.warn:not([hidden])) #msg {
-  bottom: 206px;
+  bottom: calc(212px + var(--up));
 }
 @media (max-width: 700px) and (min-height: 481px) {
   #need.pow {

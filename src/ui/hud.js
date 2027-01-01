@@ -1,24 +1,18 @@
 import { snd } from '../audio/playback.js';
-import { DROPS } from '../config/drops.js';
 import { heroOf } from '../config/heroLooks.js';
 import { acornsFor } from '../config/progress.js';
-import { STATS, statValue } from '../config/upgrades.js';
-import { WEAPONS } from '../config/weapons.js';
 import { COL } from '../core/constants.js';
 import { $, calm } from '../core/dom.js';
 import { clockText } from '../core/format.js';
 import { clamp } from '../core/math.js';
 import { G, frameMs, me, now } from '../core/state.js';
 import { maxHp } from '../entities/player.js';
-import { icon } from '../render/icons.js';
 import { vh, vw } from '../render/viewport.js';
-import { duoList } from '../systems/duo.js';
 import { purse } from '../systems/economy.js';
 import { drawUse } from '../systems/interact.js';
 import { need } from '../systems/leveling.js';
 import { shrineBar } from '../systems/shrine.js';
-import { mates } from '../systems/team.js';
-import { upChips } from './deckView.js';
+import { drawBelt } from './belt.js';
 import { DOES, mateDoes } from './mateCard.js';
 import { drawNeeds } from './mateNeeds.js';
 import { msgT, setMsgT } from './message.js';
@@ -114,6 +108,7 @@ function drawLife(dt) {
   b.querySelector('.now').style.width = u * 100 + '%';
   b.className = me.down ? 'down' : low ? 'low' : u < 0.6 ? 'mid' : '';
   b.classList.toggle('heals', me.glow > 0);
+  b.style.setProperty('--n', `${2500 / maxHp(me)}%`);
   const t = me.down ? 'You are down' : `${Math.ceil(me.hp)} / ${maxHp(me)}`;
   if (b.t !== t) {
     b.t = t;
@@ -131,45 +126,6 @@ function drawLife(dt) {
   }
 }
 
-export function gear() {
-  $('gear').innerHTML = `<div>${Object.keys(me.w)
-    .map(
-      (k) =>
-        `<span class="w"><img src="${icon[k]}" alt="${WEAPONS[k].name}"><b>${WEAPONS[k].name}</b>${me.u[k] ? upChips(k, me.u[k]) : ''}</span>`,
-    )
-    .join('')}</div><div>${Object.keys(me.s)
-    .filter((k) => me.s[k])
-    .map(
-      (k) =>
-        `<span class="s"><img src="${icon[k]}" alt="${STATS[k][0]}"><b>${STATS[k][0]}</b> <em>${statValue(k, me.s[k], '+')}</em></span>`,
-    )
-    .join('')}</div>`;
-}
-
-let powKey = '';
-
-function drawPower() {
-  const b = $('pow'),
-    two = !!G.players[1],
-    full = G.pow >= 1,
-    L = mates(),
-    m = L.find((q) => q.powT > 0),
-    key = [two, G.pow, m?.i, me.powT > 0].join();
-  if (key === powKey) return;
-  powKey = key;
-  b.hidden = !two;
-  if (!two) return;
-  b.className = full ? 'full' : '';
-  b.querySelector('i').style.width = G.pow * 100 + '%';
-  b.querySelector('span').textContent = !full
-    ? 'Team attack'
-    : m
-      ? `${heroOf(m.id).name} is ready!`
-      : me.powT > 0
-        ? `Waiting for ${L.length > 1 ? 'the others' : heroOf(L[0].id).name}`
-        : 'Team attack ready';
-}
-
 export function hud(dt) {
   drawLife(dt);
   drawUse();
@@ -185,22 +141,11 @@ export function hud(dt) {
   shrineBar();
   drawNeeds();
   drawStash();
-  drawPower();
-  const bs = DROPS.filter((d) => d.time && me[d.id] > 0);
-  const du = duoList();
-  $('boost').hidden = !bs.length && !du.length;
-  $('boost').innerHTML =
-    du
-      .map(
-        ({ D, on }) =>
-          `<span class="du${on ? '' : ' off'}" style="--d:${D.c}">${D.name}${on ? '' : ': stay closer'}</span>`,
-      )
-      .join('') +
-    bs.map((d) => `<span style="background:${d.c}">${d.name} ${Math.ceil(me[d.id])} s</span>`).join('');
+  drawBelt();
   $('xp').firstChild.style.width = clamp(G.xp / need(), 0, 1) * 100 + '%';
   $('time').textContent = G.t < G.bossAt ? clockText(G.bossAt - G.t) : 'Boss';
-  $('lvl').innerHTML =
-    `${G.stage ? `Valley ${G.stage + 1}, level` : 'Level'} ${G.lvl}${G.hard ? ', hard' : G.easy ? ', easy' : ''}${G.players.length > 1 ? `<small>Shared XP ${Math.min(Math.floor(G.xp), Math.ceil(need()))} / ${Math.ceil(need())}</small>` : ''}`;
+  $('time').hidden = !!G.boss;
+  $('lvl').textContent = G.lvl;
   $('boss').hidden = !G.boss;
   if (G.boss)
     (($('bn').textContent = G.boss.d.name),
