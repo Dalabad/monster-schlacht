@@ -49,6 +49,10 @@ export const Net = {
     this.last = performance.now();
     this.room?.presence({ role: this.role, ...o }).catch(() => {});
   },
+  /* the line to the server since the last call: longest silence and longest answer in ms, and new connections. Only on an own server. */
+  health() {
+    return this.room?.health?.() || { gap: 0, delay: 0, again: 0 };
+  },
   mine() {
     return this.room?.peers().find((p) => p.sameTab)?.peer;
   },

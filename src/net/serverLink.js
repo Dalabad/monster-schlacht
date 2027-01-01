@@ -1,4 +1,5 @@
 import { silence } from './heartbeat.js';
+import { ASK, lineWatch } from './lineWatch.js';
 
 /* link through the own server, with the same calls as the claude.ai room */
 export function serverLink() {
@@ -17,9 +18,13 @@ export function serverLink() {
         at.protocol = at.protocol === 'https:' ? 'wss:' : 'ws:';
         at.hash = '';
         at.search = new URLSearchParams({ code: name, role, id, key });
+        const clock = () => Math.round(performance.now()),
+          watch = lineWatch(clock());
         let ws,
           open = false,
-          left = false;
+          left = false,
+          refused = false,
+          retry = 0;
         const post = () => {
           if (ws?.readyState === 1 && ws.bufferedAmount < 20000) ws.send(JSON.stringify(mine));
         };
@@ -42,11 +47,21 @@ export function serverLink() {
           onPeers: () => () => {},
           leave: async () => {
             left = true;
+            clearInterval(asking);
+            clearTimeout(retry);
             ws?.close();
           },
+          health: () => watch.report(clock()),
         };
         const link = () => {
           if (left) return;
+          clearTimeout(retry);
+          if (ws) {
+            /* whatever the old connection still does must not count any more. The server keeps the place, because the new one brings the same id and key. */
+            ws.onopen = ws.onmessage = ws.onclose = null;
+            ws.close();
+            watch.renew(clock());
+          }
           ws = new WebSocket(at);
           ws.onopen = () => {
             if (Object.keys(mine).length) post();
@@ -65,6 +80,7 @@ export function serverLink() {
             } catch (x) {
               return;
             }
+            watch.hear(clock(), m?.t === 'pong' && typeof m.n === 'number' ? m.n : undefined);
             if (
               m?.t === 'p' &&
               typeof m.from === 'string' &&
@@ -79,12 +95,19 @@ export function serverLink() {
             if (left) return;
             if (!open) {
               left = true;
+              clearInterval(asking);
               no(Error(e.reason || 'offline'));
               return;
             }
-            if (e.code < 4000) setTimeout(link, 1200); /* a short break is repaired by itself */
+            refused = e.code >= 4000;
+            if (!refused) retry = setTimeout(link, 1200); /* a short break is repaired by itself */
           };
         };
+        const asking = setInterval(() => {
+          if (!open || refused) return;
+          if (watch.dead(clock())) link();
+          else if (ws.readyState === 1) ws.send('ping:' + clock());
+        }, ASK);
         link();
       }),
   };
