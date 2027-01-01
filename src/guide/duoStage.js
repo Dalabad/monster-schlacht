@@ -158,9 +158,11 @@ function step(dt) {
   clock += dt;
   for (const p of G.players) {
     /* the mines of the hero land nearer to the dummies, because these never come close enough to set off one at its feet */
-    const nearer = duo.a === 'mine' && mode !== 'attack' ? MINE_NEARER : 0;
+    const mines = duo.a === 'mine' && mode !== 'attack',
+      nearer = mines ? MINE_NEARER : 0;
     p.x += nearer;
-    fire(p, dt);
+    /* one mine at a time: the wait for the next one starts when the last one went off */
+    if (!mines || !G.shots.some((s) => s.mine === p.i)) fire(p, dt);
     p.x -= nearer;
     show(p, dt);
   }
