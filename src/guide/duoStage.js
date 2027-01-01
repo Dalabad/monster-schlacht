@@ -205,12 +205,11 @@ function step(dt) {
 let boxes = [];
 const LENS = 34;
 
-/* the two halves of the stage: side by side when it is wide, one above the other when it is high */
+/* the two halves of the stage: always one above the other, because each fight is wider than high */
 function split() {
-  const wide = vw > vh * 1.05;
-  boxes = [0, 1].map((i) => (wide ? [(i * vw) / 2, 0, vw / 2, vh] : [0, (i * vh) / 2, vw, vh / 2]));
+  boxes = [0, 1].map((i) => [0, (i * vh) / 2, vw, vh / 2]);
   Fx.size((boxes[0][3] * Math.tan((29 * PI) / 180)) / Math.tan((LENS * PI) / 360), ratio);
-  return wide;
+  return true;
 }
 
 function aim(side) {
