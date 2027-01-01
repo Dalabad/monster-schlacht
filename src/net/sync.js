@@ -29,7 +29,7 @@ import { gotXp } from '../systems/gems.js';
 import { heal } from '../systems/health.js';
 import { blowNest } from '../systems/kills.js';
 import { startMagnet } from '../systems/placeStep.js';
-import { warn } from '../systems/strikes.js';
+import { WAVE, warn } from '../systems/strikes.js';
 import { painOf, readTally } from '../systems/tally.js';
 import { mates } from '../systems/team.js';
 import { readPower } from '../systems/teamAttack.js';
@@ -511,10 +511,10 @@ function readWorld(o) {
         G.strikeSeen = num(q[0], 0, 1e6);
         const x = num(q[1], -200, 200),
           z = num(q[2], -200, 200),
-          r = num(q[3], 1, 8),
+          r = num(q[3], 1, 15),
           t = num(q[4], 0, 2);
         G.strikes.push({ x, z, r, t, kind: Math.floor(num(q[5], 0, 9)) });
-        warn(x, z, r, Math.max(0.05, t));
+        if (q[5] !== WAVE) warn(x, z, r, Math.max(0.05, t));
       }
   readHazards(o.hz);
   if (o.tl && !G.over) readTally(o.tl);

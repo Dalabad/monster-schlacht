@@ -61,7 +61,7 @@ export function openMonsters(box) {
   box.innerHTML = `<div class="gfoes"><header><span>${sign('skull')}Unlocked</span><span class="gtrack"><i style="width:${(n(all) / all.length) * 100}%;background:#ffd24a"></i></span><b>${n(all)} of ${all.length}</b></header><p>Every game has other monsters. You unlock one when you beat it, or when it falls within ${COIN_NEAR} m of you. Monsters get stronger with time. The numbers are for ${HEROES} players on Normal.</p><label class="gtime"><span>${sign('glass')}Time in the run</span><input type="range" min="0" max="${MOST}" value="${min}"><span><b>${min}</b> min</span></label>${GROUPS.map(
     ([title, fits]) => {
       const list = all.filter(fits);
-      return `<h3>${title} <b>${n(list)} / ${list.length}</b>${list[0].boss ? '<small>always the same</small>' : ''}</h3><div class="gcards">${list.map(card).join('')}</div>`;
+      return `<h3>${title} <b>${n(list)} / ${list.length}</b>${list[0].boss ? '<small>their numbers never change with time</small>' : ''}</h3><div class="gcards">${list.map(card).join('')}</div>`;
     },
   ).join('')}</div>`;
   box.querySelector('.gtime input').oninput = (e) => setTime(box, +e.target.value);

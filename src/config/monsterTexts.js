@@ -23,8 +23,13 @@ export const MONSTER_TEXTS = {
   golem:
     'Slow and hard to beat. Its armour blocks 70% of the damage from the front, and it splits into two small ones.',
   wisp: 'Flies, vanishes and appears right behind you.',
+  bell: 'Rings every 5 s. Jump over the ring of ice, or you run at half speed for 2 s.',
+  roll: 'Grows and hits harder the longer it rolls, but turns slowly. Step aside, and lure it into a rock.',
   fir: 'Roots break out of the red circles: leave them. Jump over its shock rings.',
   gloom: 'Its poison clouds stay on the ground for 24 s. Lead it around and keep some clean ground free.',
   tusk: 'Shows its path and then charges. Lure it into a rock or a tree: it is stunned for 4 s and takes double damage.',
+  colos:
+    'Its armour blocks 70% of the damage from the front. It turns slowly: run around it and hit the red heart.',
+  crow: 'Calls lightning into circles at your feet. In the air it takes half damage. It lands every 15 s and stays for 6 s.',
   grim: 'Leaps at whoever is far away. Leave the red circles and jump over its shock rings.',
 };

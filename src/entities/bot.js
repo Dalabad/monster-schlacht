@@ -1,3 +1,4 @@
+import { WAVE } from '../systems/strikes.js';
 import { G, me } from '../core/state.js';
 import { near } from './foes.js';
 import { walk } from './movement.js';
@@ -37,7 +38,10 @@ export function bot(p, dt) {
   }
   /* out of red circles and clouds first, unless a friend needs help */
   const bad =
-    !m.down && [...G.strikes, ...(G.pools || [])].find((q) => Math.hypot(p.x - q.x, p.z - q.z) < q.r + 0.4);
+    !m.down &&
+    [...G.strikes.filter((s) => s.kind !== WAVE), ...(G.pools || [])].find(
+      (q) => Math.hypot(p.x - q.x, p.z - q.z) < q.r + 0.4,
+    );
   if (bad) {
     const a = Math.atan2(p.x - bad.x, p.z - bad.z);
     gx = p.x + Math.sin(a) * 4;
