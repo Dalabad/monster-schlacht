@@ -1,7 +1,9 @@
 import { R } from '../core/math.js';
 import { Fx } from './Fx.js';
+import { LOOKS, halo, motes } from './duoLooks.js';
+import { dress } from './duoSkin.js';
 
-/* What a shot with a duo effect looks like in flight, so that it is noticed before it hits. One look for each effect; no normal weapon uses them. */
+/* What a shot with a duo effect looks like in flight, so that it is noticed before it hits. No normal weapon looks like this. */
 
 /* a point on the way that the shot has flown in this frame */
 const along = (q, s, dt) => {
@@ -60,6 +62,50 @@ function charge(q, s, dt) {
   );
 }
 
-const LOOK = { blast: flames, chain: charge };
+/* arrows are small and fast: a long trail of their own */
+const ARROW = { fire: flames, charge };
 
-export const duoTrail = (q, s, dt) => LOOK[s.duo.do]?.(q, s, dt);
+export const arrowTrail = (q, s, dt) => ARROW[s.duo.look]?.(q, s, dt);
+
+/* Every other weapon wears the skin of its duo and loses particles of it.
+   o.n: particles in a second, o.s: their size, o.w: how wide the weapon is, o.back: seconds of its way that they are spread over, o.halo: size of the glow. vx, vz: how it moves */
+export function duoWear(m, D, power, dt, o, vx = 0, vz = 0) {
+  dress(m, D, power);
+  if (!D) return;
+  const q = m.position,
+    { w = 0.2, back = 0.03 } = o;
+  halo(D, q.x, q.y, q.z, o.halo, dt, power, [vx, 0, vz]);
+  motes(D, dt * o.n * power, o.s, () => {
+    const k = R() * back;
+    return [q.x - vx * k + Fx.any(w), q.y + Fx.any(w * 0.6), q.z - vz * k + Fx.any(w)];
+  });
+}
+
+/* n particles on the way that an axe has just flown around hero p. a: its angle, r: how far out it is */
+export const duoArc = (D, p, a, r, n) =>
+  motes(D, n, 1, () => {
+    const b = a - R() * 0.9;
+    return [p.x + Math.cos(b) * r, p.y + 0.95, p.z + Math.sin(b) * r];
+  });
+
+/* the duo burns or freezes inside the spore cloud. Most of it is low and at the edge, so that the hero stays visible */
+export function duoCloud(D, p, r, dt) {
+  const [, main, light] = LOOKS[D.look].skin.c;
+  motes(D, dt * 130, 1.9, () => {
+    const a = R() * 6.28,
+      q = (0.35 + 0.65 * Math.sqrt(R())) * r;
+    return [p.x + Math.cos(a) * q, p.y + 0.15 + R() * 0.4, p.z + Math.sin(a) * q];
+  });
+  Fx.many(dt * 40, () => {
+    const a = R() * 6.28,
+      q = Math.sqrt(R()) * r * 0.85;
+    Fx.puff(p.x + Math.cos(a) * q, p.y + 0.25, p.z + Math.sin(a) * q, {
+      s: 1.6,
+      e: 2.6,
+      l: 0.6,
+      c: D.look === 'ice' ? light : main,
+      c2: main,
+      a: 0.36,
+    });
+  });
+}

@@ -1,9 +1,9 @@
 import { snd } from '../audio/playback.js';
-import { DUOS, DUO_RANGE, duosWith } from '../config/team.js';
-import { R, V } from '../core/math.js';
+import { DUOS, DUO_RANGE, duoFrom, duosWith } from '../config/team.js';
+import { V, clamp } from '../core/math.js';
 import { G, me, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
-import { ring } from '../effects/bursts.js';
+import { clingTo, duoBurst } from '../effects/duoBurst.js';
 import { near } from '../entities/foes.js';
 import { area, hurt, setArm } from './damage.js';
 import { mates, nearTo } from './team.js';
@@ -25,16 +25,20 @@ export const duoMates = (k) => {
 };
 
 const DUO_GAP = 0.25, // seconds between two duo effects of one hero
-  LOADED = ['bow']; // these show the duo in flight, so it is decided when they are fired and not when they hit
+  LOADED = ['bow']; // these take the duo along when they are fired. All others set it off when they hit
 
-function pickDuo(p, id) {
-  const ready = (p.duoT || 0) <= now;
-  if (!ready && !p.duoBack) return null;
-  const l = duosWith(id, nearTo(p, DUO_RANGE));
-  if (!l.length) return null;
-  if (ready) p.duoT = now + DUO_GAP;
+const ready = (p) => (p.duoT || 0) <= now,
+  fitting = (p, id) => duosWith(id, nearTo(p, DUO_RANGE));
+
+/* shown: the duo that the weapon shows right now. It is the one that goes off. */
+function pickDuo(p, id, shown) {
+  const now1 = ready(p);
+  if (!now1 && !p.duoBack) return null;
+  const D = duoFrom(fitting(p, id), shown);
+  if (!D) return null;
+  if (now1) p.duoT = now + DUO_GAP;
   else p.duoBack--;
-  return l[Math.floor(R() * l.length)];
+  return D;
 }
 
 /* the duo that a shot takes along, or null */
@@ -43,9 +47,28 @@ export const loadDuo = (p, id) => (LOADED.includes(id) ? pickDuo(p, id) : null);
 /* a shot that hit nothing: the next one may take the duo along without the wait */
 export const missedDuo = (p) => (p.duoBack = (p.duoBack || 0) + 1);
 
-/* loaded: the duo that the shot took along */
-export function duoHit(f, d, p, id, loaded) {
-  const D = LOADED.includes(id) ? loaded : pickDuo(p, id);
+/* the duo that something in flight or on the ground shows. It changes only when the friend for it leaves or another one comes. */
+export const shotDuo = (p, id, shown) => duoFrom(fitting(p, id), shown);
+
+/* the duo that a weapon shows which is always there, like the axes. When several fit, another one may come after each effect. */
+export function heroDuo(p, id) {
+  const h = ((p.duoOn ||= {})[id] ||= {});
+  if (h.last !== p.duoT) {
+    h.last = p.duoT;
+    h.D = null;
+  }
+  return (h.D = shotDuo(p, id, h.D));
+}
+
+/* the duo of a strike that hits at once. null also when the last effect was a moment ago, because then it does not go off. */
+export const strikeDuo = (p, id) => (ready(p) ? shotDuo(p, id) : null);
+
+/* how strongly a weapon shows its duo: weaker right after an effect, until the next one can go off */
+export const duoPower = (p) => 1 - 0.6 * clamp(((p.duoT || 0) - now) / DUO_GAP, 0, 1);
+
+/* shown: the duo that the weapon shows, or for loaded weapons the one that the shot took along */
+export function duoHit(f, d, p, id, shown) {
+  const D = LOADED.includes(id) ? shown : pickDuo(p, id, shown);
   if (!D) return;
   setArm(null);
   const y = f.y + 0.6 * f.sc;
@@ -60,28 +83,21 @@ export function duoHit(f, d, p, id, loaded) {
       pts.push(V(e.x, e.y + 0.6 * e.sc, e.z));
     }
     if (pts.length > 1) Fx.lightning(pts);
+    duoBurst(D, f, 1.5);
     for (const e of done.slice(1)) hurt(e, d * 0.8, p);
   } else if (D.do === 'blast') {
-    ring(f.x, f.z, 2.6, D.c, 0.3);
-    Fx.explode(f.x, y - 0.4, f.z, 1.8);
+    duoBurst(D, f, 2.6);
     area(f.x, f.z, 2.6, d * 0.75, p);
   } else if (D.do === 'chill') {
     f.slow = 2.5;
-    Fx.many(7, () =>
-      Fx.puff(f.x, y, f.z, {
-        v: [Fx.any(3), 1 + R() * 3, Fx.any(3)],
-        s: 0.34,
-        e: 0.1,
-        l: 0.5,
-        c: D.c,
-        k: 1,
-        add: 1,
-        g: 7,
-      }),
-    );
+    f.cold = { l: 2.5, D };
+    duoBurst(D, f, 1.5);
     hurt(f, d * 0.7, p);
-  } else f.fire = { l: 3, t: 0.4, d: d * 0.55, p, c: D.c };
-  setArm(id);
+  } else {
+    duoBurst(D, f, f.fire ? 0.8 : 1.4);
+    f.fire = { l: 3, t: 0.4, d: d * 0.55, p, D };
+  }
+  setArm(id, shown);
 }
 
 let duoTold = new Set();
@@ -96,22 +112,17 @@ export function duoStep(dt) {
       break;
     }
   for (const f of G.foes) {
-    const b = f.fire;
-    if (!b || f.dead) continue;
+    if (f.dead) continue;
+    const b = f.fire,
+      k = f.cold;
+    if (k) {
+      clingTo(f, k.D, dt * 14);
+      if ((k.l -= dt) <= 0) f.cold = null;
+    }
+    if (!b) continue;
     b.l -= dt;
     b.t -= dt;
-    Fx.many(dt * 12, () =>
-      Fx.puff(f.x + Fx.any(f.d.r * 0.6), f.y + R() * f.sc, f.z + Fx.any(f.d.r * 0.6), {
-        v: [0, 1.6 + R(), 0],
-        s: 0.42,
-        e: 0.08,
-        l: 0.4,
-        c: b.c,
-        k: 1,
-        add: 1,
-        a: 0.8,
-      }),
-    );
+    clingTo(f, b.D, dt * 30);
     if (b.t <= 0) {
       b.t = 0.5;
       hurt(f, b.d, b.p);
