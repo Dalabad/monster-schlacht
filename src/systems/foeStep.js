@@ -2,6 +2,7 @@ import { snd } from '../audio/playback.js';
 import { HARD, foePace } from '../config/difficulty.js';
 import { CHILL_RANGE } from '../config/heroes.js';
 import { NEST } from '../config/nests.js';
+import { ROLL, STORM } from '../config/skills.js';
 import { PI, R } from '../core/math.js';
 import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
@@ -94,8 +95,10 @@ export function moveFoes(dt) {
       }
       f.x += (f.tx - f.x) * k;
       f.z += (f.tz - f.z) * k;
-      if (f.rush || f.took) f.dir = Math.atan2(f.tx - f.x, f.tz - f.z);
-      else if (p && !f.stun) f.dir = Math.atan2(p.x - f.x, p.z - f.z);
+      if (f.face !== undefined) f.dir = f.face;
+      else if (f.rush || f.took || f.high || f.d.roll) {
+        if (Math.hypot(f.tx - f.x, f.tz - f.z) > 0.02) f.dir = Math.atan2(f.tx - f.x, f.tz - f.z);
+      } else if (p && !f.stun) f.dir = Math.atan2(p.x - f.x, p.z - f.z);
     } else if (p) {
       const dx = (p.x - f.x) / (l || 1),
         dz = (p.z - f.z) / (l || 1);
@@ -173,22 +176,34 @@ export function moveFoes(dt) {
         f.x = nx;
         f.z = nz;
       }
-      if (!f.wait && !f.under && !(f.air > 0) && l < f.d.r + 0.75 && Math.abs(p.y - f.y) < 1.5 + f.sc * 0.3) {
+      if (
+        !f.wait &&
+        !f.under &&
+        !(f.air > 0) &&
+        l < f.d.r * (1 + ROLL.size * (f.grow || 0)) + 0.75 &&
+        Math.abs(p.y - f.y) < 1.5 + f.sc * 0.3
+      ) {
         if (f.d.boom) {
           kill(f);
           continue;
         }
         if (f.d.steal && !f.away) steal(f, p);
+        f.hitHero = 1;
         if (!(f.stun > 0))
-          harm(p, f.d.a, f.d.boss, f.d.boss ? (f.rush > 0 ? 'boss charge' : 'boss touch') : f.d.id);
+          harm(
+            p,
+            f.d.a * (1 + ROLL.hit * (f.grow || 0)),
+            f.d.boss,
+            f.d.boss ? (f.rush > 0 ? 'boss charge' : 'boss touch') : f.d.id,
+          );
       }
       if (l > (f.roam ? 48 : 70) && !f.d.boss && f.nest === undefined && !f.away) {
         const s = ringSpot();
         if (s) [f.x, f.z] = s;
       }
     }
-    const g = map.ground(f.x, f.z) ?? f.y;
-    f.y += (g - f.y) * Math.min(1, dt * 7);
+    const g = (map.ground(f.x, f.z) ?? f.y) + (f.high ? STORM.high : 0);
+    f.y += (g - f.y) * Math.min(1, dt * (f.d.storm ? 4 : 7));
     if (me && !me.down) {
       const e = Math.hypot(me.x - f.x, me.z - f.z);
       if (f.d.push && e < 4.5) {
@@ -206,9 +221,10 @@ export function moveFoes(dt) {
     if (!(G.boss.stun > 0 || G.boss.rush > 0)) G.slam -= dt;
     if (G.slam <= 0) {
       G.slam = G.hard ? HARD.slamEvery : 5;
-      G.slams++;
+      /* no shock ring from the air */
+      if (!G.boss.high) G.slams++;
       for (const p of G.players)
-        if (up(p) && p.air < 0.08 && Math.hypot(p.x - G.boss.x, p.z - G.boss.z) < 12)
+        if (!G.boss.high && up(p) && p.air < 0.08 && Math.hypot(p.x - G.boss.x, p.z - G.boss.z) < 12)
           harm(p, G.hard ? HARD.slam : 15, 1, 'boss ring');
       for (let i = 0; i < few(4); i++)
         addFoe(G.stage ? pickFoe(G.t / 60) : 0, G.boss.x + R() * 6 - 3, G.boss.z + R() * 6 - 3);

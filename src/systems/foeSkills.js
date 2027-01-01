@@ -1,5 +1,19 @@
 import { snd } from '../audio/playback.js';
-import { CHARGE, DIG, DROP, HOP, ROOTS, SPIT, STEAL, TRAIL, WARD } from '../config/skills.js';
+import {
+  CHARGE,
+  CHIME,
+  DIG,
+  DROP,
+  HOP,
+  ROLL,
+  ROOTS,
+  SPIT,
+  STEAL,
+  STORM,
+  TRAIL,
+  TURN,
+  WARD,
+} from '../config/skills.js';
 import { R } from '../core/math.js';
 import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
@@ -7,7 +21,7 @@ import { ring } from '../effects/bursts.js';
 import { up } from '../entities/player.js';
 import { say } from '../ui/message.js';
 import { pool, spit } from './hazards.js';
-import { FALL, PATH, strike } from './strikes.js';
+import { BOLT, FALL, PATH, frost, strike } from './strikes.js';
 import { map } from '../world/activeMap.js';
 
 /* What monsters do besides running at a hero, see config/skills.js */
@@ -85,7 +99,97 @@ const SKILLS = {
     return [-dx, -dz, STEAL.pace];
   },
   charge,
+  chime(f, p, l, dt) {
+    f.cast = (f.cast ?? 1 + R() * 2) - dt;
+    if (f.cast <= 0 && l < CHIME.from) {
+      f.cast = CHIME.every;
+      frost(f.x, f.z, CHIME.r, f.d.a, { by: f.d.id });
+    }
+    return l < CHIME.stop ? [0, 0, 0] : null;
+  },
+  roll(f, p, l, dt) {
+    /* after a hit it rolls on straight, so it does not stay on the hero */
+    f.past = f.hitHero ? ROLL.past : Math.max(0, (f.past || 0) - dt);
+    f.way = turnTo(f.way ?? f.dir, f.dir, f.past ? 0 : ROLL.turn * dt);
+    f.dir = f.way;
+    const x = Math.sin(f.way),
+      z = Math.cos(f.way),
+      rock = map.blocked(f.x + x * 0.8, f.z + z * 0.8, 0.4);
+    /* a rock or a hero breaks the snow off */
+    if ((rock && rock[2] >= CHARGE.hard && f.grow > 0.15) || f.hitHero) f.grow = 0;
+    f.hitHero = 0;
+    f.grow = Math.min(1, (f.grow || 0) + (f.d.sp * dt) / ROLL.full);
+    return [x, z, 1 + ROLL.pace * f.grow];
+  },
+  turn(f, p, l, dt) {
+    f.way = turnTo(f.way ?? f.dir, f.dir, TURN.rate * dt);
+    f.dir = f.way;
+    f.cast = (f.cast ?? TURN.every) - dt * (f.hp < f.max * 0.5 ? 1.4 : 1);
+    if (f.cast <= 0) {
+      f.cast = TURN.every;
+      frost(f.x, f.z, TURN.r, f.d.a * 0.5, { boss: 1 });
+    }
+    return l < f.d.r + 0.3 ? [0, 0, 0] : [Math.sin(f.way), Math.cos(f.way), 1];
+  },
+  storm,
 };
+
+/* the angle a, turned towards b by at most m */
+function turnTo(a, b, m) {
+  const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  return a + Math.max(-m, Math.min(m, d));
+}
+
+/* the boss Stormcrow: it circles above a hero and calls lightning, then lands on a marked spot and walks for a while */
+function storm(f, p, l, dt, dx, dz) {
+  const rage = f.hp < f.max * 0.5,
+    all = G.players.filter(up);
+  f.cast = (f.cast ?? 2) - dt;
+  if (f.cast <= 0) {
+    f.cast = rage ? STORM.fast : STORM.every;
+    const mark = (q, t, off) => {
+      const [x, z] = ahead(q, t),
+        a = R() * 6.28;
+      strike(x + Math.sin(a) * off, z + Math.cos(a) * off, STORM.r, STORM.warn, STORM.a, {
+        boss: 1,
+        kind: BOLT,
+      });
+    };
+    for (const q of all) {
+      mark(q, STORM.warn * 0.8, 0);
+      mark(q, STORM.warn * 0.4, 4);
+      if (rage) mark(q, STORM.warn, 6);
+    }
+  }
+  if (f.phase === undefined) {
+    f.high = 1;
+    f.phase = STORM.up;
+  }
+  f.phase -= dt;
+  if (!f.high) {
+    if (f.phase > 0) return null;
+    f.high = 1;
+    f.phase = STORM.up;
+  }
+  const landing = G.strikes.some((s) => s.leap);
+  if (f.phase <= STORM.landWarn && !landing && f.phase > 0) {
+    const q = all[Math.floor(R() * all.length)] || p;
+    strike(...ahead(q, 0.5), STORM.landR, STORM.landWarn, STORM.landA, { leap: 1, boss: 1, kind: 1 });
+  }
+  if (f.phase <= 0) {
+    f.high = 0;
+    f.phase = STORM.down;
+    return null;
+  }
+  if (landing) return [0, 0, 0];
+  /* around the hero, and closer or farther as needed */
+  const k = Math.max(-1, Math.min(1, (l - STORM.round) / 4)),
+    x = dz + dx * k,
+    z = -dx + dz * k,
+    m = Math.hypot(x, z) || 1;
+  f.dir = Math.atan2(x, z);
+  return [x / m, z / m, 1.5];
+}
 
 /* the boss Kingtusk: it stands and shows its path, then it runs along it until something hard stops it */
 function charge(f, p, l, dt) {
@@ -158,6 +262,7 @@ export function skillLooks(dt) {
     if (f.air > 0) f.air = Math.max(0, f.air - dt);
     if (f.d.steal && (f.away > 0 || f.took)) Fx.sparks(f.x, f.y + 1.6, f.z, dt * 30, '#ffd24a', 1.5);
     if (f.d.charge) chargeLooks(f, dt);
+    if (f.d.roll) rollLooks(f, dt);
     if (!f.d.dig) continue;
     if (!!f.under !== !!f.was) {
       f.was = f.under;
@@ -167,6 +272,19 @@ export function skillLooks(dt) {
     f.sink = (f.sink || 0) + ((f.under ? 1 : 0) - (f.sink || 0)) * Math.min(1, dt * 10);
     if (f.under) Fx.dust(f.x, f.y, f.z, dt * 16, 1.2, '#8a6248', 0.5);
   }
+}
+
+/* it turns as far as it moves, leaves snow behind and is as big as it has grown */
+function rollLooks(f, dt) {
+  const m = Math.hypot(f.x - (f.wasX ?? f.x), f.z - (f.wasZ ?? f.z));
+  f.wasX = f.x;
+  f.wasZ = f.z;
+  f.plain ??= f.sc;
+  const big = f.plain * (1 + ROLL.size * (f.grow || 0));
+  if (f.sc - big > 0.3) Fx.dust(f.x, f.y + 0.5, f.z, 16, 4, '#eef7ff', 1);
+  f.sc = big;
+  if (m < 2) f.spin = ((f.spin || 0) + m / (0.75 * f.sc)) % 6.2832;
+  if (m > 0) Fx.dust(f.x, f.y, f.z, dt * 9, 1, '#eef7ff', 0.5);
 }
 
 function chargeLooks(f, dt) {
@@ -194,9 +312,27 @@ function chargeLooks(f, dt) {
   if (f.rush > 0) Fx.dust(f.x, f.y, f.z, dt * 50, 3, '#a88a7a', 1.2);
 }
 
-/* what guests have to know about a monster: 1 below ground, 2 in the air, 3 flees with coins, 4 charges, 5 stunned */
+const ROUND = 60; // steps for a direction
+
+/* what guests have to know about a monster: 1 below ground, 2 in the air, 3 flees with coins, 4 charges, 5 stunned, 6 flies high, 10 to 29 how far it has grown, from 30 on its direction */
 export const stateOf = (f) =>
-  f.under ? 1 : f.air > 0 ? 2 : f.away > 0 ? 3 : f.stun > 0 ? 5 : f.rush > 0 ? 4 : 0;
+  f.under
+    ? 1
+    : f.air > 0
+      ? 2
+      : f.away > 0
+        ? 3
+        : f.stun > 0
+          ? 5
+          : f.rush > 0
+            ? 4
+            : f.high
+              ? 6
+              : f.d.roll
+                ? 10 + Math.round((f.grow || 0) * 19)
+                : f.d.turn
+                  ? 30 + (((Math.round((f.dir / (Math.PI * 2)) * ROUND) % ROUND) + ROUND) % ROUND)
+                  : 0;
 
 export function readState(f, s) {
   f.under = s === 1 ? 1 : 0;
@@ -205,6 +341,9 @@ export function readState(f, s) {
   f.took = s === 3;
   f.rush = s === 4 ? 1 : 0;
   f.stun = s === 5 ? 1 : 0;
+  f.high = s === 6 ? 1 : 0;
+  if (f.d.roll) f.grow = s >= 10 ? Math.min(1, (s - 10) / 19) : 0;
+  if (f.d.turn && s >= 30) f.face = ((s - 30) / ROUND) * Math.PI * 2;
 }
 
 /* how far above its place a monster is drawn */

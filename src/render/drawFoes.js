@@ -12,7 +12,8 @@ const mtx = new THREE.Matrix4(),
   qt = new THREE.Quaternion(),
   eu = new THREE.Euler();
 export const pv = new THREE.Vector3();
-const sv = new THREE.Vector3();
+const sv = new THREE.Vector3(),
+  BALL = 0.75; // height of the middle of a rolling model
 
 export function drawFoes() {
   const lod = look.lod;
@@ -31,9 +32,16 @@ export function drawFoes() {
       s = f.sc * f.born * (f.hit > 0 ? 1.16 : 1) * (f.d.core ? 1 + Math.sin(now * 5 + f.id) * 0.05 : 1);
     mtx.compose(
       pv.set(f.x, f.y + (f.d.fly || 0) + hop * 0.22 + liftOf(f), f.z),
-      qt.setFromEuler(eu.set(0, f.dir, f.d.fly || f.d.core ? 0 : Math.sin(f.t * 8) * 0.08)),
+      qt.setFromEuler(eu.set(0, f.dir, f.d.fly || f.d.core ? 0 : Math.sin(f.t * 8) * 0.08, 'XYZ')),
       sv.set(s * (1.04 - hop * 0.07), s * (0.95 + hop * 0.1), s * (1.04 - hop * 0.07)),
     );
+    if (f.d.roll) {
+      /* it turns around the middle of the ball and not around its foot */
+      qt.setFromEuler(eu.set(f.spin || 0, f.dir, 0, 'YXZ'));
+      const h = BALL * s;
+      pv.set(0, -h, 0).applyQuaternion(qt);
+      mtx.compose(pv.set(f.x + pv.x, f.y + h + pv.y, f.z + pv.z), qt, sv.set(s, s, s));
+    }
     const q = m.geometry.attributes.inst;
     q.array[m.count * 2] = f.t * (f.d.boss ? 3 : f.d.fly ? 4 : 5 + f.d.sp);
     q.array[m.count * 2 + 1] = Math.min(1, f.hit * 7);

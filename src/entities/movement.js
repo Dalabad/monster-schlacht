@@ -1,3 +1,4 @@
+import { FROST } from '../config/skills.js';
 import { snd } from '../audio/playback.js';
 import { DROPS } from '../config/drops.js';
 import { GLIDE, HERO_STATS } from '../config/heroes.js';
@@ -60,6 +61,7 @@ export function walk(p, dx, dz, dt, jump) {
       (1 + 0.01 * st(p, 'speed')) *
       (wet ? 0.65 : 1) *
       (p.mired ? 0.6 : 1) *
+      (p.frost > 0 ? FROST.pace : 1) *
       (p.swift > 0 ? DROPS[3].sp : 1) *
       (carries(p) ? CARRY.speed : 1) *
       dt;
