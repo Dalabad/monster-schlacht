@@ -300,7 +300,44 @@ export const Fx = (() => {
     world.add(m);
     strikes.push({ m, t: 0.17, calm: 1 });
   }
-  let lightMat;
+  /* a smooth ribbon through a list of points that always faces the eye and covers what is behind it, so that it is clear on bright ground too. layers: [colour, width, opacity]. Soft edges, thin at the tip */
+  function ribbon(pts, eye, layers, t = 0.26) {
+    const p = [],
+      c = [],
+      index = [],
+      n = pts.length - 1,
+      D = V(0, 0, 0),
+      S = V(0, 0, 0);
+    for (const [color, w, a] of layers) {
+      const k = rgb(color),
+        rgba = [tone(k.r), tone(k.g), tone(k.b)],
+        o = p.length / 3;
+      pts.forEach((v, i) => {
+        D.copy(pts[Math.min(n, i + 1)]).sub(pts[Math.max(0, i - 1)]);
+        S.copy(eye)
+          .sub(v)
+          .cross(D)
+          .normalize()
+          .multiplyScalar(w * (1 - (i / n) * 0.7));
+        for (const s of [-1, -0.45, 0.45, 1]) {
+          p.push(v.x + S.x * s, v.y + S.y * s, v.z + S.z * s);
+          c.push(...rgba, Math.abs(s) < 1 ? a : 0);
+        }
+        if (i < n)
+          for (let j = o + i * 4; j < o + i * 4 + 3; j++) index.push(j, j + 1, j + 4, j + 1, j + 5, j + 4);
+      });
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
+    g.setIndex(index);
+    const m = new THREE.Mesh(g, solidMat);
+    m.frustumCulled = false;
+    m.renderOrder = 3;
+    world.add(m);
+    strikes.push({ m, t, calm: 1 });
+  }
+  let lightMat, solidMat;
   /* models: +z is forward */
   function models() {
     const S = () => new Shape(2),
@@ -732,6 +769,7 @@ export const Fx = (() => {
     explode,
     lightning,
     lash,
+    ribbon,
     flash,
     prop,
     drop,
@@ -740,7 +778,9 @@ export const Fx = (() => {
     get waveMap() {
       return wave;
     },
-    sets,
+    get sets() {
+      return sets;
+    },
     get lamps() {
       return lights.map((q) => q.o);
     },
@@ -788,6 +828,8 @@ export const Fx = (() => {
         side: THREE.DoubleSide,
         fog: false,
       });
+      solidMat = lightMat.clone();
+      solidMat.blending = THREE.NormalBlending;
       const dc = document.createElement('canvas');
       dc.width = dc.height = 128;
       let x = dc.getContext('2d');

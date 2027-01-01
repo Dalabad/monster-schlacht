@@ -3,6 +3,8 @@ import { V } from './math.js';
 import { gfx, gfxOwn } from './settings.js';
 import { now } from './state.js';
 import { Fx } from '../effects/Fx.js';
+import { DUOS } from '../config/team.js';
+import { dress } from '../effects/duoSkin.js';
 import { butterfly, clod, puff, sleepZ } from '../effects/heroProps.js';
 import { drawGlow } from '../render/glow.js';
 import { free, mesh } from '../render/pool.js';
@@ -43,6 +45,8 @@ function showcase() {
   single.forEach((m) => world.add(m));
   for (const add of [0, 1]) Fx.puff(0, 0, 0, { s: 0.1, l: 1, c: '#ffffff', add });
   Fx.lightning([V(0, 0, 0), V(0, 1, 0)]);
+  Fx.ribbon([V(0, 0, 0), V(0, 1, 0)], cam.position, [['#ffffff', 0.1, 1]]);
+  dress(pooled[0], DUOS[0]);
   Fx.step(0.001, now);
   return () => {
     pooled.forEach(free);

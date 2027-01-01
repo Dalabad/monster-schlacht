@@ -31,9 +31,10 @@ export function graze(s, q, r) {
       Math.hypot(f.x - q.x, f.z - q.z) < f.d.r + r
     ) {
       s.hit.push(f);
-      setArm(s.id);
+      setArm(s.id, s.duo);
       hurt(f, s.d, s.p);
       setArm(null);
+      s.duo = null; // used up: the shot chooses again
       if (--s.n <= 0) return true;
     }
   return false;

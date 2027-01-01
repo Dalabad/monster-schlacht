@@ -3,12 +3,14 @@ import { WEAPONS } from '../config/weapons.js';
 import { PI, R, V } from '../core/math.js';
 import { G, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
+import { LOOKS } from '../effects/duoLooks.js';
+import { duoArc, duoCloud, duoWear } from '../effects/duoTrail.js';
 import { near } from '../entities/foes.js';
 import { st, up } from '../entities/player.js';
-import { mesh } from '../render/pool.js';
+import { free, mesh } from '../render/pool.js';
 import { area, hurt, setArm } from '../systems/damage.js';
 import { heal } from '../systems/health.js';
-import { loadDuo } from '../systems/duo.js';
+import { duoPower, heroDuo, loadDuo, shotDuo } from '../systems/duo.js';
 import { healLine } from '../ui/healMarks.js';
 import { volley } from './aiming.js';
 import { MORE } from './weaponTypes.js';
@@ -27,7 +29,9 @@ export function fire(p, dt) {
     let t = (p.cd[id] ?? 0.3) - dt * rate * (1 + 0.01 * (u.rate || 0));
     if (id === 'axe') {
       const n = 2 + multi,
-        r = 3.1 * ar;
+        r = 3.1 * ar,
+        D = heroDuo(p, 'axe'),
+        power = duoPower(p);
       while (p.orb.length < n) {
         const m = Fx.prop('axe', 1.15);
         m.arc = Fx.arc();
@@ -40,15 +44,34 @@ export function fire(p, dt) {
         m.arc.position.set(p.x, p.y + 0.95, p.z);
         m.arc.scale.setScalar(r);
         m.arc.rotation.y = -a;
+        m.scale.setScalar(D ? 1.4 : 1.15);
+        duoWear(
+          m,
+          D,
+          power,
+          dt,
+          { n: 45, s: 1.2, w: 0.45, halo: 1.9 },
+          -Math.sin(a) * r * 3.3,
+          Math.cos(a) * r * 3.3,
+        );
+        if (D) duoArc(D, p, a, r, (dt * 110) / Math.sqrt(n));
       });
       if (t <= 0) {
         t = w.cd;
+        setArm('axe', D);
         for (const m of p.orb) area(m.position.x, m.position.z, 0.75, d, p);
       }
     } else if (id === 'spore') {
-      const r = w.r * ar;
-      p.cloud ||= mesh('wave', '#a8e878');
-      Fx.many(dt * 34, () => {
+      const r = w.r * ar,
+        D = heroDuo(p, 'spore'),
+        edge = D ? LOOKS[D.look].glow : '#a8e878';
+      if (p.cloud && p.cloud.edge !== edge) {
+        free(p.cloud);
+        p.cloud = null;
+      }
+      p.cloud ||= Object.assign(mesh('wave', edge), { edge });
+      if (D) duoCloud(D, p, r, dt);
+      Fx.many(dt * (D ? 16 : 34), () => {
         const a = R() * 6.28,
           q = Math.sqrt(R()) * r;
         Fx.puff(p.x + Math.cos(a) * q, p.y + 0.2 + R() * 0.5, p.z + Math.sin(a) * q, {
@@ -80,6 +103,7 @@ export function fire(p, dt) {
       p.cloud.scale.setScalar(r * (1 + Math.sin(now * 5) * 0.03));
       if (t <= 0) {
         t = w.cd;
+        setArm('spore', D);
         area(p.x, p.z, r, d, p);
         if (G.mode !== 'guest')
           for (const q of G.players)
@@ -151,10 +175,16 @@ export function fire(p, dt) {
             const dist = Math.hypot(f.x - p.x, f.z - p.z) || 1,
               b = w.home ? a + (i - (n - 1) / 2) * 0.7 : Math.atan2(f.x - p.x, f.z - p.z) + off * 0.16,
               kind = w.toss ? 'rock' : w.roll ? 'log' : w.home ? 'bee' : w.slow ? 'harpoon' : 'arrow',
-              duo = loadDuo(p, id),
+              duo = loadDuo(p, id) || (kind === 'arrow' ? null : shotDuo(p, id)),
               m = Fx.prop(
                 kind,
-                { log: 0.95, bee: 1.25, harpoon: 1.1, arrow: duo ? 1.6 : 1.15, rock: 0.62 }[kind],
+                {
+                  log: 0.95,
+                  bee: duo ? 1.9 : 1.25,
+                  harpoon: duo ? 1.3 : 1.1,
+                  arrow: duo ? 1.6 : 1.15,
+                  rock: duo ? 0.85 : 0.62,
+                }[kind],
               );
             if (w.roll) m.scale.x = ar;
             if (w.slow) {

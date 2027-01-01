@@ -3,11 +3,20 @@ import { R } from '../core/math.js';
 import { G, now } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
-import { duoTrail } from '../effects/duoTrail.js';
+import { arrowTrail, duoWear } from '../effects/duoTrail.js';
+import { dress } from '../effects/duoSkin.js';
 import { near } from '../entities/foes.js';
 import { area, hurt, setArm } from '../systems/damage.js';
-import { missedDuo } from '../systems/duo.js';
+import { duoPower, missedDuo, shotDuo } from '../systems/duo.js';
 import { map } from '../world/activeMap.js';
+
+/* how each weapon wears its duo in flight, see duoWear */
+const WEAR = {
+  rock: { n: 95, s: 1.25, w: 0.25, halo: 1.7, back: 0.05 },
+  log: { n: 130, s: 1.6, w: 0.9, halo: 2.6, back: 0.08 },
+  bee: { n: 44, s: 1, w: 0.15, halo: 1.35, back: 0.08 },
+  harpoon: { n: 85, s: 1.15, w: 0.5, halo: 1.9, back: 0.05 },
+};
 
 /* splinters and dust where a rock hits */
 function chips(x, y, z) {
@@ -90,9 +99,10 @@ export function moveShots(dt) {
     s.l -= dt;
     if (s.l <= 0) {
       s.end = 1;
-      if (s.duo) missedDuo(s.p);
+      if (s.kind === 'arrow' && s.duo) missedDuo(s.p);
       s.duo = null;
     }
+    if (s.kind !== 'arrow') s.duo = shotDuo(s.p, s.id, s.duo);
     if (s.w.home) {
       /* each bee keeps its own enemy and looks for a free one when that is gone */ if (
         !s.aim ||
@@ -166,7 +176,7 @@ export function moveShots(dt) {
             a: 0.7,
           }),
         );
-      } else if (s.duo) duoTrail(q, s, dt);
+      } else if (s.kind === 'arrow' && s.duo) arrowTrail(q, s, dt);
       else if (!s.w.home)
         Fx.many(dt * 55, () =>
           Fx.puff(q.x - s.vx * 0.02, q.y, q.z - s.vz * 0.02, {
@@ -180,6 +190,11 @@ export function moveShots(dt) {
           }),
         );
     }
+    if (WEAR[s.kind]) {
+      const power = duoPower(s.p);
+      duoWear(s.m, s.duo, power, dt, WEAR[s.kind], s.vx, s.vz);
+      if (s.m.bub) dress(s.m.bub, s.duo, power);
+    }
     for (const f of G.foes)
       if (
         !f.dead &&
@@ -191,7 +206,7 @@ export function moveShots(dt) {
         setArm(s.id, s.duo);
         hurt(f, s.d, s.p, s.w.slow);
         setArm(null);
-        s.duo = null; // used up: the rest of the flight looks normal
+        s.duo = null; // used up: the rest of an arrow's flight looks normal, other shots choose again
         if (s.w.slow)
           Fx.many(6, () =>
             Fx.puff(q.x, q.y, q.z, {

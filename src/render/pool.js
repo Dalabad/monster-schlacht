@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PI } from '../core/math.js';
 import { Fx } from '../effects/Fx.js';
+import { undress } from '../effects/duoSkin.js';
 import { partGeo } from './foeMesh.js';
 import { world } from './scene.js';
 
@@ -73,7 +74,9 @@ export function free(m) {
       Fx.dropArc(m.arc);
       m.arc = null;
     }
+    undress(m);
     if (m.bub) {
+      undress(m.bub);
       Fx.drop(m.bub);
       m.bub = null;
     }
