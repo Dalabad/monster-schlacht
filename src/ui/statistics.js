@@ -6,6 +6,7 @@ import { hero, nick } from '../core/settings.js';
 import { Board } from '../net/Board.js';
 import { icon, photo } from '../render/icons.js';
 import { TALLY, cleanTot, setTot, tot } from '../systems/tally.js';
+import { showAddress } from './address.js';
 import { listColumns } from './listColumns.js';
 
 export const short = (v) =>
@@ -127,21 +128,27 @@ function layMine() {
   });
 }
 
+export function openMine() {
+  drawMine();
+  $('myst').hidden = false;
+  layMine();
+  $('myx').focus();
+  showAddress();
+}
+
+export function closeMine() {
+  $('myst').hidden = true;
+  $('myb').focus();
+  showAddress();
+}
+
 /* event listeners and first texts, called once by main.js */
 export function initStatistics() {
-  $('myb').onclick = () => {
-    drawMine();
-    $('myst').hidden = false;
-    layMine();
-    $('myx').focus();
-  };
-  $('myx').onclick = () => {
-    $('myst').hidden = true;
-    $('myb').focus();
-  };
+  $('myb').onclick = openMine;
+  $('myx').onclick = closeMine;
   addEventListener('resize', layMine);
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('myst').hidden) $('myx').onclick();
+    if (e.key === 'Escape' && !$('myst').hidden) closeMine();
   });
   $('eswap').onclick = () => {
     const on = $('end').classList.toggle('stats');

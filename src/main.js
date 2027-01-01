@@ -19,11 +19,12 @@ import { fit, vh, vw } from './render/viewport.js';
 import { initGameLog } from './systems/gameLog.js';
 import { initValley } from './systems/valley.js';
 import { exposeTestHooks } from './testHooks.js';
+import { openAddress } from './ui/address.js';
 import { initDeck } from './ui/deck.js';
 import { initItems } from './ui/items.js';
 import { initWeaponSlots } from './ui/weaponSlots.js';
 import { drawLead, initLeaderboard } from './ui/leaderboard.js';
-import { initLobby, lobby, lobbyBefore } from './ui/lobby.js';
+import { initLobby, lobbyBefore } from './ui/lobby.js';
 import { drawMenu, initMenu, menuHero } from './ui/menu.js';
 import { initMinimap } from './ui/minimap.js';
 import { camText, initOptions, muteText } from './ui/options.js';
@@ -93,7 +94,7 @@ async function openGame() {
 
   const back = lobbyBefore();
   if (window.claude?.use && !back) Net.init();
-  else if (back || /^#join-[A-Z]{4}$/.test(location.hash)) lobby(back);
+  openAddress(back);
   requestAnimationFrame(loop);
 }
 

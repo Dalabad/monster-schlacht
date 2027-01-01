@@ -168,6 +168,12 @@ export function drawLevel() {
 
 const mateFor = () => ['bear', 'fox', 'otter'].find((i) => i !== hero);
 
+/* a new run alone or with the computer partner */
+export function play(mode) {
+  begin(mode, mateFor());
+  grab();
+}
+
 /* event listeners and first texts, called once by main.js */
 export function initMenu() {
   $('level').onclick = (e) => {
@@ -198,9 +204,6 @@ export function initMenu() {
     if (!m) return;
     wakeSound();
     if (m === 'online') lobby();
-    else {
-      begin(m, mateFor());
-      grab();
-    }
+    else play(m);
   };
 }

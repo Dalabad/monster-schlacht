@@ -28,4 +28,5 @@ How the code of Monster Schlacht is organised. Back to the [readme](../README.md
 - Modules do nothing to the page when they are loaded. Listeners are added in an `init…` function that `main.js` calls.
 - The host simulates the run. Everything that comes from another player goes through `src/net/validate.js`.
 - three.js has a fixed version (0.188.0), because new versions can change colours and light. After an update compare pictures of the game before and after.
+- Each screen has its own address behind the `#`, because GitHub Pages only knows the one page. `src/core/route.js` reads an address, `src/ui/address.js` keeps the address, the back button and the screen together. Code that opens or closes a screen calls `showAddress()`.
 - Colours are screen colours (sRGB) and three.js converts them. `src/render/colors.js` has helpers for the exceptions: lights, shaders that write screen colours, brightness and mixing. Pictures painted on a canvas become textures through `picture()`.

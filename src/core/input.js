@@ -8,7 +8,7 @@ import { useIt } from '../systems/interact.js';
 import { choose, deck } from '../ui/deck.js';
 import { keyed } from '../ui/deckView.js';
 import { setTabAt, tabAt, wideMap } from '../ui/minimap.js';
-import { pause } from '../ui/pause.js';
+import { mayPause, pause } from '../ui/pause.js';
 import { replayOnline } from '../ui/replay.js';
 import { closeDeck, restock, shop } from '../ui/shop.js';
 import { openStash } from '../ui/stash.js';
@@ -187,7 +187,7 @@ export function initInput() {
   /* online, a hidden tab stands still: pause, and tell the partner at once */
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden || !G || !replayOnline() || G.over) return;
-    if (!deck && !G.team && !G.ask && !G.moving && $('stop').hidden) pause();
+    if (mayPause()) pause();
     setSendT(0);
     sync(0);
   });
@@ -195,7 +195,7 @@ export function initInput() {
     const l = document.pointerLockElement === C;
     if (locked && !l) {
       unlockedAt = performance.now();
-      if (G && !deck && !G.team && !G.ask && !G.moving && !G.over && $('stop').hidden) pause();
+      if (mayPause()) pause();
     }
     locked = l;
   });
