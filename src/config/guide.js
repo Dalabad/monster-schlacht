@@ -1,11 +1,13 @@
 import { DROPS } from './drops.js';
-import { COIN_NEAR, chestPrice } from './economy.js';
+import { COIN_NEAR, chestPrice, coinsFor } from './economy.js';
 import { BELL_TIME, MAGNET, SHRINE_TIME } from './places.js';
 import { RUN_TIME } from './rules.js';
 import { BOND, CARRY, DUO_DOES, POWER, SHIELD, bondDamage } from './team.js';
 
 /* The texts of the guide. The numbers come from the rules themselves, so the guide stays right when the balance changes. */
 const pct = (part) => `${Math.round(part * 100)}%`;
+
+const BIG = coinsFor({ elite: true });
 
 /* what a duo effect does with one hit. tiles: [number, text]. extra: more damage to the monster that is hit, others: damage to each one around it, both as a share of the hit */
 export const DUO_HELPS = {
@@ -100,10 +102,11 @@ export const TEAM_CARDS = [
   {
     pic: 'share',
     title: 'XP and coins',
-    text: 'XP fills one shared bar, and then everybody picks a card of their own. Coins are never split.',
+    text: 'XP fills one shared bar, and then everybody picks a card of their own. Each of you has your own coins: everybody close to a beaten monster gets the full amount.',
     tiles: [
       ['1 bar', 'of XP for all of you'],
-      [`${COIN_NEAR} m`, 'from a beaten monster, everybody gets all its coins'],
+      [`${BIG} + ${BIG}`, `coins for two of you, when a big monster is worth ${BIG}`],
+      [`${COIN_NEAR} m`, 'from the monster or closer, otherwise you get no coins'],
     ],
   },
 ];
