@@ -1,6 +1,7 @@
 import { R } from '../core/math.js';
 import { raw } from '../render/colors.js';
 import { sun, world } from '../render/scene.js';
+import { castOf } from '../systems/cast.js';
 import { mapPic, setMapPic } from '../ui/minimap.js';
 import { bell, buildBell, setBell } from './bossBell.js';
 import { makeMap } from './createMap.js';
@@ -15,8 +16,9 @@ export let map;
 
 export const newSeed = () => Math.floor(R() * 1e9) + 1;
 
-/* grow the map for a seed; the old one is thrown away */
-export function plant(seed, to = 0) {
+/* grow the map for a seed; the old one is thrown away. run: the number of the run, which decides what lives in the nests */
+export function plant(seed, to = 0, run = seed) {
+  const cast = castOf(run);
   if (to !== look) {
     setLook(to);
     world.fog.color.set(SKY.haze);
@@ -46,7 +48,8 @@ export function plant(seed, to = 0) {
     for (const p of map.peaks) world.remove(p.box.root, p.box.rest);
     setMarks([]);
   }
-  for (let s = seed, n = 0; !(map = makeMap(380, 24, true, s)); s++) if (++n > 60) throw Error('no map');
+  for (let s = seed, n = 0; !(map = makeMap(380, 24, true, s, cast)); s++)
+    if (++n > 60) throw Error('no map');
   mapSeed = seed;
   fresh = true;
   map.group.traverse((o) => {

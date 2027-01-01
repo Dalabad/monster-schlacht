@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { DUO_GAIN, duoKey } from '../src/config/duoGain.js';
 import { DUO_HELPS, TEAM_CARDS, VALLEY_CARDS } from '../src/config/guide.js';
+import { ENEMIES } from '../src/config/enemies.js';
+import { MONSTER_TEXTS } from '../src/config/monsterTexts.js';
 import { DUOS } from '../src/config/team.js';
 
 test('the guide knows how much every duo improves, and no others', () => {
@@ -18,8 +20,9 @@ test('every card has a picture, a title and a text', () => {
     for (const k of ['pic', 'title', 'text']) expect(c[k]).toBeTruthy();
 });
 
-test('the strong monsters have names instead of "big"', () => {
+test('every monster has a text, and the other tabs do not give away their names', () => {
+  const list = ENEMIES.filter((e) => !e.core);
+  expect(Object.keys(MONSTER_TEXTS).sort()).toEqual(list.map((e) => e.id).sort());
   const texts = JSON.stringify([...TEAM_CARDS, ...VALLEY_CARDS]);
-  expect(texts).toContain('Drowner or Antlerhorn');
-  expect(texts).not.toMatch(/big monster/i);
+  for (const e of list) expect(texts).not.toContain(e.name);
 });

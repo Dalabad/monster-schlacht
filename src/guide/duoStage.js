@@ -269,6 +269,7 @@ let last = 0,
   frames = 0;
 
 function picture() {
+  if (!boxes.length) return; // another page of the guide was open all the time, so there is no size yet
   fxc.clearRect(0, 0, vw, vh);
   ren.setScissorTest(true);
   for (const side of [0, 1]) draw(side);

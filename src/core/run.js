@@ -31,6 +31,7 @@ import { foeFar, foeMesh } from '../render/foeMesh.js';
 import { dropMesh, gemEdge, gemGlow, gemMesh, glowMesh } from '../render/gemMesh.js';
 import { free } from '../render/pool.js';
 import { fit, fxc, vh, vw } from '../render/viewport.js';
+import { castOf } from '../systems/cast.js';
 import { sendLog } from '../systems/gameLog.js';
 import { setShopNear, setUseAt } from '../systems/interact.js';
 import { setHuntSeen } from '../systems/spawner.js';
@@ -76,6 +77,7 @@ export function begin(mode, team, run, tough = hard, soft = easy, seat = 0) {
     hard: tough,
     easy: soft && !tough,
     run: seed,
+    cast: castOf(seed),
     t: 0,
     lvl: 1,
     xp: 0,

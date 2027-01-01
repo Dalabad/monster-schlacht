@@ -24,12 +24,7 @@ const key = (text) =>
 
 export const tiles = (list) =>
   list?.length
-    ? `<div class="gtiles">${list
-        .map(
-          ([n, text, foes = []]) =>
-            `<div${foes.length ? ' class="foes"' : ''}><span><b>${n}</b>${text}</span>${foes.map((id) => `<img src="${icon['place-' + id]}" alt="">`).join('')}</div>`,
-        )
-        .join('')}</div>`
+    ? `<div class="gtiles">${list.map(([n, text]) => `<div><b>${n}</b>${text}</div>`).join('')}</div>`
     : '';
 
 const formula = ({ formula: parts, formulaTitle }) =>
