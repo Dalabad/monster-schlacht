@@ -1029,7 +1029,7 @@ export const ENEMIES = [
   STORMCROW,
 ];
 
-// The boss: roots burst out of the ground where a hero is about to be, and it leaps at heroes who keep their distance. Below half health it is faster.
+// The boss: roots burst out of the ground where a hero is about to be, and it leaps at heroes who keep their distance. It is faster in its last phase. How it is beaten: see config/bossFights.js
 export const BOSS = {
   every: 3.4,
   fast: 2.3,

@@ -9,6 +9,7 @@ import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
 import { CALM, addFoe } from '../entities/foes.js';
 import { base, up } from '../entities/player.js';
+import { bossStep } from './bossFight.js';
 import { harm } from './health.js';
 import { skillLooks, useSkill } from './foeSkills.js';
 import { kill } from './kills.js';
@@ -19,6 +20,7 @@ import { map } from '../world/activeMap.js';
 
 export function moveFoes(dt) {
   strikes(dt);
+  bossStep(dt);
   skillLooks(dt);
   const L = G.players.filter(up);
   for (const f of G.foes) {

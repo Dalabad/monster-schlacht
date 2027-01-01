@@ -128,7 +128,6 @@ export const KINGTUSK = {
   xp: 0,
   boss: 1,
   charge: 1,
-  tip: 'Lure its charge into a rock or a tree.',
   c: '#6a4034',
   m: [
     ...two((k) => [

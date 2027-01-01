@@ -117,7 +117,6 @@ export const COLOSSUS = {
   boss: 1,
   shell: 1,
   turn: 1,
-  tip: 'Its armour blocks most damage from the front. Attack the red heart on its back.',
   c: '#7fb4d4',
   m: [
     ...two((k) => [
@@ -215,7 +214,6 @@ export const STORMCROW = {
   xp: 0,
   boss: 1,
   storm: 1,
-  tip: 'Leave the circles before the lightning strikes. It lands every 15 s: then it takes full damage.',
   c: '#3a3560',
   m: [
     ...two((k) => [

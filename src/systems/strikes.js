@@ -8,9 +8,11 @@ import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
 import { up } from '../entities/player.js';
 import { mesh } from '../render/pool.js';
-import { pool } from './hazards.js';
+import { HARDER } from '../config/bossFights.js';
+import { honey, landed } from './bossFight.js';
+import { formOf, perForm } from './bossRules.js';
+import { pool, spitAt } from './hazards.js';
 import { harm } from './health.js';
-import { say } from '../ui/message.js';
 import { map } from '../world/activeMap.js';
 
 /* warnings on the ground: the ring grows until it reaches the full circle, then it strikes. Host and guest draw them alike, only the host hurts. */
@@ -173,6 +175,7 @@ export function strikes(dt) {
     if (s.t > 0) continue;
     s.end = 1;
     burst(s.x, s.z, s.r, s.kind);
+    landed(s);
     if (s.pool) pool(s.x, s.z, s.pool.r, s.pool.time, GLOOM.a, 'boss cloud', 1);
     if (s.a && s.kind !== WAVE && G.mode !== 'guest')
       for (const p of G.players)
@@ -183,19 +186,16 @@ export function strikes(dt) {
   const b = G.boss;
   if (!b || b.dead || G.mode === 'guest') return;
   const Q = b.d.bear || G.stage ? { ...BOSS, ...BEAR } : BOSS,
-    rage = b.hp < b.max * 0.5,
+    form = formOf(b),
+    rage = form > 2,
     L = G.players.filter(up),
     ahead = (p, t) => [p.x + (p.gx || 0) * t, p.z + (p.gz || 0) * t];
   if (!L.length) return;
-  if (rage && !G.rage) {
-    G.rage = 1;
-    say(`${b.d.name} is furious!`);
-    snd('horn');
-  }
   if (b.stun > 0 || b.rush > 0) return;
   if (b.d.storm) return;
   b.root = (b.root ?? 3) - dt;
-  b.leap = (b.leap ?? 5) - dt * (rage ? 1.4 : 1);
+  const sweet = L.filter((p) => honey(b, p));
+  b.leap = (b.leap ?? 5) - dt * (rage ? 1.4 : 1) * (sweet.length ? 2 : 1);
   if (b.root <= 0) {
     b.root = (rage ? Q.fast : Q.every) * (G.hard ? 0.85 : 1);
     const more = b.d.gloom
@@ -208,17 +208,32 @@ export function strikes(dt) {
           d = GLOOM.near + R() * (GLOOM.far - GLOOM.near);
         strike(p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, Q.r, Q.warn, Q.a, more);
       } else strike(...ahead(p, Q.warn * 0.35), Q.r, Q.warn, Q.a, more);
+      /* the Hollow Fir: its roots run towards the hero, one circle after the other */
+      if (b.d.id === 'fir' && form > 1) {
+        const a = Math.atan2(p.x - b.x, p.z - b.z);
+        for (let i = 1; i <= HARDER.row; i++)
+          strike(b.x + Math.sin(a) * i * 3.4, b.z + Math.cos(a) * i * 3.4, 1.9, 0.9 + i * 0.13, Q.a, more);
+      }
       if (rage) {
         const a = R() * 6.28,
           [x, z] = ahead(p, Q.warn * 0.7);
         strike(x + Math.cos(a) * 5, z + Math.sin(a) * 5, Q.r, Q.warn + 0.25, Q.a, more);
       }
     }
+    if (b.d.gloom) {
+      const n = perForm(b, HARDER.seeds),
+        a = R() * 6.28;
+      for (let i = 0; i < n; i++) spitAt(b, a + (i / n) * 6.28, HARDER.seedA);
+    }
   }
   if (b.leap <= 0 && !b.d.charge && !b.d.turn && !G.strikes.some((s) => s.leap)) {
-    const far = L.map((p) => [Math.hypot(p.x - b.x, p.z - b.z), p]).sort((p, q) => q[0] - p[0])[0];
-    if (far[0] > Q.leapAt) {
-      b.leap = Q.leapEvery;
+    const far = (sweet.length ? sweet : L)
+      .map((p) => [Math.hypot(p.x - b.x, p.z - b.z), p])
+      .sort((p, q) => q[0] - p[0])[0];
+    if (far[0] > (b.row > 0 || sweet.length ? 4 : Q.leapAt)) {
+      /* Old Grimpaw leaps several times in a row */
+      b.row = b.row > 0 ? b.row - 1 : b.d.bear ? perForm(b, HARDER.leaps) - 1 : 0;
+      b.leap = b.row > 0 ? Q.leapWarn + 0.5 : Q.leapEvery;
       let [x, z] = ahead(far[1], Q.leapWarn * 0.8);
       const l = Math.hypot(x - b.x, z - b.z),
         k = l > 60 ? 1 : Math.min(1, Q.reach / l);

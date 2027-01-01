@@ -19,21 +19,19 @@ export const TRAIL = { r: 1, time: 4, gap: 1.5, see: 40, most: 34 }, // fire beh
     far: 34,
     r: 1.7, // half the width of the path
     hard: 0.42, // rocks and trees at least this thick stop it
-    stun: 4,
-    weak: 2, // times the damage it takes while stunned
+    next: 0.5, // s between charges in a row
   };
 
 /* a ring of frost: after wait it spreads to its full size in time. Who jumps over it stays warm, all others run slowly */
 export const FROST = { wait: 0.6, time: 0.95, slow: 2, pace: 0.5 },
   CHIME = { every: 5, from: 13, stop: 5, r: 9 },
   ROLL = { turn: 1.3, full: 26, pace: 0.9, size: 0.75, hit: 2, past: 1.2 }, // how fast it turns, metres until it is fully grown, and what it gains until then: speed, size, damage. past: s it rolls on straight after a hit
-  TURN = { rate: 0.6, every: 6.5, r: 14 }, // the boss Frost Colossus turns slowly and sends rings of frost
+  TURN = { rate: 0.6, every: 6.5, next: 1, r: 14 }, // the boss Frost Colossus turns slowly and sends rings of frost
   STORM = {
     up: 15,
     down: 6, // s in the air and on the ground
     high: 5,
     round: 8, // m: it circles this far around a hero
-    part: 0.5, // of the damage while it flies
     every: 2.3,
     fast: 1.5,
     warn: 1.05,

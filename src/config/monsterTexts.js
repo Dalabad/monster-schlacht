@@ -25,11 +25,12 @@ export const MONSTER_TEXTS = {
   wisp: 'Flies, vanishes and appears right behind you.',
   bell: 'Rings every 5 s. Jump over the ring of ice, or you run at half speed for 2 s.',
   roll: 'Grows and hits harder the longer it rolls, but turns slowly. Step aside, and lure it into a rock.',
-  fir: 'Roots break out of the red circles: leave them. Jump over its shock rings.',
-  gloom: 'Its poison clouds stay on the ground for 24 s. Lead it around and keep some clean ground free.',
-  tusk: 'Shows its path and then charges. Lure it into a rock or a tree: it is stunned for 4 s and takes double damage.',
+  fir: 'Roots protect it. Stand next to each glowing root to tear it out, then attack. Later its roots run at you in rows.',
+  gloom:
+    'It fears light. Lure it to a light cap and touch the cap when it is close. That also clears its poison clouds. Later it spits seeds all around.',
+  tusk: 'Shows its path and then charges. Lure it into a rock or a tree, then attack. Later it charges up to three times in a row.',
   colos:
-    'Its armour blocks 70% of the damage from the front. It turns slowly: run around it and hit the red heart.',
-  crow: 'Calls lightning into circles at your feet. In the air it takes half damage. It lands every 15 s and stays for 6 s.',
-  grim: 'Leaps at whoever is far away. Leave the red circles and jump over its shock rings.',
+    'Armoured in front. Run around it and hit the red heart on its back until the armour breaks. Later it turns faster and sends more rings of ice.',
+  crow: 'Calls lightning into circles at your feet. Lure the bolts into the lightning rods to bring it down. Each phase takes one rod more.',
+  grim: 'Leaps at whoever is far away. Stand next to a beehive and step aside: the bees make it weak. Later it leaps up to three times in a row.',
 };

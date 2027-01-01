@@ -1,11 +1,13 @@
 import { snd } from '../audio/playback.js';
 import { DROPS } from '../config/drops.js';
-import { CHARGE, STORM, WARD } from '../config/skills.js';
+import { WARD } from '../config/skills.js';
 import { LEECH } from '../config/upgrades.js';
 import { R } from '../core/math.js';
 import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { maxHp, st, up } from '../entities/player.js';
+import { crack, nextForm } from './bossFight.js';
+import { bossTakes, gateOf, guardOf } from './bossRules.js';
 import { duoHit } from './duo.js';
 import { heal } from './health.js';
 import { kill } from './kills.js';
@@ -21,15 +23,16 @@ export function hurt(f, d, p, slow, by = p) {
   const with1 = arm,
     duo = armDuo,
     base = d;
+  const team = src === 'team',
+    guard = f.d.boss ? guardOf(f, p, team) : 1;
   let crit = false;
   if (f.warded) d *= WARD.part;
-  if (f.stun > 0) d *= CHARGE.weak;
-  if (f.high) d *= STORM.part;
+  d *= guard;
   if (p) {
     d *= (1 + 0.01 * st(p, 'dmg')) * (p.fury > 0 ? DROPS[2].dmg : 1);
     crit = R() < 0.05 + 0.01 * st(p, 'crit');
     if (crit) d *= 2;
-    if (f.d.shell) {
+    if (f.d.shell && !f.d.boss) {
       const a = Math.atan2(p.x - f.x, p.z - f.z) - f.dir;
       if (Math.cos(a) > 0.5) d *= 0.3;
     }
@@ -43,7 +46,7 @@ export function hurt(f, d, p, slow, by = p) {
         f.y + 0.6 * f.sc,
         f.z + (p.z - f.z) * 0.15,
         crit ? 5 : 1.4,
-        f.warded ? '#b6f06a' : crit ? '#fff0b0' : '#ffd9a0',
+        f.warded ? '#b6f06a' : guard < 0.4 ? '#9fb0bd' : crit ? '#fff0b0' : '#ffd9a0',
         crit ? 7 : 4,
       );
     if ((p === me || (G.demo && p)) && G.nums.length < (crit ? 48 : 30))
@@ -56,10 +59,15 @@ export function hurt(f, d, p, slow, by = p) {
         l: 0.55,
         L: 0.55,
         side: R() * 2 - 1,
+        c: guard < 0.4 ? '#9fb0bd' : '', // the armour blocks most of it
       });
   }
   if (with1 && p) duoHit(f, base, p, with1, duo);
   if (f.dead || G.mode === 'guest') return;
+  if (f.d.boss) {
+    crack(f, p);
+    d = bossTakes(f, d, team);
+  }
   if (by) {
     const real = Math.min(d, Math.max(0, f.hp));
     by.dealt = (by.dealt || 0) + real;
@@ -75,6 +83,7 @@ export function hurt(f, d, p, slow, by = p) {
   if (f.d.core) for (const o of G.foes) if (o.nest === f.nest) o.mad = 7;
   if (slow) f.slow = 2;
   if (f.hp <= 0) kill(f, by);
+  else if (f.d.boss && f.hp <= gateOf(f) + 0.01) nextForm(f);
 }
 
 export function area(x, z, r, d, p, by = p) {

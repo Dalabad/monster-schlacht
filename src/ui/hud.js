@@ -8,6 +8,7 @@ import { clamp } from '../core/math.js';
 import { G, frameMs, me, now } from '../core/state.js';
 import { maxHp } from '../entities/player.js';
 import { vh, vw } from '../render/viewport.js';
+import { fightText } from '../systems/bossFight.js';
 import { purse } from '../systems/economy.js';
 import { drawUse } from '../systems/interact.js';
 import { need } from '../systems/leveling.js';
@@ -152,7 +153,9 @@ export function hud(dt) {
   $('lvl').textContent = G.lvl;
   $('boss').hidden = !G.boss;
   if (G.boss)
-    (($('bn').textContent = G.boss.d.name),
+    ($('boss').classList.toggle('open', G.boss.stun > 0),
+      ($('bw').textContent = fightText(G.boss)),
+      ($('bn').textContent = G.boss.d.name),
       ($('boss').querySelector('i').style.width = clamp(G.boss.hp / G.boss.max, 0, 1) * 100 + '%'),
       ($('bhp').textContent =
         `${Math.max(0, Math.ceil(G.boss.hp)).toLocaleString('en')} / ${Math.round(G.boss.max).toLocaleString('en')}`));

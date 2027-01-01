@@ -19,7 +19,9 @@ import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
 import { up } from '../entities/player.js';
-import { say } from '../ui/message.js';
+import { HARDER } from '../config/bossFights.js';
+import { bossLooks, weaken } from './bossFight.js';
+import { formOf, perForm } from './bossRules.js';
 import { pool, spit } from './hazards.js';
 import { BOLT, FALL, PATH, frost, strike } from './strikes.js';
 import { map } from '../world/activeMap.js';
@@ -122,11 +124,13 @@ const SKILLS = {
     return [x, z, 1 + ROLL.pace * f.grow];
   },
   turn(f, p, l, dt) {
-    f.way = turnTo(f.way ?? f.dir, f.dir, TURN.rate * dt);
+    f.way = turnTo(f.way ?? f.dir, f.dir, TURN.rate * perForm(f, HARDER.turn) * dt);
     f.dir = f.way;
-    f.cast = (f.cast ?? TURN.every) - dt * (f.hp < f.max * 0.5 ? 1.4 : 1);
+    f.cast = (f.cast ?? TURN.every) - dt;
     if (f.cast <= 0) {
-      f.cast = TURN.every;
+      /* several rings in a row, then a longer rest */
+      f.row = f.row > 0 ? f.row - 1 : perForm(f, HARDER.rings) - 1;
+      f.cast = f.row > 0 ? TURN.next : TURN.every;
       frost(f.x, f.z, TURN.r, f.d.a * 0.5, { boss: 1 });
     }
     return l < f.d.r + 0.3 ? [0, 0, 0] : [Math.sin(f.way), Math.cos(f.way), 1];
@@ -142,7 +146,8 @@ function turnTo(a, b, m) {
 
 /* the boss Stormcrow: it circles above a hero and calls lightning, then lands on a marked spot and walks for a while */
 function storm(f, p, l, dt, dx, dz) {
-  const rage = f.hp < f.max * 0.5,
+  const form = formOf(f),
+    rage = form > 2,
     all = G.players.filter(up);
   f.cast = (f.cast ?? 2) - dt;
   if (f.cast <= 0) {
@@ -158,7 +163,7 @@ function storm(f, p, l, dt, dx, dz) {
     for (const q of all) {
       mark(q, STORM.warn * 0.8, 0);
       mark(q, STORM.warn * 0.4, 4);
-      if (rage) mark(q, STORM.warn, 6);
+      if (form > 1) mark(q, STORM.warn, 6);
     }
   }
   if (f.phase === undefined) {
@@ -194,7 +199,6 @@ function storm(f, p, l, dt, dx, dz) {
 /* the boss Kingtusk: it stands and shows its path, then it runs along it until something hard stops it */
 function charge(f, p, l, dt) {
   const still = [0, 0, 0];
-  if (f.stun > 0) return still;
   if (f.rush > 0) {
     const s = CHARGE.speed * dt,
       x = f.x + Math.sin(f.way) * s,
@@ -205,7 +209,7 @@ function charge(f, p, l, dt) {
     f.rush -= s;
     if (rock && rock[2] >= CHARGE.hard) {
       f.rush = 0;
-      f.stun = CHARGE.stun;
+      weaken(f);
     } else if (map.ground(x, z) === null) f.rush = 0;
     else {
       f.x = x;
@@ -219,10 +223,10 @@ function charge(f, p, l, dt) {
     if (f.aim <= 0) f.rush = CHARGE.far;
     return still;
   }
-  const rage = f.hp < f.max * 0.5;
   f.cast = (f.cast ?? CHARGE.first) - dt;
   if (f.cast > 0) return null;
-  f.cast = rage ? CHARGE.fast : CHARGE.every;
+  f.row = f.row > 0 ? f.row - 1 : perForm(f, HARDER.charges) - 1;
+  f.cast = f.row > 0 ? CHARGE.next : formOf(f) > 2 ? CHARGE.fast : CHARGE.every;
   const all = G.players.filter(up),
     q = all[Math.floor(R() * all.length)] || p;
   f.way = Math.atan2(q.x - f.x, q.z - f.z);
@@ -234,6 +238,7 @@ function charge(f, p, l, dt) {
 const NAMES = Object.keys(SKILLS);
 
 export function useSkill(f, p, l, dt, calm) {
+  if (f.stun > 0) return [0, 0, 0];
   const name = NAMES.find((k) => f.d[k]);
   if (!name) return null;
   if (calm) {
@@ -261,7 +266,7 @@ export function skillLooks(dt) {
       wardens.some((w) => w !== f && Math.hypot(w.x - f.x, w.z - f.z) < WARD.r);
     if (f.air > 0) f.air = Math.max(0, f.air - dt);
     if (f.d.steal && (f.away > 0 || f.took)) Fx.sparks(f.x, f.y + 1.6, f.z, dt * 30, '#ffd24a', 1.5);
-    if (f.d.charge) chargeLooks(f, dt);
+    if (f.d.boss) bossLooks(f, dt);
     if (f.d.roll) rollLooks(f, dt);
     if (!f.d.dig) continue;
     if (!!f.under !== !!f.was) {
@@ -287,34 +292,9 @@ function rollLooks(f, dt) {
   if (m > 0) Fx.dust(f.x, f.y, f.z, dt * 9, 1, '#eef7ff', 0.5);
 }
 
-function chargeLooks(f, dt) {
-  if (f.stun > 0) {
-    if (!f.dazed) {
-      f.dazed = 1;
-      say(`${f.d.name} is stunned and takes double damage!`);
-      snd('slam', f.x, f.z);
-      G.shake = Math.max(G.shake, 0.4);
-      Fx.dust(f.x, f.y, f.z, 26, 5, '#a88a7a', 1.4);
-    }
-    for (let i = 0; i < 4; i++) {
-      const a = f.t * 4 + i * 1.57;
-      Fx.puff(f.x + Math.sin(a) * 2.2, f.y + f.sc * 1.9, f.z + Math.cos(a) * 2.2, {
-        s: 0.5,
-        e: 0.1,
-        l: 0.22,
-        c: '#ffe58a',
-        k: 1,
-        add: 1,
-      });
-    }
-    if (G.mode !== 'guest') f.stun -= dt;
-  } else f.dazed = 0;
-  if (f.rush > 0) Fx.dust(f.x, f.y, f.z, dt * 50, 3, '#a88a7a', 1.2);
-}
-
 const ROUND = 60; // steps for a direction
 
-/* what guests have to know about a monster: 1 below ground, 2 in the air, 3 flees with coins, 4 charges, 5 stunned, 6 flies high, 10 to 29 how far it has grown, from 30 on its direction */
+/* what guests have to know about a monster: 1 below ground, 2 in the air, 3 flees with coins, 4 charges, 5 a boss that lies open, 6 flies high, 10 to 29 how far it has grown, from 30 on its direction */
 export const stateOf = (f) =>
   f.under
     ? 1
