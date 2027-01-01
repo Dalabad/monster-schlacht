@@ -34,13 +34,15 @@ body.stage > :not(canvas) {
   gap: 18px;
 }
 #gtabs {
-  flex: 1;
+  flex: 0 1 auto;
   display: flex;
   gap: 8px;
 }
 #gtabs button {
-  flex: 0 1 190px;
-  padding: 0 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 clamp(8px, 1.8vw, 26px);
+  white-space: nowrap;
   border: 3px solid #2b7486;
   border-radius: 14px;
   background: #0a1f2980;
@@ -52,6 +54,22 @@ body.stage > :not(canvas) {
 #gtabs [aria-selected='true'] {
   border-color: #ffd24a;
   background: #1f7084;
+}
+#gnote {
+  font-weight: 700;
+  white-space: nowrap;
+}
+#gnote b {
+  margin-left: 4px;
+  color: #ffd24a;
+  font:
+    900 1.6em/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+  vertical-align: -0.1em;
+}
+#gx {
+  margin-left: auto;
 }
 #gbody {
   min-height: 0;
@@ -145,21 +163,11 @@ body.stage > :not(canvas) {
 /* icons in front of the names of bars and of the slider */
 .gbars span > img,
 .gmeter div img,
-.gfoes > header img,
 .gtime img {
   width: 24px;
   height: 24px;
   margin-right: 7px;
   vertical-align: -6px;
-}
-.gformula b {
-  white-space: nowrap;
-}
-.gformula img {
-  width: 28px;
-  height: 28px;
-  margin-right: 6px;
-  vertical-align: -4px;
 }
 .gtrack {
   display: flex;
@@ -174,7 +182,6 @@ body.stage > :not(canvas) {
   background: #d5e6e8;
 }
 .gtrack .d,
-.gcard .gtrack i,
 .ghalf.both .gtrack i {
   background: var(--duo, #ffd24a);
 }
@@ -192,45 +199,6 @@ body.stage > :not(canvas) {
 }
 .gbars b {
   text-align: right;
-}
-
-/* a formula: tiles with signs between them */
-.gformula {
-  display: grid;
-  gap: 4px;
-  color: var(--soft);
-  font-size: 14px;
-}
-.gformula small {
-  font-size: 14px;
-}
-.gformula div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border: 2px solid #ffd24a;
-  border-radius: 12px;
-  background: #0b2530;
-}
-.gformula span {
-  flex: 1;
-  text-align: center;
-  line-height: 1.25;
-}
-.gformula b {
-  display: block;
-  color: #ffd24a;
-  font:
-    900 30px/1.1 'Londrina Solid',
-    Impact,
-    sans-serif;
-}
-.gformula i {
-  color: var(--ink);
-  font-size: 26px;
-  font-weight: 700;
-  font-style: normal;
 }
 
 /* how duo weapons work */
@@ -278,7 +246,7 @@ body.stage > :not(canvas) {
 /* the two live fights */
 .gduo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 390px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 500px);
   gap: 12px;
   min-height: 0;
 }
@@ -451,11 +419,18 @@ body.stage > :not(canvas) {
   padding: 2px 4px 8px 2px;
 }
 .glist h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 12px 4px 6px;
   font-size: 20px !important;
 }
-.glist h3:first-child {
+.glist section:first-child h3 {
   margin-top: 0;
+}
+.glist h3 img {
+  width: 26px;
+  height: 26px;
 }
 .glist p {
   padding: 6px 4px 0;
@@ -507,64 +482,6 @@ body.stage > :not(canvas) {
     sans-serif;
 }
 
-/* teamwork, monsters and the valley */
-#gbody > [data-t='team'],
-#gbody > [data-t='foes'],
-#gbody > [data-t='valley'] {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.gcards {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 12px;
-}
-.gcard {
-  grid-column: span 6;
-  display: grid;
-  grid-template-columns: 172px minmax(0, 1fr);
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--card);
-}
-.gcard.small {
-  grid-column: span 3;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 104px 1fr;
-}
-/* an odd one at the end fills its row */
-.gcard:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-.gpic {
-  display: grid;
-  place-items: center;
-  background: var(--plate);
-}
-.gpic > img {
-  width: 150px;
-  height: 150px;
-  object-fit: contain;
-  filter: var(--lift);
-}
-.small .gpic > img {
-  width: 92px;
-  height: 92px;
-}
-.gpic .nut {
-  width: 84px;
-  height: 92px;
-}
-.gtext {
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  padding: 12px 14px 14px;
-  font-size: 15px;
-}
-.gtext h3 {
-  font-size: 25px !important;
-}
 .gtwo {
   display: flex;
   align-items: center;
@@ -611,26 +528,17 @@ body.stage > :not(canvas) {
   background: linear-gradient(90deg, #4f9dff 65%, #0b2530 65%);
 }
 
-/* monsters: one group for each valley, the locked ones as shadows */
-.gfoes > h3 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 2px 8px;
-}
 .gtime {
-  position: sticky;
-  z-index: 2;
-  top: 0;
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 8px;
-  padding: 4px 16px;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding: 2px 14px;
   border: 2px solid #ffd24a;
   border-radius: 14px;
   background: #0b2530;
   font-weight: 700;
+  white-space: nowrap;
 }
 .gtime b {
   display: inline-block;
@@ -644,58 +552,11 @@ body.stage > :not(canvas) {
   vertical-align: -3px;
 }
 .gtime input {
-  flex: 1;
+  flex: 1 1 90px;
   min-width: 0;
   height: 44px;
   accent-color: #ffd24a;
 }
-.gfoes > h3 small {
-  color: var(--soft);
-  font:
-    400 15px/1 Figtree,
-    sans-serif;
-}
-.gfoes > .gtime + h3 {
-  margin-top: 12px;
-}
-.gfoes > p {
-  margin-top: 4px;
-  color: var(--soft);
-  font-size: 15px;
-}
-.gfoes > header .gtrack {
-  flex: 1;
-}
-.gfoes > header b,
-.gfoes > h3 b {
-  color: #ffd24a;
-}
-.gfoes .gcard.small,
-.gfoes .gcard.small:last-child:nth-child(odd) {
-  grid-column: span 3;
-}
-.gfoes .gcard {
-  grid-template-rows: 130px 1fr;
-}
-.gfoes .gcard .gpic > img {
-  width: 120px;
-  height: 120px;
-}
-.gfoes .gtiles {
-  grid-auto-flow: row;
-  grid-template-columns: 1fr 1fr;
-}
-.gfoes .locked {
-  background: #134454;
-  color: var(--soft);
-}
-.gfoes .locked .gpic {
-  background: none;
-}
-.gfoes .locked img {
-  filter: brightness(0) opacity(0.55);
-}
-
 /* upright tablets: the fights above, the pairs below */
 @media (max-width: 1020px) {
   .gsteps {
@@ -713,65 +574,18 @@ body.stage > :not(canvas) {
     align-content: start;
     overflow-y: auto;
   }
-  .gcard {
-    grid-template-columns: 1fr;
-    grid-template-rows: 140px 1fr;
-  }
-  .gpic > img {
-    width: 130px;
-    height: 130px;
-  }
-  .gcard.small {
-    grid-column: span 6;
-    grid-template-columns: 110px minmax(0, 1fr);
-    grid-template-rows: 1fr;
-  }
-}
-/* narrow tiles: smaller numbers and icons */
-.gfoes .gtiles b {
-  gap: 5px;
-  font-size: 24px;
-}
-.gfoes .gtiles b > :not(span) {
-  width: 25px;
-  height: 25px;
 }
 @media (max-width: 1100px) {
   .gtiles > div {
     padding: 7px 8px;
   }
-  .gtiles b,
-  .gfoes .gtiles b {
+  .gtiles b {
     gap: 4px;
     font-size: 23px;
   }
-  .gtiles b > :not(span),
-  .gfoes .gtiles b > :not(span) {
+  .gtiles b > :not(span) {
     width: 22px;
     height: 22px;
-  }
-  .gformula b {
-    font-size: 25px;
-  }
-  .gformula div {
-    gap: 4px;
-    padding: 7px 8px;
-  }
-  .gformula span {
-    flex: auto;
-  }
-  .gformula img {
-    width: 23px;
-    height: 23px;
-    margin-right: 4px;
-  }
-}
-@media (max-width: 1020px) {
-  .gfoes .gcard.small,
-  .gfoes .gcard.small:last-child:nth-child(odd) {
-    grid-column: span 6;
-    grid-template-columns: 130px minmax(0, 1fr);
-    grid-template-rows: 1fr;
   }
 }
 /* lying tablets have little height */
@@ -782,5 +596,533 @@ body.stage > :not(canvas) {
   .gwho img {
     width: 34px;
     height: 34px;
+  }
+}
+
+/* The album of monsters and the board with teamwork and the valley. --g, the size of the text, grows with the window, and everything else follows it. */
+#gbody > :is([data-t='foes'], [data-t='team']) {
+  --g: clamp(14px, min(0.72vw, 1.4vh), 26px);
+  font-size: var(--g);
+}
+.gfoes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 24.5vw, 800px);
+  gap: 14px;
+  height: 100%;
+}
+.galbum {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+}
+.galbum section {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+}
+#guide .galbum h3 {
+  font-size: 1.45em;
+}
+.galbum h3 b {
+  margin-left: 6px;
+  color: #ffd24a;
+}
+.galbum section > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  grid-auto-rows: minmax(112px, 1fr);
+  gap: 8px;
+}
+.galbum button {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 3px solid #2b7486;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--plate);
+}
+.galbum img {
+  position: absolute;
+  inset: 3% 5% auto;
+  width: 90%;
+  height: calc(97% - 2em);
+  object-fit: contain;
+  filter: var(--lift);
+}
+.galbum button span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.25em 2px 0.35em;
+  background: #0b2530d0;
+  font:
+    900 1.25em/1.1 'Londrina Solid',
+    Impact,
+    sans-serif;
+  text-align: center;
+}
+.galbum .locked {
+  background: #12394780;
+  color: #8fbcc0;
+}
+.galbum .locked span {
+  background: none;
+}
+.gfoes .locked img {
+  filter: brightness(0) opacity(0.5);
+}
+.galbum [aria-pressed='true'] {
+  border-color: #ffd24a;
+  box-shadow: 0 0 0 2px #ffd24a;
+}
+/* all about the chosen monster */
+.gfoe {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden auto;
+  background: var(--card);
+}
+.gpic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: var(--plate);
+}
+.gpic > img {
+  object-fit: contain;
+  filter: var(--lift);
+}
+.gfoe .gpic {
+  min-height: 130px;
+}
+.gfoe .gpic img {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+}
+.gfoe .gtext {
+  display: grid;
+  gap: 0.8em;
+  padding: 1em 1.2em 1.2em;
+  font-size: 1.2em;
+}
+#guide .gfoe h3 {
+  font-size: 2.3em;
+}
+.gfoe .gtiles {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+}
+.gfoe .gtiles > div {
+  font-size: max(14px, 0.85em);
+}
+.gfoe .gtiles b {
+  font-size: 1.9em;
+}
+.gfoe small {
+  color: var(--soft);
+  font-size: max(13px, 0.8em);
+}
+
+/* the board: three columns of rows that share the height */
+#gbody > [data-t='team'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.gboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-height: 100%;
+}
+.gboard section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 3px solid #2b7486;
+  border-radius: 20px;
+  background: #0b2530b0;
+}
+#guide .gboard h3 {
+  padding-left: 4px;
+  color: var(--acc);
+  font-size: 1.6em;
+}
+.gboard article {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: max(7.2em, 104px) minmax(0, 1fr);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #15495a;
+}
+.gboard .gpic > img {
+  width: 6.2em;
+  height: 6.2em;
+}
+.gboard .gpic .nut {
+  width: 4.5em;
+  height: 5em;
+}
+/* as wide as the picture of a place */
+.gboard .gtwo {
+  zoom: 0.6;
+}
+.gboard .gtext {
+  display: grid;
+  gap: 0.3em;
+  align-content: center;
+  padding: 0.45em 0.8em;
+  line-height: 1.22;
+}
+.gboard h4 {
+  margin: 0;
+  font:
+    900 1.35em/1.05 'Londrina Solid',
+    Impact,
+    sans-serif;
+}
+.gchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-top: 0.15em;
+}
+.gchips > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0.5em;
+  border-radius: 10px;
+  background: #0b2530;
+  color: var(--soft);
+  font-size: max(13px, 0.85em);
+  line-height: 1.1;
+}
+.gchips b {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  color: #ffd24a;
+  font:
+    900 1.55em/1.05 'Londrina Solid',
+    Impact,
+    sans-serif;
+  white-space: nowrap;
+}
+/* the font of the numbers has no such sign */
+.gchips b span i {
+  font:
+    700 0.85em/1 Figtree,
+    sans-serif;
+}
+.gchips b > :not(span) {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.gchips b > .gcoin {
+  border: 2px solid #b9791a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b8 0 18%, #ffd24a 45%, #f0ac2c);
+}
+.glose {
+  display: flex;
+  gap: 1em;
+}
+.glose > div {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2em;
+  align-items: end;
+  font-size: max(13px, 0.9em);
+}
+.glose img {
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.3em;
+  vertical-align: -0.3em;
+}
+.glose b {
+  color: #ffd24a;
+}
+.glose .gtrack i {
+  background: #ffd24a;
+}
+.glose .gtrack {
+  grid-column: 1 / -1;
+  height: 0.6em;
+}
+
+/* large windows: the whole album at once, and two small valleys side by side */
+@media (min-width: 1700px) and (min-height: 800px) {
+  .galbum {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 20px;
+  }
+  .galbum section:is(:first-child, :last-child) {
+    grid-column: 1 / -1;
+  }
+  .galbum section > div {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+}
+/* large windows: the fights need no more than half of the width. The other half shows the steps, the chosen pair and all pairs, one row for each weapon. */
+@media (min-width: 1300px) and (min-height: 760px) {
+  #gbody > [data-t='duo']:not([hidden]) {
+    --g: clamp(14px, min(0.72vw, 1.4vh), 26px);
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 12px 16px;
+    font-size: var(--g);
+  }
+  .gduo,
+  .gside {
+    display: contents;
+  }
+  .gstage {
+    grid-area: 1 / 1 / 4 / 2;
+  }
+  .gsteps,
+  .gnow,
+  .glist {
+    grid-column: 2;
+  }
+  .gsteps li {
+    gap: 9px;
+    padding: 8px 10px;
+    font-size: max(13px, 0.85em);
+    line-height: 1.2;
+  }
+  #guide .gsteps h3 {
+    font-size: 1.3em;
+  }
+  .gsteps span :is(b, i) {
+    font-size: 1.6em;
+  }
+  .gsteps img,
+  .gsteps img:has(+ b) {
+    width: 2.1em;
+    height: 2.1em;
+    margin-right: 4px;
+  }
+  /* left the name and the buttons, right the numbers */
+  .gnow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7em 1.3em;
+    align-items: center;
+    padding: 1em 1.2em;
+  }
+  .gnow > * {
+    grid-column: 1;
+  }
+  .gnow .gwho {
+    grid-area: 1 / 2;
+  }
+  .gnow .ggain {
+    grid-area: 2 / 2 / 5 / 3;
+  }
+  #guide .gname {
+    font-size: 2.5em !important;
+  }
+  .gdoes {
+    font-size: 1.2em;
+  }
+  .gnow :is(.gwho, .gseg button, .gbars, .gtiles > div) {
+    font-size: 1em;
+  }
+  .gnow .gwho img {
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .gnow .gtiles b {
+    font-size: 1.9em;
+  }
+  .glist {
+    display: grid;
+    grid-auto-rows: minmax(min-content, 1fr);
+    gap: 5px;
+    padding: 0 2px;
+  }
+  .glist section {
+    display: grid;
+    grid-template-columns: 12.5em minmax(0, 1fr);
+    align-items: center;
+  }
+  #guide .glist h3 {
+    margin: 0;
+    font-size: 1.3em !important;
+  }
+  .glist h3 img {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  .glist section > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 5px 8px;
+    height: 100%;
+  }
+  .gpair {
+    grid-template-columns: 2.1em minmax(0, 1fr) auto;
+    margin: 0;
+    min-height: 0;
+    padding: 0 12px 0 8px;
+    line-height: 1.12;
+  }
+  .gpair img {
+    width: 2.1em;
+    height: 2.1em;
+  }
+  .gpair small {
+    font-size: max(12px, 0.83em);
+  }
+  .gpair > b {
+    font-size: 1.45em;
+  }
+  .glist p {
+    align-self: center;
+    padding: 0 4px;
+    font-size: max(12px, 0.8em);
+  }
+}
+/* narrow laptops have no room for four steps in one row */
+@media (min-width: 1300px) and (max-width: 1699px) and (min-height: 760px) {
+  .gsteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .gsteps li {
+    padding: 4px 10px;
+  }
+  .glist section {
+    grid-template-columns: 10.5em minmax(0, 1fr);
+  }
+  .gpair small {
+    display: none;
+  }
+}
+/* phones: the page scrolls as a whole */
+@media (max-width: 760px), (max-height: 560px) {
+  #gbody > [data-t='duo']:not([hidden]) {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .gduo,
+  .gside {
+    display: block;
+  }
+  .gsteps {
+    margin-bottom: 10px;
+  }
+  .gsteps li {
+    gap: 8px;
+    padding: 8px;
+  }
+  .gstage {
+    height: min(100vw, 560px);
+    margin-bottom: 10px;
+  }
+  .gnow {
+    margin-bottom: 10px;
+    overflow: visible;
+  }
+}
+@media (max-width: 480px) {
+  .gsteps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+/* two columns: what you collect comes below teamwork */
+@media (max-width: 1300px) {
+  .gboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+  .gboard section:nth-child(2) {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+@media (max-width: 760px) {
+  .gboard {
+    display: block;
+  }
+  .gboard article {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+  .gboard section + section {
+    margin-top: 12px;
+  }
+}
+/* low windows, such as a phone on its side: the picture of the panel would leave no room for the numbers */
+@media (max-height: 560px) and (orientation: landscape) {
+  .gfoe {
+    display: block;
+  }
+  .gfoe .gpic {
+    display: none;
+  }
+}
+/* upright: the panel above the album */
+@media (max-width: 1020px) and (orientation: portrait) {
+  .gfoes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .gfoe {
+    order: -1;
+    grid-template-columns: minmax(90px, 30%) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .gfoe .gtext {
+    align-content: start;
+    min-height: 236px;
+    padding: 10px 12px;
+    gap: 6px;
+    font-size: 1em;
+  }
+}
+@media (max-width: 900px) {
+  #guide header {
+    gap: 10px;
+  }
+  #gtabs button {
+    font-size: 18px;
+  }
+}
+@media (max-width: 760px) {
+  #guide header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #gtabs {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .galbum section > div {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+  .galbum button span {
+    font-size: 1.1em;
+  }
+  #gtabs button {
+    flex: 1 1 auto;
+    padding: 0 4px;
+    font-size: 18px;
   }
 }

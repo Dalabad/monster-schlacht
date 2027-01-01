@@ -480,17 +480,23 @@ canvas {
   padding: 6px 14px;
   min-height: 40px;
 }
+#lbody {
+  overflow-y: auto;
+  min-height: 120px;
+}
+#lp,
 #ll {
   list-style: none;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
-  min-height: 120px;
   display: grid;
-  gap: 5px;
   align-content: start;
 }
-#ll li {
+#lp[hidden],
+#ll[hidden] {
+  display: none;
+}
+#lead li {
   display: grid;
   grid-template-columns: 30px 44px minmax(0, 1fr) auto 84px;
   gap: 10px;
@@ -500,17 +506,17 @@ canvas {
   background: #0b253099;
   text-align: left;
 }
-#ll .mine {
+#lead .mine {
   outline: 2px solid #ffd24a;
   outline-offset: -2px;
 }
-#ll img {
+#lead img {
   width: 44px;
   height: 44px;
   border-radius: 10px;
   background: var(--card);
 }
-#ll .rk {
+#lead .rk {
   text-align: center;
   font:
     900 22px 'Londrina Solid',
@@ -518,10 +524,7 @@ canvas {
     sans-serif;
   color: var(--soft);
 }
-#ll li:nth-child(1) .rk {
-  color: #ffd24a;
-}
-#ll small {
+#lead small {
   color: var(--soft);
   font-size: 13px;
   font-weight: 400;
@@ -557,7 +560,7 @@ canvas {
   background: #ffd24a;
   color: #3a2408;
 }
-#ll .pt {
+#lead .pt {
   text-align: right;
   font:
     900 24px 'Londrina Solid',
@@ -565,7 +568,7 @@ canvas {
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
-#ll .none {
+#lead .none {
   display: block;
   padding: 18px;
   text-align: center;

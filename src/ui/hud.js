@@ -18,6 +18,7 @@ import { DOES, mateDoes } from './mateCard.js';
 import { drawNeeds } from './mateNeeds.js';
 import { msgT, setMsgT } from './message.js';
 import { drawMap, largePic, mapN, mapPic, setMapN } from './minimap.js';
+import { drawCounts } from './placeCounts.js';
 import { drawStash } from './stash.js';
 import { unlockNote } from './unlockNote.js';
 
@@ -145,6 +146,7 @@ export function hud(dt) {
   drawNeeds();
   drawStash();
   drawBelt();
+  drawCounts();
   $('xp').firstChild.style.width = clamp(G.xp / need(), 0, 1) * 100 + '%';
   $('time').textContent = G.t < G.bossAt ? clockText(G.bossAt - G.t) : 'Boss';
   $('time').hidden = !!G.boss;

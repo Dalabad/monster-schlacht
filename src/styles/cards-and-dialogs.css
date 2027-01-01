@@ -718,21 +718,21 @@ body:has(#cards:not([hidden])) #msg {
   #lt {
     display: none;
   }
-  #ll li {
+  #lead li {
     grid-template-columns: 22px 40px minmax(0, 1fr) 66px;
     gap: 8px;
   }
-  #ll .tg {
+  #lead .tg {
     grid-column: 3/5;
     grid-row: 2;
     justify-content: flex-start;
     margin-top: -6px;
   }
-  #ll img {
+  #lead img {
     width: 40px;
     height: 40px;
   }
-  #ll .pt {
+  #lead .pt {
     font-size: 21px;
   }
   .gx {

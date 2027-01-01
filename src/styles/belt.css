@@ -379,6 +379,72 @@
 #btns {
   top: calc(52px + var(--mini));
 }
+/* nests, chests and so on below the map, a setting. ui/placeCounts.js chooses the small form where the names have no room */
+#counts {
+  flex: 0 0 100%;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 7px 11px;
+  list-style: none;
+  border-radius: 12px;
+  background: #0b2530d9;
+  font-size: 14px;
+  font-weight: 600;
+}
+#counts li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+#counts img {
+  width: 20px;
+  height: 20px;
+}
+#counts b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#counts .full {
+  opacity: 0.6;
+}
+/* signs and numbers alone stand beside the buttons, so they hardly need more height than the buttons */
+#counts.small {
+  flex: none;
+  padding: 7px 9px;
+}
+#counts.small span {
+  display: none;
+}
+@media (min-width: 621px) and (min-height: 481px) {
+  #btns:has(#counts:not([hidden])) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: max(var(--mini), 244px);
+    pointer-events: none; /* the camera can be turned on the list */
+  }
+  #btns:has(#counts.small:not([hidden])) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: start;
+    width: auto;
+  }
+  #counts.small {
+    grid-row: 1 / span 3;
+  }
+  #btns button {
+    pointer-events: auto;
+  }
+}
+/* phones have no room for it */
+@media (max-width: 620px), (max-height: 480px) {
+  #counts,
+  .countb.countb {
+    display: none;
+  }
+}
 /* narrow windows: two rows of weapons, more rows of stats */
 @media (max-width: 1240px) {
   :root:not(.touch) body:not(.touch) #weapons {

@@ -2,7 +2,7 @@ import { touch } from '../core/dom.js';
 import { icon, portrait } from '../render/icons.js';
 import { placePics } from '../render/placePics.js';
 
-/* the tabs of the guide that consist of cards, see config/guide.js */
+/* the tab with teamwork and the valley: a board of short entries, see config/guide.js */
 const two = (a, b, middle = '', cls = '') =>
   `<span class="gtwo ${cls}"><img src="${portrait(a)}" alt="">${middle}<img src="${portrait(b)}" alt=""></span>`;
 
@@ -28,31 +28,29 @@ const key = (text) =>
     .replace('{Press}', touch ? 'Tap the button that appears' : 'Press <kbd>E</kbd>');
 
 export const tiles = (list) =>
-  list?.length
-    ? `<div class="gtiles">${list.map(([n, text, name]) => `<div><b>${sign(name)}<span>${n}</span></b>${text}</div>`).join('')}</div>`
-    : '';
+  `<div class="gtiles">${list.map(([n, text, name]) => `<div><b>${sign(name)}<span>${n}</span></b>${text}</div>`).join('')}</div>`;
 
-const formula = ({ formula: parts, formulaTitle }) =>
-  parts
-    ? `<div class="gformula"><small>${formulaTitle}</small><div>${parts.map((p) => (Array.isArray(p) ? `<span><b>${sign(p[2])}${p[0]}</b>${p[1]}</span>` : `<i>${p}</i>`)).join('')}</div></div>`
-    : '';
+/* the same numbers in one line each */
+const chips = (list) =>
+  `<div class="gchips">${list.map(([n, text, name]) => `<span><b>${sign(name)}<span>${String(n).replace('×', '<i>×</i>')}</span></b>${text}</span>`).join('')}</div>`;
 
-const bars = ({ bars, barTitle }) =>
-  bars
-    ? `<div class="gbars"><small>${barTitle}</small>${bars
+const bars = (list) =>
+  list
+    ? `<div class="glose">${list
         .map(
           ([text, share, name]) =>
-            `<span>${sign(name)}${text}</span><span class="gtrack"><i style="width:${share * 100}%"></i></span><b>${share === 1 ? 'All' : Math.round(share * 100) + '%'}</b>`,
+            `<div><span>${sign(name)}${text}</span><b>${share === 1 ? 'all' : Math.round(share * 100) + '%'}</b><span class="gtrack"><i style="width:${share * 100}%"></i></span></div>`,
         )
         .join('')}</div>`
     : '';
 
-export function cards(list) {
+const row = (c) =>
+  `<article><div class="gpic">${PICS[c.pic]?.() ?? `<img src="${icon['place-' + c.pic] || icon[c.pic]}" alt="">`}</div><div class="gtext"><h4>${c.title}</h4><p>${key(c.text)}</p>${chips(c.tiles)}${bars(c.bars)}</div></article>`;
+
+/* sections: [title, entries of config/guide.js] */
+export function openBoard(box, sections) {
   placePics();
-  return `<div class="gcards">${list
-    .map(
-      (c) =>
-        `<article class="gcard${c.small ? ' small' : ''}"><div class="gpic">${PICS[c.pic]?.() ?? `<img src="${icon['place-' + c.pic] || icon[c.pic]}" alt="">`}</div><div class="gtext"><h3>${c.title}</h3><p>${key(c.text)}</p>${formula(c)}${tiles(c.tiles)}${bars(c)}</div></article>`,
-    )
+  box.innerHTML = `<div class="gboard">${sections
+    .map(([title, list]) => `<section><h3>${title}</h3>${list.map(row).join('')}</section>`)
     .join('')}</div>`;
 }

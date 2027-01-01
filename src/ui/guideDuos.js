@@ -72,9 +72,9 @@ function list() {
     [...new Set(DUOS.map((D) => D.a))]
       .map(
         (a) =>
-          `<h3>${WEAPONS[a].name}</h3>${DUOS.filter((D) => D.a === a)
+          `<section><h3>${img(a)}${WEAPONS[a].name}</h3><div>${DUOS.filter((D) => D.a === a)
             .map(row)
-            .join('')}`,
+            .join('')}</div></section>`,
       )
       .join('') +
     `<p>The percentage is the extra damage of the whole weapon over two minutes against ${mode === 'one' ? 'one dummy' : 'six dummies'}, without upgrades.</p>`;
