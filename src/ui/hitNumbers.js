@@ -41,7 +41,7 @@ export function hitNumber(n, q) {
   fxc.lineWidth = crit ? 4.5 : 3.5;
   fxc.strokeStyle = '#0b2530';
   fxc.strokeText(text, 0, 0);
-  fxc.fillStyle = crit ? '#ffc928' : '#eaf6f8';
+  fxc.fillStyle = n.c || (crit ? '#ffc928' : '#eaf6f8');
   fxc.fillText(text, 0, 0);
   fxc.restore();
 }

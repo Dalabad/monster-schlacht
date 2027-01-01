@@ -4,21 +4,12 @@ import { ENEMIES } from '../config/enemies.js';
 import { $, touch } from './dom.js';
 import { PI } from './math.js';
 import { Fx } from '../effects/Fx.js';
+import { buildBonds } from '../effects/bond.js';
 import { raw } from '../render/colors.js';
 import { MAXF, foeFar, foeGeo, foeMaterial, foeMesh, partFar } from '../render/foeMesh.js';
-import {
-  beams,
-  dropGeos,
-  dropMesh,
-  gemEdge,
-  gemGlow,
-  gemMesh,
-  gemMeshes,
-  glowMesh,
-  setBeams,
-} from '../render/gemMesh.js';
+import { dropGeos, dropMesh, gemEdge, gemGlow, gemMesh, gemMeshes, glowMesh } from '../render/gemMesh.js';
 import { takeIcons } from '../render/icons.js';
-import { geo, mat, mesh } from '../render/pool.js';
+import { geo, mat } from '../render/pool.js';
 import { gfxLevel, look } from '../render/quality.js';
 import { envLight, lamps, ren, setRen, setSun, setWorld, sun, world } from '../render/scene.js';
 import { newSeed, plant } from '../world/activeMap.js';
@@ -107,10 +98,7 @@ export async function build(pause) {
     m.count = 0;
     world.add(m);
   }
-  setBeams(
-    Array.from({ length: 6 }, (_, i) => (i % 2 ? mesh('y', '#7dffe0', 0.4) : mesh('y', '#ffffff', 0.9))),
-  );
-  for (const m of beams) m.visible = false; /* two for each link between heroes */
+  buildBonds();
   buildArrow();
   await pause(0.3);
   plant(newSeed());
