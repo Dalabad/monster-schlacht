@@ -17,3 +17,9 @@ test('every card has a picture, a title and a text', () => {
   for (const c of [...TEAM_CARDS, ...VALLEY_CARDS])
     for (const k of ['pic', 'title', 'text']) expect(c[k]).toBeTruthy();
 });
+
+test('the strong monsters have names instead of "big"', () => {
+  const texts = JSON.stringify([...TEAM_CARDS, ...VALLEY_CARDS]);
+  expect(texts).toContain('Drowner or Antlerhorn');
+  expect(texts).not.toMatch(/big monster/i);
+});

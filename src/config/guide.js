@@ -1,5 +1,7 @@
+import { EASY } from './difficulty.js';
 import { DROPS } from './drops.js';
 import { COIN_NEAR, chestPrice, coinsFor } from './economy.js';
+import { ENEMIES } from './enemies.js';
 import { BELL_TIME, MAGNET, SHRINE_TIME } from './places.js';
 import { RUN_TIME } from './rules.js';
 import { BOND, CARRY, DUO_DOES, POWER, SHIELD, bondDamage } from './team.js';
@@ -7,7 +9,11 @@ import { BOND, CARRY, DUO_DOES, POWER, SHIELD, bondDamage } from './team.js';
 /* The texts of the guide. The numbers come from the rules themselves, so the guide stays right when the balance changes. */
 const pct = (part) => `${Math.round(part * 100)}%`;
 
-const BIG = coinsFor({ elite: true });
+/* the strong monsters with the orange health bar, by their names: the players know no other word for them */
+export const STRONG = ENEMIES.filter((e) => e.elite);
+
+const strong = (word) => STRONG.map((e) => e.name).join(` ${word} `),
+  purse = ENEMIES.filter((e) => e.xp && !e.elite).map(coinsFor);
 
 /* what a duo effect does with one hit. tiles: [number, text]. extra: more damage to the monster that is hit, others: damage to each one around it, both as a share of the hit */
 export const DUO_HELPS = {
@@ -49,7 +55,7 @@ function burnTotal() {
   return DUO_DOES.burn.d * (DUO_DOES.burn.time / DUO_DOES.burn.every);
 }
 
-/* a card: pic is a picture (see ui/guideCards.js), tiles are [number, text], formula is a list of such tiles and the signs between them, bars are [text, share from 0 to 1] */
+/* a card: pic is a picture (see ui/guideCards.js), tiles are [number, text, pictures of monsters], formula is a list of such tiles and the signs between them, bars are [text, share from 0 to 1] */
 export const TEAM_CARDS = [
   {
     pic: 'bond',
@@ -72,8 +78,8 @@ export const TEAM_CARDS = [
       [`${POWER.time} s`, 'for the friend to answer'],
     ],
     bars: [
-      ['Monsters', Math.min(1, POWER.hit.foe)],
-      ['Big monsters', POWER.hit.elite],
+      ['Other monsters', Math.min(1, POWER.hit.foe)],
+      [strong('and'), POWER.hit.elite],
       ['Nests', POWER.hit.core],
       ['Boss', POWER.hit.boss],
     ],
@@ -102,10 +108,14 @@ export const TEAM_CARDS = [
   {
     pic: 'share',
     title: 'XP and coins',
-    text: 'XP fills one shared bar, and then everybody picks a card of their own. Coins are your own: every player close to a beaten monster gets the full amount.',
+    text: `XP fills one shared bar, and then everybody picks a card of their own. When a monster falls, every player within ${COIN_NEAR} m gets all its coins. On Easy it is ${EASY.gain === 2 ? 'twice' : EASY.gain + ' times'} as much.`,
     tiles: [
       ['1 bar', 'of XP for all of you'],
-      [`${BIG} coins`, `for every player within ${COIN_NEAR} m of a beaten big monster`],
+      [
+        `${Math.min(...purse)} to ${Math.max(...purse)} coins`,
+        'from all other monsters, but some carry none',
+      ],
+      [`${coinsFor(STRONG[0])} coins`, `from a ${strong('or')}`, STRONG.map((e) => e.id)],
     ],
   },
 ];

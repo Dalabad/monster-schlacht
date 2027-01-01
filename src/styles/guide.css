@@ -116,6 +116,21 @@ body.stage > :not(canvas) {
     Impact,
     sans-serif;
 }
+/* a tile with pictures of monsters */
+.gtiles .foes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.foes span {
+  flex: 1;
+}
+.foes img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  filter: var(--lift);
+}
 .gtrack {
   display: flex;
   height: 14px;
