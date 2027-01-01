@@ -148,6 +148,9 @@ export const DUO_RANGE = 15,
 /* the duos that weapon a sets off, with the heroes who are close enough */
 export const duosWith = (a, close) => DUOS.filter((D) => D.a === a && close.some((q) => q.w[D.b]));
 
+// The bond between two heroes who are close: it hurts each monster that touches it, `every` so many seconds. grow: more damage per level, reach: how close to the line, min: heroes closer than this have no bond between them
+export const BOND = { near: 15, min: 1.5, every: 0.2, dmg: 3.5, grow: 0.5, reach: 0.35 };
+
 // Team attack: kills near each other fill a shared bar, then both heroes press the key within `time` seconds
 export const POWER = {
   near: 15,

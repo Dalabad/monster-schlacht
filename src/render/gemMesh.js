@@ -67,8 +67,7 @@ export const gemCol = GEMS.map((q) => new THREE.Color(q[1]));
 
 export let gemMesh,
   dropMesh = [],
-  glowMesh = [],
-  beams = [];
+  glowMesh = [];
 
 export function dropGeos() {
   const flatShape = (pts, c) => {
@@ -116,8 +115,4 @@ export function dropGeos() {
       q.closePath();
     }, DROPS[3].c),
   ];
-}
-
-export function setBeams(value) {
-  return (beams = value);
 }
