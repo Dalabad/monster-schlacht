@@ -138,8 +138,8 @@ function hold(dt = 0) {
   for (const f of G.foes) {
     f.wait = 1; // never hurts a hero
     if (mode === 'attack') continue;
-    /* mines need targets that come to them */
-    const sway = duo.a === 'mine' ? 0.9 * (1 + Math.cos(clock * 2.3)) : 0;
+    /* mines need targets that come to them: near enough to set the mine off, see mine() in weapons/weaponTypes.js */
+    const sway = duo.a === 'mine' ? 0.9 * Math.cos(clock * 2.3) : 0;
     f.x = at[f.side][0] + f.home[0] + sway;
     f.z = at[f.side][1] + f.home[1];
     f.y = map.ground(f.x, f.z) ?? f.y;
