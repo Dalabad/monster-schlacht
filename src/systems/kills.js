@@ -16,6 +16,7 @@ import { addToBook, unlocks } from './monsterBook.js';
 import { gain } from './spawner.js';
 import { tally } from './tally.js';
 import { charge } from './teamAttack.js';
+import { payBack } from './thief.js';
 import { bossDown } from './valley.js';
 import { map } from '../world/activeMap.js';
 
@@ -38,6 +39,7 @@ export function kill(f, by) {
   if (f.dead) return;
   f.dead = 1;
   if (G.mode !== 'guest') teach(f, by);
+  if (f.loot) payBack(f);
   if (f.d.core) {
     if (G.mode === 'guest') return;
     blowNest(f);

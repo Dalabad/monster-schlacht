@@ -72,10 +72,8 @@ function lay(id, x, z, r, l, kind, more) {
   const y = map.ground(x, z);
   if (y === null) return;
   const q = { id, x, y, z, r, l, L: l, kind, ...more };
-  q.marks = [
-    mark('disc', POOLS[kind].c, 0.34, r, l, x, y + 0.11, z),
-    mark('ring', POOLS[kind].c2, 0.75, r, l, x, y + 0.13, z),
-  ];
+  q.marks = [mark('disc', POOLS[kind].c, 0.34, r, l, x, y + 0.11, z)];
+  if (POOLS[kind].c2) q.marks.push(mark('ring', POOLS[kind].c2, 0.75, r, l, x, y + 0.13, z));
   (G.pools ||= []).push(q);
   if (G.pools.length > POOL_MOST) lift(G.pools.shift());
 }
@@ -93,16 +91,15 @@ function poolStep(q, dt) {
   q.l -= dt;
   const r = q.r * Math.max(0.05, Math.min(1, (q.L - q.l) / SWELL, q.l / SWELL));
   for (const e of q.marks) e.r = r;
+  const fire = POOLS[q.kind].fire;
   Fx.many(dt * 5 * q.r, () => {
     const a = Math.random() * 6.28,
       d = Math.sqrt(Math.random()) * r;
     Fx.puff(q.x + Math.cos(a) * d, q.y + 0.25, q.z + Math.sin(a) * d, {
       v: [Fx.any(0.3), 0.5 + Math.random() * 0.6, Fx.any(0.3)],
-      s: 0.7,
-      e: 1.5,
-      l: 1,
-      c: POOLS[q.kind].c,
-      a: 0.4,
+      ...(fire
+        ? { s: 0.6, e: 0.1, l: 0.6, c: '#ffc060', c2: '#ff4a1e', a: 0.9, k: 1, add: 1 }
+        : { s: 0.7, e: 1.5, l: 1, c: POOLS[q.kind].c, a: 0.4 }),
     });
   });
   if (G.mode !== 'guest' && r > q.r * 0.9)

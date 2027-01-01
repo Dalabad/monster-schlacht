@@ -1,4 +1,5 @@
 import { FIRST, GLOOMCAP } from './enemiesFirst.js';
+import { KINGTUSK, SECOND } from './enemiesSecond.js';
 import { INK, around, eyes, feet, teeth, two } from './modelParts.js';
 
 export { GLOW, INK, around, two } from './modelParts.js';
@@ -1020,6 +1021,8 @@ export const ENEMIES = [
   },
   ...FIRST,
   GLOOMCAP,
+  ...SECOND,
+  KINGTUSK,
 ];
 
 // The boss: roots burst out of the ground where a hero is about to be, and it leaps at heroes who keep their distance. Below half health it is faster.

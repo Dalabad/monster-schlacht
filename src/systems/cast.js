@@ -3,7 +3,7 @@ import { ENEMIES, isNew } from '../config/enemies.js';
 /* Which monsters appear in a run. Each run has only some of them, so the guide fills up over several games.
    Everything follows from the number of the run, so all players of a game get the same answer. */
 const ALWAYS = 'stump', // the first minute needs a weak one
-  KEEP = { usual: 4, strong: 2, later: 2 }; // how many of the others in the first valley, of its strong ones, and of the new ones in each later valley
+  KEEP = { usual: 4, strong: 2, later: 0.6 }; // how many of the others in the first valley, of its strong ones, and which part of the new ones in each later valley
 
 /* random numbers that only depend on the seed, the same on every device */
 const dice = (seed) => () => {
@@ -20,7 +20,10 @@ const GROUPS = () => {
   return [
     [first.filter((e) => !e.elite), KEEP.usual],
     [first.filter((e) => e.elite), KEEP.strong],
-    ...valleys.map((v) => [all.filter((e) => isNew(e) === v), KEEP.later]),
+    ...valleys.map((v) => {
+      const fresh = all.filter((e) => isNew(e) === v);
+      return [fresh, Math.round(fresh.length * KEEP.later)];
+    }),
   ];
 };
 
