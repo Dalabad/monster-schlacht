@@ -20,7 +20,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL 3.0"></a>
 </p>
 
-![Fenn the fox and Bruna the bear fight a pack of monsters beside their nest](docs/images/coop.jpg)
+![Fenn the fox and Bruna the bear, joined by a bond of light, fight a pack of monsters beside their nest](docs/images/coop.jpg)
 
 No download and no account. Your weapons attack on their own, and you decide where to run, when to jump and which upgrades to take.
 
@@ -40,7 +40,7 @@ Monster Schlacht is heavily based on [Megabonk](https://store.steampowered.com/a
 
 | | |
 | --- | --- |
-| ![Heroes fight a crowd of monsters](docs/images/fight.jpg) | ![Choosing one of three upgrade cards](docs/images/cards.jpg) |
+| ![Heroes fight a crowd of monsters](docs/images/fight.jpg) | ![Choosing an upgrade card, with cards for both players](docs/images/cards.jpg) |
 | **Fight** your way from nest to nest | **Choose** one upgrade at every level |
 | ![Main menu with twelve heroes](docs/images/menu.jpg) | ![Results of four players after a win](docs/images/end.jpg) |
 | **Pick** one of twelve heroes | **Compare** your results after the run |
