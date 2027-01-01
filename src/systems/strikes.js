@@ -70,7 +70,7 @@ function lightning(x, y, z) {
   snd('zap', x, z);
 }
 
-/* something will hit this circle in t seconds. more: leap (the boss lands there), boss (hits like a boss), by (the monster), kind (see burst), pool (the cloud that it leaves) */
+/* something will hit this circle in t seconds. more: leap (the boss lands there), boss (hits like a boss), by (the monster), kind (see burst), over (a jump avoids it), pool (the cloud that it leaves) */
 export function strike(x, z, r, t, a, more = {}) {
   if (map.ground(x, z) === null) return;
   const s = { id: (G.strikeN = (G.strikeN || 0) + 1), x, z, r, t, a, ...more };
@@ -176,7 +176,7 @@ export function strikes(dt) {
     if (s.pool) pool(s.x, s.z, s.pool.r, s.pool.time, GLOOM.a, 'boss cloud', 1);
     if (s.a && s.kind !== WAVE && G.mode !== 'guest')
       for (const p of G.players)
-        if (up(p) && Math.hypot(p.x - s.x, p.z - s.z) < s.r + 0.2)
+        if (up(p) && !(s.over && p.air > 0.08) && Math.hypot(p.x - s.x, p.z - s.z) < s.r + 0.2)
           harm(p, s.a, s.boss, s.by || (s.leap ? 'boss leap' : 'boss strike'));
   }
   G.strikes = G.strikes.filter((s) => !s.end);

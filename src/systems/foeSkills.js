@@ -67,7 +67,7 @@ const SKILLS = {
     f.to = [f.x + (x - f.x) * k, f.z + (z - f.z) * k];
     if (map.ground(...f.to) === null) return null;
     f.air = HOP.time;
-    strike(...f.to, HOP.r, HOP.time, f.d.a, { by: f.d.id, kind: 1 });
+    strike(...f.to, HOP.r, HOP.time, f.d.a, { by: f.d.id, kind: 1, over: 1 });
     return [0, 0, 0];
   },
   roots(f, p, l, dt, dx, dz) {

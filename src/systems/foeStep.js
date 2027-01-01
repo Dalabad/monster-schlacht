@@ -180,6 +180,7 @@ export function moveFoes(dt) {
         !f.wait &&
         !f.under &&
         !(f.air > 0) &&
+        /* whoever jumps over its landing is not hurt by its touch either */ !(f.d.hop && p.air > 0.08) &&
         l < f.d.r * (1 + ROLL.size * (f.grow || 0)) + 0.75 &&
         Math.abs(p.y - f.y) < 1.5 + f.sc * 0.3
       ) {

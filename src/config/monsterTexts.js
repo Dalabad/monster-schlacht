@@ -11,7 +11,7 @@ export const MONSTER_TEXTS = {
   spit: 'Stops 10 m away and spits seeds at you. Sidestep them, then run at it.',
   mole: 'Digs towards you and cannot be hit below ground. Keep moving and hit it when it comes up.',
   spore: 'Leaves a poison cloud for 3 s when it falls. Beat it from afar or step away.',
-  hop: 'Jumps far. The red circle shows where it lands: leave it.',
+  hop: 'Jumps far. The red circle shows where it lands: leave it or jump over it.',
   moss: 'Strong and often guards a nest. Monsters within 8 m of it take only half damage. Beat it first.',
   root: 'Strong and often guards a nest. It calls roots from red circles below you. Keep moving.',
   boar: 'Stops for a moment, then charges in a straight line. Step aside.',
