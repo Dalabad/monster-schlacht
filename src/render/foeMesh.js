@@ -4,6 +4,7 @@ import { touch } from '../core/dom.js';
 import { PI, V, clamp } from '../core/math.js';
 import { tone } from './colors.js';
 import { ENV } from './materials.js';
+import { dotted } from './seeThrough.js';
 import { col } from '../world/palette.js';
 
 export const foeMesh = [],
@@ -64,7 +65,7 @@ export function foeGeo(m, parts = partGeo) {
   return g;
 }
 
-/* monsters: glowing eyes, a soft light edge, swinging limbs and a white flash when hit. inst.x: step phase, inst.y: flash */
+/* monsters: glowing eyes, a soft light edge, swinging limbs and a white flash when hit. inst.x: step phase, inst.y: flash, inst.z: see-through */
 export function foeMaterial() {
   const m = touch
     ? new THREE.MeshLambertMaterial({ vertexColors: true })
@@ -77,11 +78,11 @@ export function foeMaterial() {
       });
   m.onBeforeCompile = (s) => {
     s.vertexShader =
-      'attribute float glow;attribute vec2 limb,inst;varying vec3 vFoe;\n' +
+      'attribute float glow;attribute vec2 limb;attribute vec3 inst;varying vec3 vFoe;varying float vSee;\n' +
       s.vertexShader
         .replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\nif(limb.x!=0.){float a=sin(inst.x)*limb.x*.75,c=cos(a),n=sin(a),h=transformed.y-limb.y;transformed.y=limb.y+h*c-transformed.z*n;transformed.z=h*n+transformed.z*c;}',
+          '#include <begin_vertex>\nvSee=inst.z;if(limb.x!=0.){float a=sin(inst.x)*limb.x*.75,c=cos(a),n=sin(a),h=transformed.y-limb.y;transformed.y=limb.y+h*c-transformed.z*n;transformed.z=h*n+transformed.z*c;}',
         )
         .replace(
           '#include <project_vertex>',
@@ -89,7 +90,7 @@ export function foeMaterial() {
         );
     s.fragmentShader =
       'varying vec3 vFoe;\n' +
-      s.fragmentShader.replace(
+      dotted(s.fragmentShader).replace(
         '#include <emissivemap_fragment>',
         '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vFoe.x*.4+vec3(.55,.8,.85)*vFoe.z*.14+vec3(1.,.92,.8)*vFoe.y*.75;',
       );
