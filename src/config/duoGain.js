@@ -16,7 +16,7 @@ export const DUO_GAIN = {
   'whip-storm': [0, 80],
   'quill-spore': [105, 30],
   'twig-bow': [75, 165],
-  'mine-storm': [0, 70],
+  'mine-storm': [0, 60],
   'axe-bow': [70, 275],
   'rock-axe': [55, 35],
   'spore-bubble': [70, 35],
