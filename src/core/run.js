@@ -42,6 +42,7 @@ import { setPainDirs } from '../ui/damageFeedback.js';
 import { setDeck, setTeamSeen } from '../ui/deck.js';
 import { endScreen } from '../ui/endScreen.js';
 import { gear } from '../ui/belt.js';
+import { hideGuide } from '../ui/guide.js';
 import { drawBars, setHitT } from '../ui/hud.js';
 import { roomPanel } from '../ui/lobby.js';
 import { setMateWas } from '../ui/mateCard.js';
@@ -169,6 +170,7 @@ export function begin(mode, team, run, tough = hard, soft = easy, seat = 0) {
   stage.visible = false;
   $('menu').hidden = true;
   for (const i of ['opts', 'items', 'myst', 'lead']) $(i).hidden = true;
+  hideGuide();
   showAddress();
   $('hud').hidden = false;
   $('jump').hidden = $('look').hidden = $('stick').hidden = !touch;

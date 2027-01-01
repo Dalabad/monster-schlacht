@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { snd } from '../audio/playback.js';
 import { heroOf } from '../config/heroLooks.js';
+import { PLACE_LOOK } from '../config/places.js';
 import { CARRY } from '../config/team.js';
 import { calm } from '../core/dom.js';
 import { R, clamp } from '../core/math.js';
@@ -106,17 +107,7 @@ export function nutStep(dt) {
   }
   const q = G.nut;
   if (!nutMesh) {
-    nutMesh = new THREE.Mesh(
-      foeGeo([
-        ['s', '#f0b429', 0, 0.62, 0, 0.6, 0.72, 0.6],
-        ['c', '#ffd24a', 0, 0.05, 0, 0.22, 0.34, 0.22, Math.PI],
-        ['s', '#8a5a2c', 0, 1.08, 0, 0.68, 0.3, 0.68],
-        ['s', '#6e4522', 0, 1.24, 0, 0.48, 0.2, 0.48],
-        ['y', '#5c3820', 0.04, 1.5, 0, 0.07, 0.3, 0.07, 0, 0, -0.2],
-        ['s', '#fff0b8', -0.26, 0.82, 0.42, 0.12, 0.2, 0.08],
-      ]),
-      placeMat,
-    );
+    nutMesh = new THREE.Mesh(foeGeo(PLACE_LOOK.nut), placeMat);
     nutMesh.castShadow = true;
     world.add(nutMesh);
     nutBeam = new THREE.Mesh(

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { lobbyRoute, readRoute } from '../src/core/route.js';
 
 test('every address leads to its screen', () => {
-  for (const page of ['unlocks', 'settings', 'stats', 'leaderboard'])
+  for (const page of ['guide', 'unlocks', 'settings', 'stats', 'leaderboard'])
     expect(readRoute('#/' + page)).toEqual({ at: 'page', page, level: 'all' });
   expect(readRoute('#/leaderboard/hard').level).toBe('hard');
   expect(readRoute('#/play/solo')).toEqual({ at: 'play', mode: 'solo' });

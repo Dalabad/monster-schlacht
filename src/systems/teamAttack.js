@@ -117,7 +117,7 @@ export function powerStep(dt) {
       if (!f.dead && Math.hypot(f.x - x, f.z - z) < POWER.r + f.d.r)
         hurt(
           f,
-          f.d.boss ? f.max * 0.05 : f.d.core ? f.max * 0.35 : f.d.elite ? f.max * 0.6 : f.max * 1.2,
+          f.max * POWER.hit[f.d.boss ? 'boss' : f.d.core ? 'core' : f.d.elite ? 'elite' : 'foe'],
           null,
           0,
           Math.hypot(a.x - f.x, a.z - f.z) < Math.hypot(b.x - f.x, b.z - f.z) ? a : b,

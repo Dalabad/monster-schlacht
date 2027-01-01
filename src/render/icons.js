@@ -17,7 +17,7 @@ import { upgradeModels } from './upgradeModels.js';
 export const icon = {};
 
 /* size: width and height of the pictures. They are drawn twice as large, for smooth edges. */
-function studio(size = 128) {
+export function studio(size = 128) {
   const N = size * 2,
     rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType }) /* amounts of light */,
     out = new THREE.WebGLRenderTarget(N, N) /* screen colours */,

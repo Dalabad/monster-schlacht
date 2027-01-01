@@ -12,6 +12,7 @@ import { cam, ren, sun, world } from '../render/scene.js';
 import { vh, vw } from '../render/viewport.js';
 import { logFrame, logPace } from '../systems/gameLog.js';
 import { dt0, setDt0 } from '../ui/deck.js';
+import { guideOpen } from '../ui/guide.js';
 import { hud } from '../ui/hud.js';
 import { menuMate, stage } from '../ui/menu.js';
 import { names } from '../ui/names.js';
@@ -140,9 +141,11 @@ export function loop(t) {
     if (raw < 1) logFrame(raw);
     setNow(now + dt);
     if (G) step(dt);
-    render(dt);
+    /* the guide hides the game and needs the graphics chip for its own pictures */
+    if (guideOpen()) frames = slowT = 0;
+    else render(dt);
     soundScene();
-    if (raw < 0.5) {
+    if (raw < 0.5 && !guideOpen()) {
       slowT += raw;
       frames++;
       /* once per second, not after a number of frames: a slow device has to be helped soon */

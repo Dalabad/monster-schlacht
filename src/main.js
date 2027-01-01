@@ -22,6 +22,7 @@ import { exposeTestHooks } from './testHooks.js';
 import { openAddress } from './ui/address.js';
 import { initBelt } from './ui/belt.js';
 import { initDeck } from './ui/deck.js';
+import { initGuide } from './ui/guide.js';
 import { initItems } from './ui/items.js';
 import { initWeaponSlots } from './ui/weaponSlots.js';
 import { drawLead, initLeaderboard } from './ui/leaderboard.js';
@@ -50,6 +51,7 @@ const parts = [
   initLeaderboard,
   initGameLog,
   initItems,
+  initGuide,
   initWeaponSlots,
   initMenu,
   initLobby,
@@ -107,7 +109,12 @@ function start(before) {
   setTimeout(openGame, 30); // the browser first shows the text on the loading screen
 }
 
-for (const init of parts) init();
-exposeTestHooks();
-if (window.claude?.hot?.ready) window.claude.hot.ready(start);
-else start(window.claude?.hot?.data ?? {});
+/* the guide opens this page a second time in a frame, for its live pictures. Then there is no menu, no run and no connection. */
+if (location.search === '?stage' && window.frameElement)
+  import('./guide/duoStage.js').then((guide) => guide.openStage());
+else {
+  for (const init of parts) init();
+  exposeTestHooks();
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+  else start(window.claude?.hot?.data ?? {});
+}

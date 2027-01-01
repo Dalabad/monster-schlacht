@@ -1,0 +1,53 @@
+import * as THREE from 'three';
+import { DROPS } from '../config/drops.js';
+import { dropGeos } from './gemMesh.js';
+import { icon, studio } from './icons.js';
+import { goldMat, placeGeo, placeMat } from '../world/places.js';
+
+/* Pictures of the places and drops for the guide, taken when they are first needed. The models are the ones of the valley. */
+const SIZE = 256;
+
+/* name: [model, parts that shine, rotation around x and y, further parts as [model, x, y, z, rotation around x, gold]] */
+const VIEWS = {
+  nest: ['nest0', 'nestGlow0', 0.45, 0.3],
+  chest: ['chest', '', 0.35, -0.5, [['chestLid', 0, 0.74, -0.43, 0]]],
+  royal: [
+    'chest',
+    '',
+    0.35,
+    0.5,
+    [
+      ['chestLid', 0, 0.74, -0.43, -1.5],
+      ['chestGold', 0, 0, 0, 0, 1],
+    ],
+  ],
+  shrine: ['shrine', 'shrineGlow', 0.2, 0.3],
+  magnet: ['magnet', 'magnetGlow', 0.2, -0.5, [['magnetBag', -1.02, 0.25, 0.1, 0]]],
+  shop: ['shop', '', 0.15, 0.35],
+  bell: ['bell', '', 0.15, 0.5, [['bellGold', 0, 3.05, 0, 0, 1]]],
+  nut: ['nut', '', 0.15, 0.3],
+};
+
+export function placePics() {
+  if (icon['place-nest']) return;
+  const { shot, done } = studio(SIZE),
+    shine = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  for (const [name, [main, glow, rx, ry, more = []]] of Object.entries(VIEWS)) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(placeGeo[main], placeMat));
+    if (glow) g.add(new THREE.Mesh(placeGeo[glow], shine));
+    for (const [part, x, y, z, turn, gold] of more) {
+      const m = new THREE.Mesh(placeGeo[part], gold ? goldMat : placeMat);
+      m.position.set(x, y, z);
+      m.rotation.x = turn;
+      g.add(m);
+    }
+    shot('place-' + name, g, null, rx, ry, 0);
+  }
+  dropGeos().forEach((g, i) => {
+    shot('drop-' + DROPS[i].id, g, placeMat, 0.1, 0.35, 0);
+    g.dispose();
+  });
+  shine.dispose();
+  done();
+}

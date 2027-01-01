@@ -34,6 +34,7 @@ Monster Schlacht is heavily based on [Megabonk](https://store.steampowered.com/a
 - **23 duo effects** that appear when two heroes with matching weapons stay close to each other
 - **13 kinds of monsters and 2 bosses** on a hilly forest island with nests, chests, shrines and traders
 - **Real teamwork**: revive each other, share XP, start team attacks and carry giant acorns
+- **A guide in the game** that shows every duo effect live beside the normal weapon, and explains teamwork and the valley
 - **Progress that stays**: golden acorns unlock weapon slots and let you switch off cards you do not want
 - **Three difficulties** and a leaderboard
 - **Keyboard and mouse or touch**, with graphics levels for slower devices
