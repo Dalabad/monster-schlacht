@@ -22,12 +22,13 @@ import {
 import { G, me, now, setG, setMe } from './state.js';
 import { setCoast, setRan } from './step.js';
 import { Fx } from '../effects/Fx.js';
+import { clearBonds } from '../effects/bond.js';
 import { dropPlayer, player } from '../entities/player.js';
 import { Board } from '../net/Board.js';
 import { Net } from '../net/Net.js';
 import { meetServer } from '../net/account.js';
 import { foeFar, foeMesh } from '../render/foeMesh.js';
-import { beams, dropMesh, gemEdge, gemGlow, gemMesh, glowMesh } from '../render/gemMesh.js';
+import { dropMesh, gemEdge, gemGlow, gemMesh, glowMesh } from '../render/gemMesh.js';
 import { free } from '../render/pool.js';
 import { fit, fxc, vh, vw } from '../render/viewport.js';
 import { sendLog } from '../systems/gameLog.js';
@@ -191,7 +192,7 @@ function endRun() {
   }
   G.players.forEach(dropPlayer);
   for (const l of [G.shots, G.bits, G.fx]) l.forEach((e) => free(e.m));
-  for (const m of beams) m.visible = false;
+  clearBonds();
   Fx.clear();
   [...foeMesh, ...foeFar].forEach((m) => m && (m.count = 0));
   for (const m of [gemMesh, gemEdge, gemGlow, ...dropMesh, ...glowMesh]) m.count = 0;

@@ -1,19 +1,17 @@
 import { snd } from '../audio/playback.js';
-import { R, V, clamp } from '../core/math.js';
-import { G, me, now } from '../core/state.js';
+import { R, clamp } from '../core/math.js';
+import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
 import { maxHp, up } from '../entities/player.js';
 import { reviving } from '../entities/playerView.js';
-import { beams } from '../render/gemMesh.js';
-import { area, hurt } from './damage.js';
+import { bondStep } from './bond.js';
+import { area } from './damage.js';
 import { logged } from './gameLog.js';
 import { heal } from './health.js';
 import { grant } from './leveling.js';
-import { setSrc } from './tally.js';
 import { nearTo } from './team.js';
 import { say } from '../ui/message.js';
-import { span } from '../weapons/aiming.js';
 import { map } from '../world/activeMap.js';
 import { CHEST_TIME } from '../world/openChest.js';
 
@@ -28,56 +26,8 @@ export const plateOf = (c, p) =>
         : 0;
 
 export function coop(dt) {
-  const host = G.mode !== 'guest',
-    pairs = [];
-  for (const a of G.players) {
-    const b = nearTo(a, 15).sort(
-      (p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z),
-    )[0];
-    if (b && !pairs.some(([p, q]) => (p === a && q === b) || (p === b && q === a))) pairs.push([a, b]);
-  }
-  G.tether -= dt;
-  const hot = G.tether <= 0;
-  if (hot) G.tether = 0.2;
-  beams.forEach((m, i) => {
-    m.visible = i < pairs.length * 2;
-  });
-  pairs.forEach(([a, b], i) => {
-    const l = Math.hypot(a.x - b.x, a.z - b.z);
-    if (l <= 1.5) {
-      beams[i * 2].visible = beams[i * 2 + 1].visible = false;
-      return;
-    }
-    const A = V(a.x, a.y + 1, a.z),
-      Z = V(b.x, b.y + 1, b.z),
-      w = 1 - l / 22;
-    span(beams[i * 2], A, Z, 0.05 * w);
-    span(beams[i * 2 + 1], A, Z, (0.15 + Math.sin(now * 14) * 0.03) * w);
-    Fx.many(dt * 40, () => {
-      const u = R();
-      Fx.puff(A.x + (Z.x - A.x) * u, A.y + (Z.y - A.y) * u, A.z + (Z.z - A.z) * u, {
-        v: [Fx.any(1), Fx.any(1), Fx.any(1)],
-        s: 0.42,
-        e: 0.1,
-        l: 0.35,
-        c: '#b8fff0',
-        k: 1,
-        add: 1,
-        a: 0.8,
-      });
-    });
-    if (!hot) return;
-    const dx = b.x - a.x,
-      dz = b.z - a.z;
-    for (const f of G.foes.slice()) {
-      const u = clamp(((f.x - a.x) * dx + (f.z - a.z) * dz) / (l * l), 0, 1);
-      if (Math.hypot(f.x - a.x - dx * u, f.z - a.z - dz * u) < f.d.r + 0.35) {
-        setSrc('beam');
-        hurt(f, 3.5 + G.lvl * 0.5, null, 0, u < 0.5 ? a : b);
-        setSrc('');
-      }
-    }
-  });
+  const host = G.mode !== 'guest';
+  bondStep(dt);
   if (host)
     for (const p of G.players)
       if (p.down) {
