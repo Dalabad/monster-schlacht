@@ -1,16 +1,23 @@
-import { TEAM_CARDS, VALLEY_CARDS } from '../config/guide.js';
+import { LOOT_CARDS, TEAM_CARDS, VALLEY_CARDS } from '../config/guide.js';
 import { $ } from '../core/dom.js';
 import { showAddress } from './address.js';
-import { cards } from './guideCards.js';
-import { openMonsters } from './guideMonsters.js';
+import { openBoard } from './guideCards.js';
+import { openMonsters, unlocked } from './guideMonsters.js';
 import { closeDuos, nextDuo, openDuos, pauseDuos } from './guideDuos.js';
 
 /* the guide, from the main menu and from the pause screen */
 const TABS = {
   duo: ['Duo weapons', openDuos],
-  team: ['Teamwork', (box) => (box.innerHTML = cards(TEAM_CARDS))],
   foes: ['Monsters', openMonsters],
-  valley: ['The valley', (box) => (box.innerHTML = cards(VALLEY_CARDS))],
+  team: [
+    'Team and valley',
+    (box) =>
+      openBoard(box, [
+        ['Teamwork', TEAM_CARDS],
+        ['Places in the valley', VALLEY_CARDS],
+        ['Things you collect', LOOT_CARDS],
+      ]),
+  ],
 };
 
 let tab = 'duo',
@@ -25,6 +32,7 @@ function show(next) {
   for (const p of $('gbody').children) p.hidden = p.dataset.t !== tab;
   const box = $('gbody').querySelector(`[data-t=${tab}]`);
   if (!box.firstChild) TABS[tab][1](box);
+  $('gnote').innerHTML = tab === 'foes' ? unlocked() : '';
   pauseDuos(tab !== 'duo');
 }
 

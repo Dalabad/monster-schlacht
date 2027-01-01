@@ -9,18 +9,19 @@ import { hasNest, known } from '../systems/monsterBook.js';
 import { sign, tiles } from './guideCards.js';
 import { short } from './statistics.js';
 
-/* the tab with the monsters. Those that are still locked are only shadows without a name. */
+/* the tab with the monsters: an album of pictures, and a panel with all about the chosen one. Those that are still locked are only shadows without a name. */
 const GROUPS = [
-  ['From the first valley on', (e) => !e.boss && !isNew(e)],
-  ['From the second valley on', (e) => isNew(e) === 1],
-  ['From the third valley on', (e) => isNew(e) === 2],
+  ['First valley', (e) => !e.boss && !isNew(e)],
+  ['Second valley', (e) => isNew(e) === 1],
+  ['Third valley', (e) => isNew(e) === 2],
   ['Bosses', (e) => e.boss],
 ];
 
 /* the values are for two players on Normal. The time can be chosen, because monsters grow with time and not with the level. */
 const HEROES = 2,
   MOST = 20; // minutes: the first boss comes after 8, each further valley takes longer
-let min = 0;
+let min = 0,
+  chosen = null; // id of the monster in the panel
 
 const lost = (part) => [`${Math.round(part * 100)}%`, 'lost by a team attack', 'star'];
 
@@ -41,28 +42,57 @@ function facts(e) {
   ];
 }
 
-const card = (e) =>
-  known(e.id)
-    ? `<article class="gcard small" data-id="${e.id}"><div class="gpic"><img src="${icon['guide-' + e.id]}" alt=""></div><div class="gtext"><h3>${e.name}</h3><p>${MONSTER_TEXTS[e.id]}</p>${tiles(facts(e))}</div></article>`
-    : `<article class="gcard small locked"><div class="gpic"><img src="${icon['guide-' + e.id]}" alt=""></div><div class="gtext"><h3>Locked</h3><p>${hasNest(e.id) ? 'Destroy one of its nests to unlock it.' : 'Beat one to unlock it.'}</p></div></article>`;
+const ALL = ENEMIES.filter((e) => !e.core),
+  count = (list) => list.filter((e) => known(e.id)).length,
+  pic = (e) => `<img src="${icon['guide-' + e.id]}" alt="">`;
 
-/* new numbers on all unlocked cards */
+/* for the top of the guide */
+export const unlocked = () => `Unlocked <b>${count(ALL)} of ${ALL.length}</b>`;
+
+const tile = (e) =>
+  `<button data-id="${e.id}"${known(e.id) ? '' : ' class="locked"'}>${pic(e)}<span>${known(e.id) ? e.name : 'Locked'}</span></button>`;
+
+/* many monsters take two rows */
+function group([title, fits]) {
+  const list = ALL.filter(fits).sort((a, b) => known(b.id) - known(a.id)),
+    cols = list.length > 9 ? Math.ceil(list.length / 2) : list.length;
+  return `<section style="--n:${cols}"><h3>${title} <b>${count(list)} / ${list.length}</b></h3><div>${list.map(tile).join('')}</div></section>`;
+}
+
+const slider = () =>
+  `<label class="gtime"><span>${sign('glass')}Time in the run</span><input type="range" min="0" max="${MOST}" value="${min}"><span><b>${min}</b> min</span></label>`;
+
+function details(e) {
+  if (!known(e.id))
+    return `<h3>Locked</h3><p>${hasNest(e.id) ? 'Destroy one of its nests to unlock it' : 'Beat one to unlock it'}. It also counts when a friend does it within ${COIN_NEAR} m of you.</p>`;
+  return `<h3>${e.name}</h3><p>${MONSTER_TEXTS[e.id]}</p>${tiles(facts(e))}${e.boss ? '' : slider()}<small>For ${HEROES} players on Normal. ${e.boss ? 'The numbers of a boss never change with time.' : 'Monsters get stronger with time.'}</small>`;
+}
+
+/* show a monster in the panel */
+function choose(box, id) {
+  chosen = id;
+  const e = ALL.find((q) => q.id === id),
+    panel = box.querySelector('.gfoe');
+  for (const b of box.querySelectorAll('.galbum button')) b.setAttribute('aria-pressed', b.dataset.id === id);
+  panel.classList.toggle('locked', !known(id));
+  panel.innerHTML = `<div class="gpic">${pic(e)}</div><div class="gtext">${details(e)}</div>`;
+  panel.scrollTop = 0;
+}
+
+/* the slider itself stays, so that it can be dragged on */
 function setTime(box, value) {
   min = value;
   box.querySelector('.gtime b').textContent = min;
-  for (const c of box.querySelectorAll('[data-id]'))
-    c.querySelector('.gtiles').outerHTML = tiles(facts(ENEMIES.find((e) => e.id === c.dataset.id)));
+  box.querySelector('.gfoe .gtiles').outerHTML = tiles(facts(ALL.find((e) => e.id === chosen)));
 }
 
 export function openMonsters(box) {
   monsterPics();
-  const all = ENEMIES.filter((e) => !e.core),
-    n = (list) => list.filter((e) => known(e.id)).length;
-  box.innerHTML = `<div class="gfoes"><header><span>${sign('skull')}Unlocked</span><span class="gtrack"><i style="width:${(n(all) / all.length) * 100}%;background:#ffd24a"></i></span><b>${n(all)} of ${all.length}</b></header><p>Every game has other monsters. You unlock one when you beat it, or when it falls within ${COIN_NEAR} m of you. Monsters get stronger with time. The numbers are for ${HEROES} players on Normal.</p><label class="gtime"><span>${sign('glass')}Time in the run</span><input type="range" min="0" max="${MOST}" value="${min}"><span><b>${min}</b> min</span></label>${GROUPS.map(
-    ([title, fits]) => {
-      const list = all.filter(fits).sort((a, b) => known(b.id) - known(a.id));
-      return `<h3>${title} <b>${n(list)} / ${list.length}</b>${list[0].boss ? '<small>their numbers never change with time</small>' : ''}</h3><div class="gcards">${list.map(card).join('')}</div>`;
-    },
-  ).join('')}</div>`;
-  box.querySelector('.gtime input').oninput = (e) => setTime(box, +e.target.value);
+  box.innerHTML = `<div class="gfoes"><div class="galbum">${GROUPS.map(group).join('')}</div><div class="gfoe" aria-live="polite"></div></div>`;
+  box.querySelector('.galbum').onclick = (e) => {
+    const id = e.target.closest('[data-id]')?.dataset.id;
+    if (id) choose(box, id);
+  };
+  box.querySelector('.gfoe').oninput = (e) => setTime(box, +e.target.value);
+  choose(box, chosen ?? box.querySelector('[data-id]').dataset.id);
 }
