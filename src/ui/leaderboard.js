@@ -59,23 +59,57 @@ const COL_WIDTH = 29,
   ROW_MOST = 4.2,
   ROW_GAP = 7;
 
+/* rows and columns of the list in a wide window, 0 rows while it simply scrolls with the page */
+let fits = { rows: 0, cols: 1 };
+
 /* wide windows: the places go down the first column, then down the next one. What does not fit follows below in the same way. */
 function layLead() {
   const box = $('ll'),
-    look = getComputedStyle(box);
+    n = box.children.length;
+  $('lmore').hidden = true;
+  fits = { rows: 0, cols: 1 };
   if ($('lead').hidden || box.hidden) return;
-  const wide = look.overflowY === 'auto',
-    em = parseFloat(look.fontSize),
-    free = box.clientHeight + ROW_GAP,
-    rows = Math.max(1, Math.floor(free / (em * ROW_HEIGHT + ROW_GAP))),
-    n = box.children.length,
-    cols = n > rows ? Math.max(1, Math.floor(box.clientWidth / (em * COL_WIDTH))) : 1;
-  box.style.setProperty('--n', cols);
-  box.style.setProperty('--row', `${Math.min(ROW_MOST * em, free / rows - ROW_GAP)}px`);
+  const look = getComputedStyle(box),
+    em = parseFloat(look.fontSize);
+  if (look.overflowY === 'auto') {
+    fits = room(box, em, n);
+    if (n > fits.rows * fits.cols) {
+      $('lmore').hidden = false; // it takes some of the height
+      fits = room(box, em, n);
+    }
+    box.style.setProperty('--n', fits.cols);
+    box.style.setProperty(
+      '--row',
+      `${Math.min(ROW_MOST * em, (box.clientHeight + ROW_GAP) / fits.rows - ROW_GAP)}px`,
+    );
+  }
   [...box.children].forEach((c, i) => {
-    const { row, col } = listPlace(i, rows, cols);
-    c.style.gridArea = wide ? `${row} / ${col}` : '';
+    const { row, col } = listPlace(i, fits.rows, fits.cols);
+    c.style.gridArea = fits.rows ? `${row} / ${col}` : '';
   });
+  nameMore();
+}
+
+function room(box, em, n) {
+  const rows = Math.max(1, Math.floor((box.clientHeight + ROW_GAP) / (em * ROW_HEIGHT + ROW_GAP)));
+  return { rows, cols: n > rows ? Math.max(1, Math.floor(box.clientWidth / (em * COL_WIDTH))) : 1 };
+}
+
+/* the screen of places that the button leads to, 0 from the end back to the start */
+function nextPlaces() {
+  const box = $('ll');
+  return box.scrollTop + box.clientHeight >= box.scrollHeight - 2
+    ? 0
+    : Math.floor((box.scrollTop + 2) / (box.clientHeight + ROW_GAP)) + 1;
+}
+
+function nameMore() {
+  if ($('lmore').hidden) return;
+  const each = fits.rows * fits.cols,
+    from = nextPlaces() * each,
+    to = Math.min(from + each, $('ll').children.length);
+  /* the list starts with place 4 */
+  $('lmore').textContent = `${from ? 'Show' : 'Back to'} places ${from + 4} to ${to + 3}`;
 }
 
 export function openLead(level = leadBy) {
@@ -115,7 +149,7 @@ export function initLeaderboard() {
   if (Own.on()) {
     Own.begin();
     addEventListener('pagehide', () => Own.flush(true));
-    /* the player code: on the leaderboard and in the settings */
+    /* the player code in the settings */
     const boxes = [...document.querySelectorAll('.pcode')],
       show = (b, on) => {
         const c = b.querySelector('.pmine');
@@ -171,6 +205,11 @@ export function initLeaderboard() {
   });
   $('lx').onclick = closeLead;
   addEventListener('resize', layLead);
+  $('ll').onscroll = nameMore;
+  $('lmore').onclick = () => {
+    const box = $('ll');
+    box.scrollTop = nextPlaces() * (box.clientHeight + ROW_GAP);
+  };
   $('lt3').onclick = (e) => {
     const b = e.target.closest('[data-b]');
     if (b) {

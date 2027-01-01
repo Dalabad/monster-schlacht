@@ -524,35 +524,7 @@
           <ol id="lp" aria-label="The best three"></ol>
           <ol id="ll" start="4" aria-label="All other places"></ol>
         </div>
-        <div class="pcode" hidden>
-          <section class="pcme">
-            <h3>Your player code</h3>
-            <p>
-              Enter it on another device to go on there with your name, runs, weapon slots and acorns. Keep it
-              private.
-            </p>
-            <code class="pmine" aria-label="Player code, hidden"></code>
-            <div class="pcb">
-              <button class="alt pshow" type="button">Show</button
-              ><button class="go pcopy" type="button">Copy code</button>
-            </div>
-          </section>
-          <form class="puse">
-            <h3>Code from another device</h3>
-            <p>This device then goes on with that player.</p>
-            <div class="pcb">
-              <input
-                class="pin"
-                maxlength="24"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="XXXX-XXXX-XXXX-XXXX"
-                aria-label="Code from another device"
-              /><button class="go">Use</button>
-            </div>
-            <p class="ptell" role="status"></p>
-          </form>
-        </div>
+        <button class="alt" id="lmore" type="button" hidden></button>
       </div>
     </div>
     <div id="ver">Version dev</div>

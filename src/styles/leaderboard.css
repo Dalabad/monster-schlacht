@@ -66,7 +66,7 @@
     flex: 1 1 0;
   }
   #ln,
-  #lead :is(.nickf, .nickf button, .pcode p, .pcode button) {
+  #lead :is(.nickf, #lmore) {
     font-size: max(13px, 0.8em);
   }
   #lead .nickf button {
@@ -74,12 +74,6 @@
   }
   #lead .nickf input {
     width: 11em;
-  }
-  #lead .pcode {
-    font-size: 1em;
-  }
-  #lead .pcode h3 {
-    font-size: 1.4em;
   }
   #lbody {
     display: contents;
@@ -146,15 +140,15 @@
     color: #241014;
   }
   #lp .m1 {
-    --tall: 55%;
+    --tall: 52%;
     --high: 38%;
   }
   #lp .m2 {
-    --tall: 47%;
+    --tall: 43%;
     --high: 32%;
   }
   #lp .m3 {
-    --tall: 46%;
+    --tall: 41%;
     --high: 29%;
   }
   #lp .blk :is(.rk, .pf2) {
@@ -209,6 +203,14 @@
     padding: 0;
     overflow-y: auto;
   }
+  /* the button to the next places, below the list */
+  #lmore {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  #lead .lb:has(#lmore:not([hidden])) #ll {
+    grid-row: 2;
+  }
   #ll li {
     grid-template-columns: 2em 2.7em minmax(0, 1fr) auto 4.9em;
     gap: 0.6em;
@@ -262,29 +264,5 @@
   #lead .tg i,
   #lead .you {
     font-size: max(12px, 0.75em);
-  }
-}
-/* the player code below the podium */
-@media (min-width: 1200px) and (min-height: 701px) {
-  #lead .lb:has(.pcode:not([hidden])) #lp {
-    grid-row: 2;
-  }
-  #lead .pcode {
-    grid-column: 1;
-    grid-row: 3;
-    flex-wrap: nowrap;
-  }
-  #lead .pcode > * {
-    flex: 1 1 0;
-    padding: 10px 12px 12px;
-  }
-  #lead .puse .pcb {
-    flex-wrap: wrap;
-  }
-  #lead .puse .pin {
-    flex: 1 0 100%;
-  }
-  #lead .puse .pcb button {
-    flex: 1;
   }
 }
