@@ -8,6 +8,7 @@ import { st, up } from '../entities/player.js';
 import { mesh } from '../render/pool.js';
 import { area, hurt, setArm } from '../systems/damage.js';
 import { heal } from '../systems/health.js';
+import { loadDuo } from '../systems/duo.js';
 import { healLine } from '../ui/healMarks.js';
 import { volley } from './aiming.js';
 import { MORE } from './weaponTypes.js';
@@ -150,7 +151,11 @@ export function fire(p, dt) {
             const dist = Math.hypot(f.x - p.x, f.z - p.z) || 1,
               b = w.home ? a + (i - (n - 1) / 2) * 0.7 : Math.atan2(f.x - p.x, f.z - p.z) + off * 0.16,
               kind = w.toss ? 'rock' : w.roll ? 'log' : w.home ? 'bee' : w.slow ? 'harpoon' : 'arrow',
-              m = Fx.prop(kind, { log: 0.95, bee: 1.25, harpoon: 1.1, arrow: 1.15, rock: 0.62 }[kind]);
+              duo = loadDuo(p, id),
+              m = Fx.prop(
+                kind,
+                { log: 0.95, bee: 1.25, harpoon: 1.1, arrow: duo ? 1.6 : 1.15, rock: 0.62 }[kind],
+              );
             if (w.roll) m.scale.x = ar;
             if (w.slow) {
               m.bub = Fx.prop('bubble', w.s * ar * 1.7);
@@ -163,6 +168,7 @@ export function fire(p, dt) {
               p,
               w,
               id,
+              duo,
               d,
               aim: f,
               kind,
