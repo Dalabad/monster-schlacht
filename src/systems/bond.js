@@ -1,6 +1,7 @@
+import { snd } from '../audio/playback.js';
 import { BOND, DUOS } from '../config/team.js';
 import { clamp } from '../core/math.js';
-import { G, me } from '../core/state.js';
+import { G, me, now } from '../core/state.js';
 import { burnBond, drawBonds, flashBond, holdBond, onBond, tintBond } from '../effects/bond.js';
 import { Fx } from '../effects/Fx.js';
 import { msgT, say } from '../ui/message.js';
@@ -31,12 +32,22 @@ function count(f, d, q) {
   f.burnt = 0;
 }
 
+/* one sound for all bonds: of the burning monster that is nearest to me */
+function hiss(burning) {
+  if (!burning.length) return;
+  const far = (f) => Math.hypot(f.x - me.x, f.z - me.z),
+    f = burning.reduce((a, b) => (far(b) < far(a) ? b : a));
+  snd('burn', f.x, f.z, { n: burning.length, first: now - (G.burnT ?? -9) > 1 });
+  G.burnT = now;
+}
+
 /* the bond between heroes who are close: it burns every monster that touches it */
 export function bondStep(dt) {
   G.tether -= dt;
   const hot = G.tether <= 0,
     d = BOND.dmg + G.lvl * BOND.grow;
   if (hot) G.tether = BOND.every;
+  const burning = [];
   for (const [a, b] of pairsOf(G.players, nearTo)) {
     const o = holdBond(a, b);
     if (!o) continue;
@@ -68,6 +79,7 @@ export function bondStep(dt) {
     }
     if (!hot) continue;
     for (const [f, u] of L) {
+      burning.push(f);
       setSrc('beam');
       hurt(f, d, null, 0, u < 0.5 ? o.a : o.b);
       setSrc('');
@@ -87,5 +99,6 @@ export function bondStep(dt) {
       if (mine) count(f, d, onBond(o, u));
     }
   }
+  hiss(burning);
   drawBonds(dt);
 }

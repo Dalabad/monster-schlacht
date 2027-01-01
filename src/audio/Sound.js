@@ -231,6 +231,33 @@ export const Sound = (() => {
       sample('w_hit', { ...o, v: 0.26 * o.v, rate: 0.72, low: 1800 });
       sample('w_throw', { ...o, v: 0.1 * o.v, rate: 0.6, low: 2200 });
     },
+    /* a monster in the bond, called every 0.2 s while it burns: pieces of hiss that run into each other, with crackles. n: how many burn, first: the touch itself also shimmers */
+    burn: (o, { n = 1, first } = {}) => {
+      const v = 0.5 * o.v * (1 + 0.15 * Math.min(4, n - 1));
+      noise({
+        ...o,
+        type: 'bandpass',
+        f: vary(4600, 0.12),
+        to: 3400,
+        q: 0.9,
+        a: 0.09,
+        d: 0.34,
+        v: 0.085 * v,
+      });
+      noise({ ...o, type: 'bandpass', f: 900, to: 600, q: 0.8, a: 0.09, d: 0.34, v: 0.05 * v });
+      for (let i = 0; i < 3; i++)
+        noise({
+          ...o,
+          type: 'bandpass',
+          at: R() * 0.2,
+          f: 2500 + R() * 4500,
+          q: 3,
+          a: 0.001,
+          d: 0.025,
+          v: (0.1 + R() * 0.2) * v,
+        });
+      if (first) chime([86, 93, 98], { ...o, step: 0.05, v: 0.04 * v, d: 0.7 });
+    },
     fall: (o) => {
       sample('w_blast', { ...o, rate: 0.8, v: 0.32 * o.v, low: 2600 });
       sample('w_fall', { ...o, v: 0.5 * o.v, at: 0.05 });
@@ -499,8 +526,9 @@ export const Sound = (() => {
     over: 0.04,
     bang: 0.07,
     heal: 0.5,
+    burn: 0.12,
   };
-  const WEAPON = /^(shot|boomer|bang|zap|hit|crit|knock|bark|pop|swing)/;
+  const WEAPON = /^(burn|shot|boomer|bang|zap|hit|crit|knock|bark|pop|swing)/;
   let gemN = 0,
     gemT = 0,
     lately = 0;
