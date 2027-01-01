@@ -4,7 +4,6 @@ import { DROPS, LUCKY, WORTH } from '../config/drops.js';
 import { COIN_NEAR, coinsFor, points } from '../config/economy.js';
 import { CLOUD } from '../config/skills.js';
 import { R } from '../core/math.js';
-import { store } from '../core/settings.js';
 import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { blow, pop, ring } from '../effects/bursts.js';
@@ -12,12 +11,13 @@ import { addFoe } from '../entities/foes.js';
 import { maxHp } from '../entities/player.js';
 import { drop } from './drops.js';
 import { pool } from './hazards.js';
-import { addToBook, unlocks } from './monsterBook.js';
+import { unlocks } from './monsterBook.js';
 import { gain } from './spawner.js';
 import { tally } from './tally.js';
 import { charge } from './teamAttack.js';
 import { payBack } from './thief.js';
 import { bossDown } from './valley.js';
+import { learn } from '../ui/unlockNote.js';
 import { map } from '../world/activeMap.js';
 
 /* coins for all heroes close to this spot */
@@ -32,7 +32,7 @@ function teach(f, by) {
   if (!id || G.demo) return;
   for (const p of G.players)
     if ((p === by || coinNear(p, f.x, f.z)) && !p.book?.includes(id)) (p.book ||= []).push(id);
-  if (addToBook(me?.book)) store();
+  learn(me?.book);
 }
 
 export function kill(f, by) {

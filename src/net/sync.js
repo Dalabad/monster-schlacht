@@ -8,7 +8,7 @@ import { $ } from '../core/dom.js';
 import { personName } from '../core/format.js';
 import { R, clamp } from '../core/math.js';
 import { finish } from '../core/run.js';
-import { cleanBans, nick, store } from '../core/settings.js';
+import { cleanBans, nick } from '../core/settings.js';
 import { G, me, now } from '../core/state.js';
 import { pop } from '../effects/bursts.js';
 import { turn } from '../entities/movement.js';
@@ -23,7 +23,6 @@ import { GEMS, gemTier } from '../render/gemMesh.js';
 import { purse } from '../systems/economy.js';
 import { readState, stateOf } from '../systems/foeSkills.js';
 import { packHazards, readHazards } from '../systems/hazards.js';
-import { addToBook } from '../systems/monsterBook.js';
 import { gotDrop } from '../systems/drops.js';
 import { gotXp } from '../systems/gems.js';
 import { heal } from '../systems/health.js';
@@ -41,6 +40,7 @@ import { drawDeck } from '../ui/deckView.js';
 import { alone, leftRun } from '../ui/lobby.js';
 import { say } from '../ui/message.js';
 import { shop } from '../ui/shop.js';
+import { learn } from '../ui/unlockNote.js';
 import { map } from '../world/activeMap.js';
 
 /* ---------- network ---------- */
@@ -165,7 +165,7 @@ function fromHost(o, dt) {
     G.bell = num(o.bl, 0, BELL_TIME, 0);
   }
   const q = o.ak;
-  if (addToBook(o.bk?.[me.i])) store();
+  learn(o.bk?.[me.i]);
   G.ask =
     Array.isArray(q) && Array.isArray(q[0])
       ? {

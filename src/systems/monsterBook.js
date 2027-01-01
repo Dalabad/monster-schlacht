@@ -9,7 +9,9 @@ export let book = [];
 export const hasNest = (id) => NEST_KINDS.some((n) => n.foe === id);
 
 /* older saves have no such list, but they know which monsters the player has beaten */
-export const known = (id) => book.includes(id) || (!hasNest(id) && !!tot.f?.[id]);
+const beaten = (id) => !hasNest(id) && !!tot.f?.[id];
+
+export const known = (id) => book.includes(id) || beaten(id);
 
 /* adds to the list and never removes: a save from another device must not lock a monster again. Returns whether something is new. */
 export function addToBook(ids) {
@@ -18,6 +20,13 @@ export function addToBook(ids) {
     more = next.length > book.length;
   book = next;
   return more;
+}
+
+/* adds to the list as well. more: the list grew, fresh: the monsters that were still locked in the guide until now */
+export function newIn(ids) {
+  const had = book,
+    more = addToBook(ids);
+  return { more, fresh: more ? book.filter((id) => !had.includes(id) && !beaten(id)) : [] };
 }
 
 /* which monster the fall of f unlocks, '' for none */
