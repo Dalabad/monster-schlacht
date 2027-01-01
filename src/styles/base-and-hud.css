@@ -705,10 +705,37 @@ body:has(#cards:not([hidden])) #shr {
   line-height: 22px;
   color: #fff;
 }
+/* dull while the armour holds, bright while the boss lies open. The lines are the ends of its phases. */
 #boss i {
   display: block;
   height: 100%;
+  background: #8d5a68;
+}
+#boss.open i {
   background: #ff5a3c;
+}
+#boss div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0b2530, #0b2530) 33.33% 0 / 3px 100% no-repeat,
+    linear-gradient(#0b2530, #0b2530) 66.67% 0 / 3px 100% no-repeat;
+}
+#bhp {
+  z-index: 1;
+}
+#bw {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 10px;
+  border-radius: 7px;
+  background: #0b2530d9;
+  font-size: 15px;
+  color: #ffe58a;
+}
+#boss.open #bw {
+  color: #fff;
 }
 #jump {
   position: absolute;

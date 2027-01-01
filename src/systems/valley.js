@@ -142,7 +142,6 @@ export function moveOn(stage, bossAt) {
       woken: [],
       open: 0,
       boss: null,
-      rage: 0,
       slam: 5,
       nut: null,
       nutNext: G.t + CARRY.first,

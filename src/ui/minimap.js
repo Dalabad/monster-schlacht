@@ -17,6 +17,18 @@ export let mapN = 0;
 
 /* signs on the maps, all different in shape and colour */
 const SIGN = {
+  /* something that breaks the armour of a boss */
+  weak: (m, r) => {
+    m.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * PI) / 2;
+      m.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    m.closePath();
+    m.fillStyle = '#ffe58a';
+    m.stroke();
+    m.fill();
+  },
   nest: (m, r) => {
     m.beginPath();
     for (let i = 0; i < 16; i++) {
@@ -297,6 +309,7 @@ export function drawMap(cv, pic, near) {
       m.drawImage(dropSign(g.k - 1), a - r, b - r, 2 * r, 2 * r);
     }
   for (const f of G.foes) if (f.d.elite || f.d.boss) sign('foe', f.x, f.z, f.d.boss ? 10 : 6, f.d.boss);
+  for (const o of G.boss?.things || []) if (o.on < 1) sign('weak', o.x, o.z, 7, true);
   if (G.nut) {
     const q = G.nut,
       o = map.places.shrine[q.to];

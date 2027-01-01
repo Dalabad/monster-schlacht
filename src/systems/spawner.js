@@ -1,4 +1,5 @@
 import { snd } from '../audio/playback.js';
+import { FIGHTS } from '../config/bossFights.js';
 import { EASY, GROW, HARD } from '../config/difficulty.js';
 import { ENEMIES, isNew, kindOf } from '../config/enemies.js';
 import { NEST, NEST_KINDS, ROAM } from '../config/nests.js';
@@ -11,7 +12,7 @@ import { MAXF } from '../render/foeMesh.js';
 import { bossOf } from './cast.js';
 import { logged } from './gameLog.js';
 import { payOut } from './kills.js';
-import { say } from '../ui/message.js';
+import { say, setMsgT } from '../ui/message.js';
 import { map } from '../world/activeMap.js';
 
 export function ringSpot(a = 24, b = 36) {
@@ -221,9 +222,8 @@ export function director(dt) {
       } else {
         for (const f of G.foes) if (f.d.core) f.dead = 1;
         /* the nests fall silent */ G.slam = 5;
-        say(
-          `${G.boss.d.name} is here. ${G.boss.d.tip || 'Jump over the shock rings and leave the red circles.'}`,
-        );
+        say(`${G.boss.d.name} is here. ${FIGHTS[G.boss.d.id].tip}`);
+        setMsgT(7);
       }
     }
   }

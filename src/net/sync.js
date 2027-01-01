@@ -22,6 +22,7 @@ import { MAXF } from '../render/foeMesh.js';
 import { GEMS, gemTier } from '../render/gemMesh.js';
 import { purse } from '../systems/economy.js';
 import { readState, stateOf } from '../systems/foeSkills.js';
+import { packFight, readFight } from '../systems/bossFight.js';
 import { packHazards, readHazards } from '../systems/hazards.js';
 import { gotDrop } from '../systems/drops.js';
 import { gotXp } from '../systems/gems.js';
@@ -330,6 +331,7 @@ export function sync(dt) {
       q.kind || 0,
     ]);
     out.hz = packHazards();
+    out.wk = packFight(G.boss);
     out.fs = G.foes
       .filter(stateOf)
       .map((f) => pack(f.id) + ABC[stateOf(f)])
@@ -492,6 +494,7 @@ function readWorld(o) {
   }
   if (G.boss) {
     G.boss.hp = boss * G.boss.max;
+    readFight(G.boss, o.wk);
   }
   if (typeof o.g === 'string') {
     G.gems = [];

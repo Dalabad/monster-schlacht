@@ -34,15 +34,17 @@ function fly(id, x, z, vx, vz, more) {
   snd('pop', x, z);
 }
 
-export function spit(f, p) {
-  const a = Math.atan2(p.x - f.x, p.z - f.z);
+export const spit = (f, p) => spitAt(f, Math.atan2(p.x - f.x, p.z - f.z), f.d.a);
+
+/* a seed in the direction a, d: its damage */
+export function spitAt(f, a, d) {
   fly(
     (G.spitN = (G.spitN || 0) + 1),
     f.x + Math.sin(a) * 0.7,
     f.z + Math.cos(a) * 0.7,
     Math.sin(a) * SPIT.speed,
     Math.cos(a) * SPIT.speed,
-    { a: f.d.a, by: f.d.id },
+    { a: d, by: f.d.id },
   );
 }
 

@@ -20,6 +20,7 @@ import { countFps } from '../ui/options.js';
 import { overlay } from '../ui/overlay.js';
 import { map } from '../world/activeMap.js';
 import { drawBell } from '../world/bossBell.js';
+import { drawThings } from '../world/bossThings.js';
 import { SUN } from '../world/palette.js';
 import { drawPlaces } from '../world/placeView.js';
 
@@ -29,6 +30,7 @@ let last = 0,
   frames = 0;
 
 function render(dt) {
+  drawThings();
   let x = 0,
     y,
     z = 0;

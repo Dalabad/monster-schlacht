@@ -25,6 +25,7 @@ import { mateArrow } from './mateNeeds.js';
 import { say } from './message.js';
 import { map } from '../world/activeMap.js';
 import { bellSign } from '../world/bossBell.js';
+import { thingSigns } from '../world/bossThings.js';
 import { arrow, nextNest } from '../world/placeView.js';
 import { marks } from '../world/places.js';
 
@@ -136,6 +137,7 @@ export function overlay(dt) {
   }
   drawGain(dt, at);
   bellSign(at);
+  thingSigns(at);
   nutSigns();
   fxc.font = `900 ${vh < 480 ? Math.round(22 * 0.7) : 22}px "Londrina Solid",Impact,sans-serif`;
   if (!touch) keyCaps(at);

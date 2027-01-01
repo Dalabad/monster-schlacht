@@ -10,7 +10,7 @@ How the code of Monster Schlacht is organised. Back to the [readme](../README.md
 | `src/config/` | balance numbers and content, no logic that needs a browser |
 | `src/core/` | state of the run, settings, input, game step, loop |
 | `src/render/` | renderer, scene, camera, materials, quality levels |
-| `src/world/` | map, water, sky, chests, shrines, boss bell |
+| `src/world/` | map, water, sky, chests, shrines, boss bell, the things that break a boss's armour |
 | `src/entities/` | heroes, monsters, computer partner |
 | `src/weapons/` | aiming, shots and the special weapons |
 | `src/systems/` | rules: damage, health, spawning, cards, coins, revival, logs |
@@ -25,6 +25,7 @@ How the code of Monster Schlacht is organised. Back to the [readme](../README.md
 
 ## Conventions
 
+- How each boss is beaten stands in `src/config/bossFights.js`: its weakness, what it takes in each of the three phases, and what gets harder. `src/systems/bossFight.js` runs it.
 - One module owns each variable. Other modules read it through the import and change it through its `set…` function.
 - Modules do nothing to the page when they are loaded. Listeners are added in an `init…` function that `main.js` calls.
 - The host simulates the run. Everything that comes from another player goes through `src/net/validate.js`.
