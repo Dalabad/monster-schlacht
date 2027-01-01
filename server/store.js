@@ -72,6 +72,7 @@ const settingsOf = (o) => ({
   follow: o.follow === true,
   hop: o.hop === true,
   fps: o.fps === true,
+  counts: o.counts === true,
   gfx: int(o.gfx, 4),
   gfxOwn: detailsOf(o.gfxOwn),
   logs: o.logs !== false,

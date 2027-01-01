@@ -29,7 +29,8 @@ export let hero = 'coon',
   muted = false,
   autoCam = false,
   autoHop = false,
-  showFps = false;
+  showFps = false,
+  showCounts = false; // nests, chests and so on below the small map
 
 export const cleanBans = (l) =>
   Array.isArray(l)
@@ -63,6 +64,7 @@ export const adopt = (o) => {
   autoCam = o.follow === true;
   autoHop = o.hop === true;
   showFps = o.fps === true;
+  showCounts = o.counts === true;
   gfx = Math.floor(num(o.gfx, 0, 4));
   gfxOwn = cleanDetails(o.gfxOwn);
   runLogs = o.logs !== false;
@@ -92,6 +94,7 @@ export const settings = () => ({
   follow: autoCam,
   hop: autoHop,
   fps: showFps,
+  counts: showCounts,
   gfx,
   gfxOwn,
   logs: runLogs,
@@ -172,6 +175,10 @@ export function setAutoHop(value) {
 
 export function setShowFps(value) {
   return (showFps = value);
+}
+
+export function setShowCounts(value) {
+  return (showCounts = value);
 }
 
 export function setGfx(value) {
