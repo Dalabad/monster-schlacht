@@ -131,7 +131,6 @@ function addStage() {
     if (!stage) wait.querySelector('p').textContent = 'This device cannot show the live pictures.';
   };
   f.addEventListener('progress', (e) => (wait.querySelector('i').style.width = e.detail * 100 + '%'));
-  f.addEventListener('split', (e) => $$('.gstage').classList.toggle('tall', !e.detail));
   f.addEventListener('fail', sorry);
   f.addEventListener('ready', (e) => {
     stage = e.detail;
