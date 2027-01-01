@@ -21,6 +21,7 @@ import { initValley } from './systems/valley.js';
 import { exposeTestHooks } from './testHooks.js';
 import { openAddress } from './ui/address.js';
 import { initDeck } from './ui/deck.js';
+import { initHud } from './ui/hud.js';
 import { initItems } from './ui/items.js';
 import { initWeaponSlots } from './ui/weaponSlots.js';
 import { drawLead, initLeaderboard } from './ui/leaderboard.js';
@@ -45,6 +46,7 @@ const parts = [
   initShop,
   initStash,
   initDeck,
+  initHud,
   initLeaderboard,
   initGameLog,
   initItems,

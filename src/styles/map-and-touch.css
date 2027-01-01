@@ -307,10 +307,8 @@
   }
 }
 #need {
-  position: absolute;
-  left: 50%;
-  top: 112px;
-  transform: translateX(-50%);
+  margin-top: 8px;
+  text-shadow: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -344,7 +342,6 @@
 }
 @media (max-width: 700px) {
   #need {
-    top: 190px;
     font-size: 14px;
     white-space: normal;
     width: max-content;
@@ -353,11 +350,6 @@
   #need img {
     width: 30px;
     height: 30px;
-  }
-}
-@media (max-height: 480px) {
-  #need {
-    top: 86px;
   }
 }
 @media (max-height: 480px) {
@@ -524,6 +516,33 @@
   }
   .touch #lvl small {
     font-size: 12px;
+  }
+  /* in a team there are more lines, and the bar of the boss says enough */
+  .touch #top:has(#boss:not([hidden])):has(#pow:not([hidden])) #time {
+    display: none;
+  }
+  .touch #boss {
+    width: min(56vw, 460px);
+  }
+  .touch #pow[hidden] + #boss {
+    margin-top: 24px; /* below the buttons and the coins */
+  }
+  .touch #pow {
+    width: min(170px, calc(var(--w) - 2 * (min(292px, 39vw) + 18px)));
+    white-space: nowrap;
+  }
+  .touch #pow span {
+    font-size: 12px;
+  }
+  /* three or four heroes: their bars reach down beside the boss */
+  .touch #hud:has(.bar:nth-child(3)) #boss {
+    width: calc(var(--w) - 2 * (min(292px, 39vw) + 18px));
+  }
+  .touch #hud:has(.bar:nth-child(3)) #bhp {
+    font-size: 12px;
+  }
+  .touch #hud:has(#boost:not([hidden])) #msg {
+    top: max(36%, calc(var(--under, 0px) + 36px));
   }
   .touch #mini {
     top: 15px;

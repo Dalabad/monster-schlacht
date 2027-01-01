@@ -817,8 +817,16 @@ body:has(#cards:not([hidden])) #msg {
   #boost {
     bottom: 120px;
   }
+  #top {
+    z-index: 1; /* a call for help is wider than the gap between #side and the buttons */
+  }
   #boss {
-    top: 128px;
+    width: calc(var(--w) - 278px); /* #side is narrower here */
+    font-size: min(14px, 3.5vw);
+    white-space: nowrap;
+  }
+  #bhp {
+    font-size: min(12px, 3vw);
   }
 }
 @media (max-height: 480px) {

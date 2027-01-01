@@ -212,3 +212,11 @@ export function hud(dt) {
 export function setHitT(value) {
   return (hitT = value);
 }
+
+/* the lines at the top grow with the boss and with a partner who needs help. --under tells the style sheets where they end. */
+export function initHud() {
+  const top = $('top');
+  new ResizeObserver(() => {
+    if (top.offsetHeight) $('hud').style.setProperty('--under', `${top.offsetTop + top.offsetHeight + 8}px`);
+  }).observe(top);
+}

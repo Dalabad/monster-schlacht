@@ -59,7 +59,6 @@
     <div id="hud" hidden>
       <canvas id="wide" width="900" height="900" hidden aria-label="Large map"></canvas
       ><button id="use" class="go" hidden><b>Press</b><kbd>E</kbd><span></span></button>
-      <div id="need" hidden role="status"><img alt="" /><span></span></div>
       <div id="life"><i class="ghost"></i><i class="now"></i><b></b></div>
       <div id="xp"><i></i></div>
       <div id="top">
@@ -69,6 +68,11 @@
           <div><i></i></div>
           <span></span>
         </div>
+        <div id="boss" hidden>
+          <span id="bn">The Hollow Fir</span>
+          <div><i></i><b id="bhp"></b></div>
+        </div>
+        <div id="need" hidden role="status"><img alt="" /><span></span></div>
       </div>
       <div id="stash" hidden></div>
       <div id="side">
@@ -80,10 +84,6 @@
       <div id="btns">
         <button id="pause" class="dark">Pause</button><button id="mute" class="dark">Sound on</button
         ><button class="dark full" hidden>Full screen</button>
-      </div>
-      <div id="boss" hidden>
-        <span id="bn">The Hollow Fir</span>
-        <div><i></i><b id="bhp"></b></div>
       </div>
       <div id="shr" hidden>
         <b></b><span></span>
