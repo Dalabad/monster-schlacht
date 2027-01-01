@@ -2,14 +2,14 @@ import { TEAM_CARDS, VALLEY_CARDS } from '../config/guide.js';
 import { $ } from '../core/dom.js';
 import { showAddress } from './address.js';
 import { cards } from './guideCards.js';
-import { monsters } from './guideMonsters.js';
+import { openMonsters } from './guideMonsters.js';
 import { closeDuos, nextDuo, openDuos, pauseDuos } from './guideDuos.js';
 
 /* the guide, from the main menu and from the pause screen */
 const TABS = {
   duo: ['Duo weapons', openDuos],
   team: ['Teamwork', (box) => (box.innerHTML = cards(TEAM_CARDS))],
-  foes: ['Monsters', (box) => (box.innerHTML = monsters())],
+  foes: ['Monsters', openMonsters],
   valley: ['The valley', (box) => (box.innerHTML = cards(VALLEY_CARDS))],
 };
 

@@ -109,12 +109,49 @@ body.stage > :not(canvas) {
   line-height: 1.25;
 }
 .gtiles b {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: var(--duo, #ffd24a);
   font:
     900 27px/1.1 'Londrina Solid',
     Impact,
     sans-serif;
+}
+.gtiles b > :not(span) {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.gtiles b > .nut {
+  width: 24px;
+  height: 27px;
+}
+.gtiles b > .gcoin {
+  width: 25px;
+  height: 25px;
+  border: 3px solid #b9791a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b8 0 18%, #ffd24a 45%, #f0ac2c);
+}
+/* icons in front of the names of bars and of the slider */
+.gbars span > img,
+.gmeter div img,
+.gfoes > header img,
+.gtime img {
+  width: 24px;
+  height: 24px;
+  margin-right: 7px;
+  vertical-align: -6px;
+}
+.gformula b {
+  white-space: nowrap;
+}
+.gformula img {
+  width: 28px;
+  height: 28px;
+  margin-right: 6px;
+  vertical-align: -4px;
 }
 .gtrack {
   display: flex;
@@ -224,6 +261,11 @@ body.stage > :not(canvas) {
   width: 42px;
   height: 42px;
 }
+.gsteps img:has(+ b) {
+  width: 34px;
+  height: 34px;
+  margin-right: 6px;
+}
 
 /* the two live fights */
 .gduo {
@@ -288,9 +330,10 @@ body.stage > :not(canvas) {
 }
 .gmeter div {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+}
+.gmeter div span {
+  flex: 1;
 }
 .gmeter b {
   font:
@@ -575,7 +618,44 @@ body.stage > :not(canvas) {
   gap: 12px;
   margin: 18px 2px 8px;
 }
-.gfoes > p + h3 {
+.gtime {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 4px 16px;
+  border: 2px solid #ffd24a;
+  border-radius: 14px;
+  background: #0b2530;
+  font-weight: 700;
+}
+.gtime b {
+  display: inline-block;
+  min-width: 34px;
+  color: #ffd24a;
+  text-align: right;
+  font:
+    900 30px/1 'Londrina Solid',
+    Impact,
+    sans-serif;
+  vertical-align: -3px;
+}
+.gtime input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: #ffd24a;
+}
+.gfoes > h3 small {
+  color: var(--soft);
+  font:
+    400 15px/1 Figtree,
+    sans-serif;
+}
+.gfoes > .gtime + h3 {
   margin-top: 12px;
 }
 .gfoes > p {
@@ -645,6 +725,45 @@ body.stage > :not(canvas) {
     grid-column: span 6;
     grid-template-columns: 110px minmax(0, 1fr);
     grid-template-rows: 1fr;
+  }
+}
+/* narrow tiles: smaller numbers and icons */
+.gfoes .gtiles b {
+  gap: 5px;
+  font-size: 24px;
+}
+.gfoes .gtiles b > :not(span) {
+  width: 25px;
+  height: 25px;
+}
+@media (max-width: 1100px) {
+  .gtiles > div {
+    padding: 7px 8px;
+  }
+  .gtiles b,
+  .gfoes .gtiles b {
+    gap: 4px;
+    font-size: 23px;
+  }
+  .gtiles b > :not(span),
+  .gfoes .gtiles b > :not(span) {
+    width: 22px;
+    height: 22px;
+  }
+  .gformula b {
+    font-size: 25px;
+  }
+  .gformula div {
+    gap: 4px;
+    padding: 7px 8px;
+  }
+  .gformula span {
+    flex: auto;
+  }
+  .gformula img {
+    width: 23px;
+    height: 23px;
+    margin-right: 4px;
   }
 }
 @media (max-width: 1020px) {

@@ -1,4 +1,4 @@
-import { GROW, HARD, bossHp, grown } from '../config/difficulty.js';
+import { bossHp, foeHealth, foeTeam } from '../config/difficulty.js';
 import { ENEMIES } from '../config/enemies.js';
 import { NEST } from '../config/nests.js';
 import { R } from '../core/math.js';
@@ -53,7 +53,6 @@ function clearSpot(x, z) {
 }
 
 /* what a second hero multiplies by k, every further one raises by the same step again */
-const foeHealth = (n) => (n < 2 ? 1 : GROW.two + GROW.more * (n - 2));
 export const perHero = (k) => 1 + (k - 1) * (G.players.length - 1);
 
 export function addFoe(k, x, z, o = {}) {
@@ -66,13 +65,13 @@ export function addFoe(k, x, z, o = {}) {
     h = d.boss
       ? bossHp(G.stage, G.hard, G.players.length)
       : d.hp *
-        (G.hard ? HARD.hp : 1) *
-        (Math.max(
+        foeHealth(
+          min,
+          G.hard,
+          G.players.length,
           d.core ? 1 + min * (G.players.length > 1 ? NEST.coGrow : NEST.grow) : 0,
-          grown(min, GROW.hp, GROW.hp2, G.hard),
-        ) +
-          (G.players.length > 1 ? min * GROW.coHp * (1 + min * 0.12) : 0)) *
-        (d.core ? perHero(NEST.two) : foeHealth(G.players.length)) *
+        ) *
+        (d.core ? perHero(NEST.two) : foeTeam(G.players.length)) *
         (o.k || 1),
     f = {
       id: (fid = (fid + 1) % 8000),

@@ -1,5 +1,5 @@
 import { snd } from '../audio/playback.js';
-import { HARD } from '../config/difficulty.js';
+import { HARD, foePace } from '../config/difficulty.js';
 import { CHILL_RANGE } from '../config/heroes.js';
 import { NEST } from '../config/nests.js';
 import { PI, R } from '../core/math.js';
@@ -100,7 +100,7 @@ export function moveFoes(dt) {
           (G.hard ? HARD.speed : 1) *
           (f.slow ? 0.5 : 1) *
           (l < CHILL_RANGE && !f.d.boss ? 1 - base(p, 'chill') / 100 : 1) *
-          (1 + (G.t / 60) * 0.025),
+          foePace(G.t / 60),
         vx = dx,
         vz = dz;
       f.dir = Math.atan2(dx, dz);

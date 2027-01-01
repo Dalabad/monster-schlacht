@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EASY, HARD, bossHp, grown } from '../src/config/difficulty.js';
+import { EASY, HARD, bossHp, foeHealth, foeHit, foeTeam, grown } from '../src/config/difficulty.js';
 import { chestPrice, coinsFor, points } from '../src/config/economy.js';
 import { ENEMIES } from '../src/config/enemies.js';
 import { HERO_STATS } from '../src/config/heroes.js';
@@ -46,6 +46,16 @@ describe('difficulty', () => {
     expect(grown(0, 0.12, 0.16, false)).toBe(1);
     expect(grown(8, 0.12, 0.16, false)).toBeGreaterThan(grown(4, 0.12, 0.16, false));
     expect(grown(8, 0.12, 0.16, true)).toBeGreaterThan(grown(8, 0.12, 0.16, false));
+  });
+
+  /* the numbers of the game before these formulas moved to one place */
+  it('grows monsters by the same factors in the fight and in the guide', () => {
+    expect(foeHealth(0, false, 2)).toBe(1);
+    expect(foeHealth(5, false, 1)).toBeCloseTo(1 + 0.6 + 9 * 0.16 * 0.6);
+    expect(foeHealth(5, true, 2)).toBeCloseTo(1.3 * (1 + 0.6 + 9 * 0.16 + 5 * 0.06 * 1.6));
+    expect(foeHealth(5, false, 1, 9)).toBe(9);
+    expect(foeHit(5, false, 2)).toBeCloseTo(1 + 0.4 + 9 * 0.05 * 0.6 + 0.175);
+    expect([1, 2, 3, 4].map(foeTeam)).toEqual([1, 1.5, 1.75, 2]);
   });
 
   it('makes hits weaker on Easy and stronger on Hard', () => {
