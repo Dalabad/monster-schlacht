@@ -26,3 +26,9 @@ test('every monster has a text, and the other tabs do not give away their names'
   const texts = JSON.stringify([...TEAM_CARDS, ...VALLEY_CARDS]);
   for (const e of list) expect(texts).not.toContain(e.name);
 });
+
+test('every number on a tile, a bar or in the formula has an icon', () => {
+  for (const c of [...TEAM_CARDS, ...VALLEY_CARDS, ...Object.values(DUO_HELPS)])
+    for (const l of [...(c.tiles || []), ...(c.bars || []), ...(c.formula || []).filter(Array.isArray)])
+      expect(l[2], `${l[0]} ${l[1]}`).toBeTruthy();
+});

@@ -18,6 +18,18 @@ export const GROW = {
 export const grown = (min, a, b, hard) =>
   1 + min * a + Math.max(0, min - GROW.from) ** 2 * b * (hard ? 1 : GROW.easy); // steep from minute 2 on, because the heroes' stats multiply each other. Normal mode: GROW.easy of the steep part
 
+/* what a second hero adds to health and damage of the monsters, min: minutes since the start */
+const coHp = (min, heroes) => (heroes > 1 ? min * GROW.coHp * (1 + min * 0.12) : 0),
+  coDmg = (min, heroes) => (heroes > 1 ? min * GROW.coDmg : 0);
+
+/* how the monsters grow: factors on the values in config/enemies.js. The guide shows the same numbers. least: nests grow at least this much */
+export const foeHealth = (min, hard, heroes, least = 0) =>
+    (hard ? HARD.hp : 1) * (Math.max(least, grown(min, GROW.hp, GROW.hp2, hard)) + coHp(min, heroes)),
+  foeHit = (min, hard, heroes) => grown(min, GROW.dmg, GROW.dmg2, hard) + coDmg(min, heroes),
+  foePace = (min) => 1 + min * 0.025,
+  /* what a second hero multiplies the health by, every further one raises it by less */
+  foeTeam = (heroes) => (heroes < 2 ? 1 : GROW.two + GROW.more * (heroes - 2));
+
 // Bosses are fixed: health and damage depend only on the valley (and on Hard and the number of players), never on time or level. A strong team kills them at once, a weak one hardly at all.
 const BOSS_FIX = { hp: [30000, 150000, 450000], dmg: [2.2, 6, 14], moreHp: 2.5, moreDmg: 1.8, two: 1.7 };
 

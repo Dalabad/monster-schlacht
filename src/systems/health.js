@@ -1,5 +1,5 @@
 import { snd } from '../audio/playback.js';
-import { EASY, GROW, HARD, bossHit, grown } from '../config/difficulty.js';
+import { EASY, GROW, HARD, bossHit, foeHit } from '../config/difficulty.js';
 import { heroOf } from '../config/heroLooks.js';
 import { touch } from '../core/dom.js';
 import { finish } from '../core/run.js';
@@ -24,10 +24,7 @@ export function harm(p, a, boss, by = 'other') {
     a *
       (G.players.length > 1 ? 1 : GROW.soloDmg) *
       (G.hard ? HARD.dmg : G.easy ? EASY.dmg : 1) *
-      (boss
-        ? bossHit(G.stage)
-        : grown(G.t / 60, GROW.dmg, GROW.dmg2, G.hard) +
-          (G.players.length > 1 ? (G.t / 60) * GROW.coDmg : 0)) *
+      (boss ? bossHit(G.stage) : foeHit(G.t / 60, G.hard, G.players.length)) *
       (1 - st(p, 'armor') / 100) *
       (p.kind === 'bot' ? 0.55 : 1),
   );

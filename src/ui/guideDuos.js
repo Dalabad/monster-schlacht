@@ -33,17 +33,21 @@ const $$ = (s) => box.querySelector(s),
 /* made late: the pictures of the weapons exist only after the start of the game */
 const steps = () => [
   [`${img('bow')}<i>+</i>${img('cannon')}`, 'Matching weapons', 'You have one, a friend has the other.'],
-  [`<b>${DUO_RANGE} m</b>`, 'Stay close', 'The bond between you takes the colour of the duo.'],
+  [`${img('area')}<b>${DUO_RANGE} m</b>`, 'Stay close', 'The bond between you takes the colour of the duo.'],
   [
-    `<b>${1 / DUO_DOES.gap} / s</b>`,
+    `${img('rate')}<b>${1 / DUO_DOES.gap} / s</b>`,
     'The effect',
     'Hits of the first weapon do something extra, at most this often.',
   ],
-  ['<b>1 + 1</b>', 'Nothing is lost', 'Both weapons attack as before. The first one gets stronger.'],
+  [
+    `${img('dmg')}<b>1 + 1</b>`,
+    'Nothing is lost',
+    'Both weapons attack as before. The first one gets stronger.',
+  ],
 ];
 
 const half = (cls) =>
-  `<div class="ghalf ${cls}"><h3></h3><div class="gmeter"><div><span></span><b></b></div><span class="gtrack"><i></i></span></div></div>`;
+  `<div class="ghalf ${cls}"><h3></h3><div class="gmeter"><div>${img('dmg')}<span></span><b></b></div><span class="gtrack"><i></i></span></div></div>`;
 
 const buttons = (name, list) =>
   `<div class="gseg" role="group" aria-label="${name === 'mode' ? 'Targets' : 'Speed'}">${list.map(([v, text]) => `<button data-${name}="${v}">${text}</button>`).join('')}</div>`;
@@ -53,9 +57,9 @@ function hitBars(D) {
   const d = WEAPONS[D.a].d,
     { extra, others } = DUO_HELPS[D.do],
     max = d * (1 + Math.max(extra, others)),
-    row = (text, plain, more) =>
-      `<span>${text}</span><span class="gtrack"><i style="width:${(plain / max) * 100}%"></i><i class="d" style="width:${(more / max) * 100}%"></i></span><b>${+(plain + more).toFixed(1)}</b>`;
-  return `<div class="gbars">${row('One hit', d, 0)}${extra ? row('With duo', d, d * extra) : ''}${others ? row(D.do === 'chain' ? '3 others' : 'Others', 0, d * others) : ''}</div>`;
+    row = (name, text, plain, more) =>
+      `<span>${img(name)}${text}</span><span class="gtrack"><i style="width:${(plain / max) * 100}%"></i><i class="d" style="width:${(more / max) * 100}%"></i></span><b>${+(plain + more).toFixed(1)}</b>`;
+  return `<div class="gbars">${row('dmg', 'One hit', d, 0)}${extra ? row('dmg', 'With duo', d, d * extra) : ''}${others ? row('area', D.do === 'chain' ? '3 others' : 'Others', 0, d * others) : ''}</div>`;
 }
 
 function list() {
@@ -106,7 +110,12 @@ function meters() {
     v = beaten ? s.kills : s.dealt.map((d) => (s.t > 1 ? d / s.t : 0)),
     max = Math.max(...v, 1);
   box.querySelectorAll('.gmeter').forEach((m, i) => {
-    m.querySelector('span').textContent = beaten ? 'Monsters beaten' : 'Damage per second';
+    const text = beaten ? 'Monsters beaten' : 'Damage per second',
+      label = m.querySelector('span');
+    if (label.textContent !== text) {
+      label.textContent = text;
+      m.querySelector('img').src = icon[beaten ? 'skull' : 'dmg'];
+    }
     m.querySelector('b').textContent = Math.round(v[i]).toLocaleString('en');
     m.querySelector('i').style.width = (v[i] / max) * 100 + '%';
   });
