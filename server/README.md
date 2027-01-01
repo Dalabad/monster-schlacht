@@ -40,7 +40,7 @@ Get `compose.yml` as above. Ports 80 and 443 must be free and reachable. Caddy g
 
 The volume `data` holds one SQLite file with the leaderboard and every player's name, best runs, weapon slots, golden acorns and settings. It survives restarts, updates and `docker compose down`. Only `docker compose down -v` deletes it.
 
-Players have no login. Each browser makes up a secret player code; "Settings, Your player code" shows it (on large screens also on the leaderboard page), and entering it on another device brings everything along. Scores come from the players' browsers, so somebody with technical knowledge can send false ones.
+Players have no login. Each browser makes up a secret player code; "Settings, Your player code" shows it, and entering it on another device brings everything along. Scores come from the players' browsers, so somebody with technical knowledge can send false ones.
 
 Backup:
 

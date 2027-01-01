@@ -508,49 +508,24 @@
       <div class="lb">
         <header>
           <h2>Leaderboard</h2>
+          <div class="lrow">
+            <div id="lt3" role="group" aria-label="Difficulty">
+              <button data-b="all">All</button><button data-b="easy">Easy</button
+              ><button data-b="normal">Normal</button><button data-b="hard">Hard</button>
+            </div>
+            <p id="ln" role="status"></p>
+            <form class="nickf">
+              <label>Your name <input id="nick" maxlength="16" autocomplete="nickname" /></label
+              ><button class="alt">Save name</button>
+            </form>
+          </div>
           <button class="go" id="lx">Close</button>
         </header>
-        <div class="lrow">
-          <div id="lt3" role="group" aria-label="Difficulty">
-            <button data-b="all">All</button><button data-b="easy">Easy</button
-            ><button data-b="normal">Normal</button><button data-b="hard">Hard</button>
-          </div>
-          <form class="nickf">
-            <label>Your name <input id="nick" maxlength="16" autocomplete="nickname" /></label
-            ><button class="alt">Save name</button>
-          </form>
+        <div id="lbody">
+          <ol id="lp" aria-label="The best three"></ol>
+          <ol id="ll" start="4" aria-label="All other places"></ol>
         </div>
-        <p id="ln" role="status"></p>
-        <ol id="ll"></ol>
-        <div class="pcode" hidden>
-          <section class="pcme">
-            <h3>Your player code</h3>
-            <p>
-              Enter it on another device to go on there with your name, runs, weapon slots and acorns. Keep it
-              private.
-            </p>
-            <code class="pmine" aria-label="Player code, hidden"></code>
-            <div class="pcb">
-              <button class="alt pshow" type="button">Show</button
-              ><button class="go pcopy" type="button">Copy code</button>
-            </div>
-          </section>
-          <form class="puse">
-            <h3>Code from another device</h3>
-            <p>This device then goes on with that player.</p>
-            <div class="pcb">
-              <input
-                class="pin"
-                maxlength="24"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="XXXX-XXXX-XXXX-XXXX"
-                aria-label="Code from another device"
-              /><button class="go">Use</button>
-            </div>
-            <p class="ptell" role="status"></p>
-          </form>
-        </div>
+        <button class="alt" id="lmore" type="button" hidden></button>
       </div>
     </div>
     <div id="ver">Version dev</div>

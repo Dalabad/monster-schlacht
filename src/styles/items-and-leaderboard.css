@@ -547,12 +547,6 @@
 .pcode .ptell.bad {
   color: #ffb0a0;
 }
-/* small screens: the list needs the room, and the code is in the settings too */
-@media (max-width: 620px), (max-height: 700px) {
-  #lead .pcode {
-    display: none;
-  }
-}
 
 /* weapon slots on the Unlocks page */
 .wslots {
