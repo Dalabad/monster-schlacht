@@ -1,3 +1,4 @@
+import { pitcher } from './pitch.js';
 import { SAMPLES } from './samples.js';
 
 /* All sound of the game: recorded hits, steps and coins (sounds.js), sounds made here from noise and tones, room echo, wind, birds, water,
@@ -59,7 +60,8 @@ export const Sound = (() => {
       t = ac.currentTime + (o.at || 0),
       g = route(o);
     s.buffer = l[i];
-    s.playbackRate.value = vary(o.rate || 1, o.vary ?? 0.07);
+    /* with a pitch of its own (see pitch.js) only a small chance part is left */
+    s.playbackRate.value = (o.pitch || 1) * vary(o.rate || 1, (o.vary ?? 0.07) * (o.pitch ? 0.15 : 1));
     let n = s;
     if (o.low) {
       const f = ac.createBiquadFilter();
@@ -74,6 +76,7 @@ export const Sound = (() => {
     s.start(t);
   }
   function tone(f, o = {}) {
+    f *= o.pitch || 1;
     const t = ac.currentTime + (o.at || 0),
       d = o.d || 0.3,
       g = route(o),
@@ -231,32 +234,14 @@ export const Sound = (() => {
       sample('w_hit', { ...o, v: 0.26 * o.v, rate: 0.72, low: 1800 });
       sample('w_throw', { ...o, v: 0.1 * o.v, rate: 0.6, low: 2200 });
     },
-    /* a monster in the bond, called every 0.2 s while it burns: pieces of hiss that run into each other, with crackles. n: how many burn, first: the touch itself also shimmers */
+    /* a monster in the bond, asked for as long as it burns: pieces of sizzle and crackle that run into each other. n: how many burn, first: the touch itself also sparkles */
     burn: (o, { n = 1, first } = {}) => {
-      const v = 0.5 * o.v * (1 + 0.15 * Math.min(4, n - 1));
-      noise({
-        ...o,
-        type: 'bandpass',
-        f: vary(4600, 0.12),
-        to: 3400,
-        q: 0.9,
-        a: 0.09,
-        d: 0.34,
-        v: 0.085 * v,
-      });
-      noise({ ...o, type: 'bandpass', f: 900, to: 600, q: 0.8, a: 0.09, d: 0.34, v: 0.05 * v });
-      for (let i = 0; i < 3; i++)
-        noise({
-          ...o,
-          type: 'bandpass',
-          at: R() * 0.2,
-          f: 2500 + R() * 4500,
-          q: 3,
-          a: 0.001,
-          d: 0.025,
-          v: (0.1 + R() * 0.2) * v,
-        });
-      if (first) chime([86, 93, 98], { ...o, step: 0.05, v: 0.04 * v, d: 0.7 });
+      const v = o.v * (1 + 0.15 * Math.min(4, n - 1));
+      sample('w_burn', { ...o, v: 0.27 * v });
+      if (!first) return;
+      sample('w_touch', { ...o, v: 0.2 * v });
+      sample('bell', { ...o, at: 0.03, rate: 3, v: 0.05 * v });
+      sample('bell', { ...o, at: 0.11, rate: 4, v: 0.035 * v });
     },
     fall: (o) => {
       sample('w_blast', { ...o, rate: 0.8, v: 0.32 * o.v, low: 2600 });
@@ -273,9 +258,9 @@ export const Sound = (() => {
       sample('glass', { v: 0.05 + i * 0.03, rate: 1.7 - i * 0.15 });
     },
     ouch: (o) => {
-      sample('smash', { v: 0.85, rate: 0.8 });
-      sample('thud', { v: 0.8 });
-      tone(190, { type: 'triangle', to: 70, d: 0.25, v: 0.2 });
+      sample('smash', { ...o, v: 0.85, rate: 0.8 });
+      sample('thud', { ...o, v: 0.8 });
+      tone(190, { ...o, type: 'triangle', to: 70, d: 0.25, v: 0.2 });
     },
     jump: (o) => {
       sample('cloth', { v: 0.22, rate: 1.5, cut: 0.18 });
@@ -526,9 +511,28 @@ export const Sound = (() => {
     over: 0.04,
     bang: 0.07,
     heal: 0.5,
-    burn: 0.12,
+    burn: 0.35, // a piece lasts 0.7 s
   };
   const WEAPON = /^(burn|shot|boomer|bang|zap|hit|crit|knock|bark|pop|swing)/;
+  /* how far the pitch of each damage sound moves, in semitones. Large and deep ones move less, so that they stay heavy */
+  const SWAY = {
+      hit: 4,
+      pop: 4,
+      knock: 4,
+      crit: 3,
+      burn: 2.5,
+      bang: 2.5,
+      boomer: 2.5,
+      blast: 2,
+      slam: 2,
+      zap: 2.5,
+      ouch: 2,
+    },
+    pitches = {},
+    pitchOf = (id) => {
+      const range = SWAY[id] ?? (WEAPON.test(id) ? 3 : 0);
+      return range ? (pitches[id] ||= pitcher(range))() : undefined;
+    };
   let gemN = 0,
     gemT = 0,
     lately = 0;
@@ -549,7 +553,9 @@ export const Sound = (() => {
       gemT = t;
       x = gemN;
     }
-    const o = { ...(at || { v: 1 }) };
+    const o = { ...(at || { v: 1 }) },
+      pitch = pitchOf(id);
+    if (pitch) o.pitch = pitch;
     if (WEAPON.test(id)) {
       o.bus = wep;
       o.v /= 1 + lately * 0.14; /* the more at once, the quieter each */
