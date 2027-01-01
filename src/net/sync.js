@@ -20,6 +20,7 @@ import { ABC, pack, packPos, unpack, unpackPos } from './pack.js';
 import { cleanBuild, cleanCard, num } from './validate.js';
 import { MAXF } from '../render/foeMesh.js';
 import { GEMS, gemTier } from '../render/gemMesh.js';
+import { purse } from '../systems/economy.js';
 import { readState, stateOf } from '../systems/foeSkills.js';
 import { packHazards, readHazards } from '../systems/hazards.js';
 import { addToBook } from '../systems/monsterBook.js';
@@ -140,6 +141,7 @@ function fromGuest(p, o, dt) {
   readPlayer(p, o, dt);
   readTeam(o, p);
   readPower(o, p);
+  p.purse = Math.floor(num(o.pu, 0, 1e7));
   const q = Math.floor(num(o.mags, 0, 31)) & ~G.mags;
   for (let i = 0; i < 5; i++) if (q & (1 << i)) startMagnet(i);
   if (num(o.heal, 0, 1e5) > (p.healSeen || 0)) {
@@ -244,6 +246,7 @@ export function sync(dt) {
     pr: G.pressed || 0,
     nq: G.nutAsk || null,
     heal: G.healed || 0,
+    pu: purse(me),
     mags: G.askMags,
     ag: G.again ? 1 : 0,
   };

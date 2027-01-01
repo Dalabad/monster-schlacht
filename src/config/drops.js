@@ -17,7 +17,7 @@ export const DROP_TEXT = {
 };
 
 // What the crystal of a monster is worth (by the monster's xp), and the chance that a small one drops a better crystal
-export const WORTH = { 1: 1, 2: 3, 4: 8, 15: 25 },
+export const WORTH = { 1: 1, 2: 3, 3: 5, 4: 8, 15: 25 },
   LUCKY = [
     [0.015, 8],
     [0.07, 3],

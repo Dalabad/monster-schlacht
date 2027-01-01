@@ -1,6 +1,6 @@
 import { snd } from '../audio/playback.js';
 import { DROPS } from '../config/drops.js';
-import { WARD } from '../config/skills.js';
+import { CHARGE, WARD } from '../config/skills.js';
 import { LEECH } from '../config/upgrades.js';
 import { R } from '../core/math.js';
 import { G, me } from '../core/state.js';
@@ -23,6 +23,7 @@ export function hurt(f, d, p, slow, by = p) {
     base = d;
   let crit = false;
   if (f.warded) d *= WARD.part;
+  if (f.stun > 0) d *= CHARGE.weak;
   if (p) {
     d *= (1 + 0.01 * st(p, 'dmg')) * (p.fury > 0 ? DROPS[2].dmg : 1);
     crit = R() < 0.05 + 0.01 * st(p, 'crit');

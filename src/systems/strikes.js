@@ -1,7 +1,7 @@
 import { snd } from '../audio/playback.js';
 import { BEAR, BOSS } from '../config/enemies.js';
-import { GLOOM } from '../config/skills.js';
-import { R } from '../core/math.js';
+import { DROP, GLOOM } from '../config/skills.js';
+import { R, clamp } from '../core/math.js';
 import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
@@ -24,8 +24,12 @@ export function warn(x, z, r, t) {
   G.fx.push({ m: e, r, l: t, L: t, still: 1 });
 }
 
-/* kind 0: roots, 1: something lands, 2: a cloud of spores */
+export const PATH = 3,
+  FALL = 4;
+
+/* kind 0: roots, 1: something lands, 2: a cloud of spores, 3: only shows where the boss will run, 4: a stone that falls from the sky */
 function burst(x, z, r, kind) {
+  if (kind === PATH) return;
   const y = map.ground(x, z) ?? 0;
   for (let i = 0; i < (kind ? 0 : 6); i++) {
     const a = (i / 6) * 6.28 + R(),
@@ -49,9 +53,30 @@ export function strike(x, z, r, t, a, more = {}) {
   warn(x, z, r, t);
 }
 
+/* the stone flies in an arc from the thief that threw it, on guests from the nearest one */
+function fall(s) {
+  if (!s.stone) {
+    const far = (f) => Math.hypot(f.x - s.x, f.z - s.z),
+      by = G.foes.filter((f) => f.d.steal && !f.dead).sort((p, q) => far(p) - far(q))[0] || s;
+    s.stone = { m: mesh('s', '#8583ad', 1, 1), r: 0.42, l: s.t + 0.05, L: s.t + 0.05, still: 1 };
+    s.from = [by.x, (by.y ?? map.ground(s.x, s.z) ?? 0) + 2.2, by.z];
+    G.fx.push(s.stone);
+  }
+  const k = clamp(1 - s.t / DROP.time, 0, 1),
+    y = map.ground(s.x, s.z) ?? 0,
+    [fx, fy, fz] = s.from;
+  s.stone.m.position.set(
+    fx + (s.x - fx) * k,
+    fy + (y - fy) * k + Math.sin(k * Math.PI) * DROP.high,
+    fz + (s.z - fz) * k,
+  );
+  s.stone.m.rotation.set(s.t * 7, s.t * 5, 0);
+}
+
 export function strikes(dt) {
   for (const s of G.strikes) {
     s.t -= dt;
+    if (s.kind === FALL) fall(s);
     if (s.leap && G.boss && !G.boss.dead && s.t < 0.4) {
       const k = Math.min(1, dt / Math.max(dt, s.t + dt));
       G.boss.x += (s.x - G.boss.x) * k;
@@ -79,11 +104,12 @@ export function strikes(dt) {
     say(`${b.d.name} is furious!`);
     snd('horn');
   }
+  if (b.stun > 0 || b.rush > 0) return;
   b.root = (b.root ?? 3) - dt;
   b.leap = (b.leap ?? 5) - dt * (rage ? 1.4 : 1);
   if (b.root <= 0) {
     b.root = (rage ? Q.fast : Q.every) * (G.hard ? 0.85 : 1);
-    const more = b.d.gloom ? { boss: 1, kind: 2, pool: GLOOM } : { boss: 1 };
+    const more = b.d.gloom ? { boss: 1, kind: 2, pool: GLOOM } : { boss: 1, kind: b.d.charge ? 1 : 0 };
     for (const p of L) {
       strike(...ahead(p, Q.warn), Q.r, Q.warn, Q.a, more);
       if (b.d.gloom) {
@@ -98,7 +124,7 @@ export function strikes(dt) {
       }
     }
   }
-  if (b.leap <= 0 && !G.strikes.some((s) => s.leap)) {
+  if (b.leap <= 0 && !b.d.charge && !G.strikes.some((s) => s.leap)) {
     const far = L.map((p) => [Math.hypot(p.x - b.x, p.z - b.z), p]).sort((p, q) => q[0] - p[0])[0];
     if (far[0] > Q.leapAt) {
       b.leap = Q.leapEvery;

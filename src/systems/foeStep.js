@@ -13,6 +13,7 @@ import { skillLooks, useSkill } from './foeSkills.js';
 import { kill } from './kills.js';
 import { few, pickFoe, ringSpot } from './spawner.js';
 import { strikes } from './strikes.js';
+import { steal } from './thief.js';
 import { map } from '../world/activeMap.js';
 
 export function moveFoes(dt) {
@@ -93,7 +94,8 @@ export function moveFoes(dt) {
       }
       f.x += (f.tx - f.x) * k;
       f.z += (f.tz - f.z) * k;
-      if (p) f.dir = Math.atan2(p.x - f.x, p.z - f.z);
+      if (f.rush || f.took) f.dir = Math.atan2(f.tx - f.x, f.tz - f.z);
+      else if (p && !f.stun) f.dir = Math.atan2(p.x - f.x, p.z - f.z);
     } else if (p) {
       const dx = (p.x - f.x) / (l || 1),
         dz = (p.z - f.z) / (l || 1);
@@ -176,9 +178,11 @@ export function moveFoes(dt) {
           kill(f);
           continue;
         }
-        harm(p, f.d.a, f.d.boss, f.d.boss ? 'boss touch' : f.d.id);
+        if (f.d.steal && !f.away) steal(f, p);
+        if (!(f.stun > 0))
+          harm(p, f.d.a, f.d.boss, f.d.boss ? (f.rush > 0 ? 'boss charge' : 'boss touch') : f.d.id);
       }
-      if (l > (f.roam ? 48 : 70) && !f.d.boss && f.nest === undefined) {
+      if (l > (f.roam ? 48 : 70) && !f.d.boss && f.nest === undefined && !f.away) {
         const s = ringSpot();
         if (s) [f.x, f.z] = s;
       }
@@ -199,7 +203,7 @@ export function moveFoes(dt) {
     me.mire = 0;
   }
   if (G.boss && !G.boss.dead && G.mode !== 'guest') {
-    G.slam -= dt;
+    if (!(G.boss.stun > 0 || G.boss.rush > 0)) G.slam -= dt;
     if (G.slam <= 0) {
       G.slam = G.hard ? HARD.slamEvery : 5;
       G.slams++;

@@ -1,7 +1,9 @@
 import { snd } from '../audio/playback.js';
+import { STEAL } from '../config/skills.js';
 import { $, calm } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { G, me, now } from '../core/state.js';
+import { say } from './message.js';
 import { fxc, vh, vw } from '../render/viewport.js';
 
 /* Money you can see: coins jump out of a beaten monster and fly to the counter, golden acorns fly there from above the hero. Host and guest both go by what this hero has earned, me.earn. */
@@ -13,6 +15,14 @@ export function drawCoins(dt, at) {
     more = me.earn - (G.coinSeen ?? me.earn),
     box = (id) => $(id).getBoundingClientRect();
   G.coinSeen = me.earn;
+  if (more < 0) {
+    /* only a thief takes coins */
+    G.nums.push({ x: me.x, y: me.y + 2.4, z: me.z, t: `${more} coins`, c: '#ff8a7a', l: 1.4 });
+    say(
+      `A Magpie stole ${-more} ${more === -1 ? 'coin' : 'coins'}! Beat it within ${STEAL.time} s and get back twice as much.`,
+    );
+    snd('coin');
+  }
   if (more > 0) {
     const o = src.length ? src : [[me.x, me.y + 1.5, me.z]],
       big = more >= 8;

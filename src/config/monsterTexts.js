@@ -17,11 +17,14 @@ export const MONSTER_TEXTS = {
   boar: 'Stops for a moment, then charges in a straight line. Step aside.',
   wasp: 'The fastest one. It flies and comes in swarms.',
   shaman: 'Heals the monsters around it and stays away from you. Beat it first.',
+  snail: 'Slow. Its trail burns for 4 s, so do not run behind it.',
+  pie: 'Drops stones on you: leave the red circles. Its touch hurts and steals up to 5 coins. Beat it within 10 s and you get back twice as much.',
   wolf: 'Fast, hunts in packs and charges in a straight line.',
   golem:
     'Slow and hard to beat. Its armour blocks 70% of the damage from the front, and it splits into two small ones.',
   wisp: 'Flies, vanishes and appears right behind you.',
   fir: 'Roots break out of the red circles: leave them. Jump over its shock rings.',
   gloom: 'Its poison clouds stay on the ground for 24 s. Lead it around and keep some clean ground free.',
+  tusk: 'Shows its path and then charges. Lure it into a rock or a tree: it is stunned for 4 s and takes double damage.',
   grim: 'Leaps at whoever is far away. Leave the red circles and jump over its shock rings.',
 };

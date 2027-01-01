@@ -7,8 +7,25 @@ export const SPIT = { stop: 10, near: 5.5, every: 2.7, speed: 11, life: 1.5, r: 
   ROOTS = { every: 3.4, from: 17, near: 9, r: 2.2, warn: 1.1 },
   GLOOM = { r: 3.3, time: 24, leapR: 4.3, a: 7, near: 5, far: 9 }; // the clouds of the boss Gloomcap stay long, so the clean ground gets smaller. Each time one more falls near to far metres beside the hero
 
+export const TRAIL = { r: 1, time: 4, gap: 1.5, see: 40, most: 34 }, // fire behind a monster, a new spot every gap metres while a hero is near enough to see it
+  STEAL = { most: 5, time: 10, back: 2, pace: 1.12 }, // coins, s until it is gone, how many times the coins come back, and how much faster it flees
+  DROP = { every: 1.7, from: 15, r: 1.6, time: 0.9, high: 2.5 }, // the thief also drops stones on heroes
+  CHARGE = {
+    first: 4,
+    every: 5.5,
+    fast: 3.4, // s between two charges, and when furious
+    aim: 1.15, // s it stands and shows its path
+    speed: 24,
+    far: 34,
+    r: 1.7, // half the width of the path
+    hard: 0.42, // rocks and trees at least this thick stop it
+    stun: 4,
+    weak: 2, // times the damage it takes while stunned
+  };
+
 // clouds on the ground. The number of a kind goes over the net
 export const POOLS = [
   { c: '#9a5fd0', c2: '#c8ff7a' }, // spores
+  { c: '#ff6a2a', fire: 1 }, // embers
 ];
-export const POOL_MOST = 30;
+export const POOL_MOST = 64;

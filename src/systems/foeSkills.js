@@ -1,11 +1,13 @@
 import { snd } from '../audio/playback.js';
-import { DIG, HOP, ROOTS, SPIT, WARD } from '../config/skills.js';
+import { CHARGE, DIG, DROP, HOP, ROOTS, SPIT, STEAL, TRAIL, WARD } from '../config/skills.js';
 import { R } from '../core/math.js';
 import { G, me } from '../core/state.js';
 import { Fx } from '../effects/Fx.js';
 import { ring } from '../effects/bursts.js';
-import { spit } from './hazards.js';
-import { strike } from './strikes.js';
+import { up } from '../entities/player.js';
+import { say } from '../ui/message.js';
+import { pool, spit } from './hazards.js';
+import { FALL, PATH, strike } from './strikes.js';
 import { map } from '../world/activeMap.js';
 
 /* What monsters do besides running at a hero, see config/skills.js */
@@ -62,7 +64,69 @@ const SKILLS = {
     }
     return l < ROOTS.near ? [-dx, -dz, 0.8] : null;
   },
+  trail(f, p, l) {
+    const [x, z] = f.last2 || [1e9, 0];
+    if (l < TRAIL.see && Math.hypot(f.x - x, f.z - z) > TRAIL.gap && (G.pools?.length || 0) < TRAIL.most) {
+      f.last2 = [f.x, f.z];
+      pool(f.x, f.z, TRAIL.r, TRAIL.time, f.d.a, f.d.id, 0, 1);
+    }
+    return null;
+  },
+  steal(f, p, l, dt, dx, dz) {
+    f.cast = (f.cast ?? 0.4 + R() * 0.6) - dt;
+    if (f.cast <= 0 && l < DROP.from) {
+      f.cast = DROP.every * (0.8 + R() * 0.4);
+      strike(...ahead(p, DROP.time * 0.6), DROP.r, DROP.time, f.d.a, { by: f.d.id, kind: FALL });
+    }
+    if (!f.away) return null;
+    f.away -= dt;
+    if (f.away <= 0) f.dead = 1;
+    f.dir = Math.atan2(-dx, -dz);
+    return [-dx, -dz, STEAL.pace];
+  },
+  charge,
 };
+
+/* the boss Kingtusk: it stands and shows its path, then it runs along it until something hard stops it */
+function charge(f, p, l, dt) {
+  const still = [0, 0, 0];
+  if (f.stun > 0) return still;
+  if (f.rush > 0) {
+    const s = CHARGE.speed * dt,
+      x = f.x + Math.sin(f.way) * s,
+      z = f.z + Math.cos(f.way) * s,
+      nose = 1.6,
+      rock = map.blocked(x + Math.sin(f.way) * nose, z + Math.cos(f.way) * nose, 0.7);
+    f.dir = f.way;
+    f.rush -= s;
+    if (rock && rock[2] >= CHARGE.hard) {
+      f.rush = 0;
+      f.stun = CHARGE.stun;
+    } else if (map.ground(x, z) === null) f.rush = 0;
+    else {
+      f.x = x;
+      f.z = z;
+    }
+    return still;
+  }
+  if (f.aim > 0) {
+    f.aim -= dt;
+    f.dir = f.way;
+    if (f.aim <= 0) f.rush = CHARGE.far;
+    return still;
+  }
+  const rage = f.hp < f.max * 0.5;
+  f.cast = (f.cast ?? CHARGE.first) - dt;
+  if (f.cast > 0) return null;
+  f.cast = rage ? CHARGE.fast : CHARGE.every;
+  const all = G.players.filter(up),
+    q = all[Math.floor(R() * all.length)] || p;
+  f.way = Math.atan2(q.x - f.x, q.z - f.z);
+  f.aim = CHARGE.aim;
+  for (let m = 2; m < CHARGE.far; m += 2.6)
+    strike(f.x + Math.sin(f.way) * m, f.z + Math.cos(f.way) * m, CHARGE.r, CHARGE.aim, 0, { kind: PATH });
+  return still;
+}
 const NAMES = Object.keys(SKILLS);
 
 export function useSkill(f, p, l, dt, calm) {
@@ -92,6 +156,8 @@ export function skillLooks(dt) {
       !f.d.boss &&
       wardens.some((w) => w !== f && Math.hypot(w.x - f.x, w.z - f.z) < WARD.r);
     if (f.air > 0) f.air = Math.max(0, f.air - dt);
+    if (f.d.steal && (f.away > 0 || f.took)) Fx.sparks(f.x, f.y + 1.6, f.z, dt * 30, '#ffd24a', 1.5);
+    if (f.d.charge) chargeLooks(f, dt);
     if (!f.d.dig) continue;
     if (!!f.under !== !!f.was) {
       f.was = f.under;
@@ -103,13 +169,42 @@ export function skillLooks(dt) {
   }
 }
 
-/* what guests have to know about a monster: 1 below ground, 2 in the air */
-export const stateOf = (f) => (f.under ? 1 : f.air > 0 ? 2 : 0);
+function chargeLooks(f, dt) {
+  if (f.stun > 0) {
+    if (!f.dazed) {
+      f.dazed = 1;
+      say(`${f.d.name} is stunned and takes double damage!`);
+      snd('slam', f.x, f.z);
+      G.shake = Math.max(G.shake, 0.4);
+      Fx.dust(f.x, f.y, f.z, 26, 5, '#a88a7a', 1.4);
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = f.t * 4 + i * 1.57;
+      Fx.puff(f.x + Math.sin(a) * 2.2, f.y + f.sc * 1.9, f.z + Math.cos(a) * 2.2, {
+        s: 0.5,
+        e: 0.1,
+        l: 0.22,
+        c: '#ffe58a',
+        k: 1,
+        add: 1,
+      });
+    }
+    if (G.mode !== 'guest') f.stun -= dt;
+  } else f.dazed = 0;
+  if (f.rush > 0) Fx.dust(f.x, f.y, f.z, dt * 50, 3, '#a88a7a', 1.2);
+}
+
+/* what guests have to know about a monster: 1 below ground, 2 in the air, 3 flees with coins, 4 charges, 5 stunned */
+export const stateOf = (f) =>
+  f.under ? 1 : f.air > 0 ? 2 : f.away > 0 ? 3 : f.stun > 0 ? 5 : f.rush > 0 ? 4 : 0;
 
 export function readState(f, s) {
   f.under = s === 1 ? 1 : 0;
   if (s === 2 && !f.flew) f.air = HOP.time;
   f.flew = s === 2;
+  f.took = s === 3;
+  f.rush = s === 4 ? 1 : 0;
+  f.stun = s === 5 ? 1 : 0;
 }
 
 /* how far above its place a monster is drawn */

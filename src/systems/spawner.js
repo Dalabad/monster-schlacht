@@ -221,7 +221,9 @@ export function director(dt) {
       } else {
         for (const f of G.foes) if (f.d.core) f.dead = 1;
         /* the nests fall silent */ G.slam = 5;
-        say(`${G.boss.d.name} is here. Jump over the shock rings and leave the red circles.`);
+        say(
+          `${G.boss.d.name} is here. ${G.boss.d.tip || 'Jump over the shock rings and leave the red circles.'}`,
+        );
       }
     }
   }
