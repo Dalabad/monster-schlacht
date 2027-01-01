@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { DROPS } from '../config/drops.js';
+import { STRONG } from '../config/guide.js';
+import { foeGeo } from './foeMesh.js';
 import { dropGeos } from './gemMesh.js';
 import { icon, studio } from './icons.js';
 import { goldMat, placeGeo, placeMat } from '../world/places.js';
@@ -43,6 +45,11 @@ export function placePics() {
       g.add(m);
     }
     shot('place-' + name, g, null, rx, ry, 0);
+  }
+  for (const e of STRONG) {
+    const g = foeGeo(e.m);
+    shot('place-' + e.id, g, placeMat, 0.12, 0.4, 0);
+    g.dispose();
   }
   dropGeos().forEach((g, i) => {
     shot('drop-' + DROPS[i].id, g, placeMat, 0.1, 0.35, 0);
