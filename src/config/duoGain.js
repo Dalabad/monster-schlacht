@@ -1,4 +1,4 @@
-// How much more damage a weapon does as a duo, in percent: [against one monster, against six]. It was measured in the stage of the guide, two runs of two minutes each without upgrades, and rounded to 5.
+// How much more damage a weapon does as a duo, in percent: [against one dummy, against six]. It was measured in the stage of the guide, two runs of two minutes each without upgrades, and rounded to 5.
 // Measure a pair again when its weapon or its effect changes.
 export const DUO_GAIN = {
   'bow-cannon': [75, 190],

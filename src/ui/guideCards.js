@@ -27,6 +27,11 @@ export const tiles = (list) =>
     ? `<div class="gtiles">${list.map(([n, text]) => `<div><b>${n}</b>${text}</div>`).join('')}</div>`
     : '';
 
+const formula = ({ formula: parts, formulaTitle }) =>
+  parts
+    ? `<div class="gformula"><small>${formulaTitle}</small><div>${parts.map((p) => (Array.isArray(p) ? `<span><b>${p[0]}</b>${p[1]}</span>` : `<i>${p}</i>`)).join('')}</div></div>`
+    : '';
+
 const bars = ({ bars, barTitle }) =>
   bars
     ? `<div class="gbars"><small>${barTitle}</small>${bars
@@ -42,7 +47,7 @@ export function cards(list) {
   return `<div class="gcards">${list
     .map(
       (c) =>
-        `<article class="gcard${c.small ? ' small' : ''}"><div class="gpic">${PICS[c.pic]?.() ?? `<img src="${icon['place-' + c.pic] || icon[c.pic]}" alt="">`}</div><div class="gtext"><h3>${c.title}</h3><p>${key(c.text)}</p>${tiles(c.tiles)}${bars(c)}</div></article>`,
+        `<article class="gcard${c.small ? ' small' : ''}"><div class="gpic">${PICS[c.pic]?.() ?? `<img src="${icon['place-' + c.pic] || icon[c.pic]}" alt="">`}</div><div class="gtext"><h3>${c.title}</h3><p>${key(c.text)}</p>${formula(c)}${tiles(c.tiles)}${bars(c)}</div></article>`,
     )
     .join('')}</div>`;
 }

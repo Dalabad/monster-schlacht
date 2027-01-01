@@ -5,6 +5,7 @@ import { begin } from '../core/run.js';
 import { initSettings, setHero } from '../core/settings.js';
 import { G, now, setNow } from '../core/state.js';
 import { warmUp } from '../core/warmUp.js';
+import { ENEMIES } from '../config/enemies.js';
 import { DUOS } from '../config/team.js';
 import { HERO_STATS } from '../config/heroes.js';
 import { Fx } from '../effects/Fx.js';
@@ -14,6 +15,7 @@ import { addFoe } from '../entities/foes.js';
 import { show } from '../entities/playerView.js';
 import { maxHp } from '../entities/player.js';
 import { drawFoes, pv } from '../render/drawFoes.js';
+import { foeFar } from '../render/foeMesh.js';
 import { drawGlow } from '../render/glow.js';
 import { free } from '../render/pool.js';
 import { gfxLevel, look, pace, ratio } from '../render/quality.js';
@@ -25,6 +27,7 @@ import { moveFoes } from '../systems/foeStep.js';
 import { hitNumber } from '../ui/hitNumbers.js';
 import { fire } from '../weapons/fire.js';
 import { moveShots } from '../weapons/shots.js';
+import { DUMMY } from './dummy.js';
 import { map, mapSeed } from '../world/activeMap.js';
 import { SUN } from '../world/palette.js';
 
@@ -32,6 +35,8 @@ import { SUN } from '../world/palette.js';
    Two small fights in one world of the real game: left or above a hero alone, right or below the same hero with a friend. They are far apart, so that only the second one has a duo. */
 
 const SEED = 7; // a valley with enough level ground for both fights
+const DUMMY_KIND = 1, // the dummy takes the place of this monster, in this frame only
+  LOOK = -0.75; // dummies turn half to the hero and half to the camera
 const OWNER = { bubble: 'coon', log: 'coon', bees: 'fox' }; // heroes for weapons that nobody starts with
 const heroFor = (w) => Object.keys(HERO_STATS).find((h) => HERO_STATS[h].w === w) || OWNER[w];
 const MATE = [-2.7, 1]; // where the friend stands, seen from the hero
@@ -92,7 +97,7 @@ const put = (p, x, z, dir) =>
 
 function foe(side, i) {
   const [x, z] = at[side],
-    f = addFoe(0, x, z);
+    f = addFoe(mode === 'attack' ? 0 : DUMMY_KIND, x, z);
   if (!f) return;
   const home = SPOTS[i] || [9, 0];
   Object.assign(f, { side, home, born: 1, max: 1e9, hp: 1e9 });
@@ -124,7 +129,7 @@ function start() {
 }
 
 /* everybody stays in place */
-function hold() {
+function hold(dt = 0) {
   const [one, two, mate] = G.players,
     dir = duo.a === 'mine' ? -PI / 2 : PI / 2;
   put(one, ...at[0], dir);
@@ -134,13 +139,16 @@ function hold() {
   for (const f of G.foes) {
     f.wait = 1; // never hurts a hero
     if (mode === 'attack') continue;
-    /* mines need monsters that walk into them */
+    /* mines need targets that come to them */
     const sway = duo.a === 'mine' ? 0.9 * (1 + Math.cos(clock * 2.3)) : 0;
     f.x = at[f.side][0] + f.home[0] + sway;
     f.z = at[f.side][1] + f.home[1];
     f.y = map.ground(f.x, f.z) ?? f.y;
     f.hp = 1e9;
-    f.dir = Math.atan2(at[f.side][0] - f.x, at[f.side][1] - f.z);
+    f.dir = LOOK;
+    /* it stands still and shakes for a moment after a hit */
+    f.shake = f.hit > 0 ? 1 : Math.max(0, (f.shake || 0) - dt * 3);
+    f.t = Math.sin(clock * 24) * 0.05 * f.shake;
   }
 }
 
@@ -191,7 +199,7 @@ function step(dt) {
         waits[side] = 0.45;
         foe(side, 9);
       }
-  hold();
+  hold(dt);
 }
 
 /* ---------- picture ---------- */
@@ -329,12 +337,14 @@ export async function openStage() {
   document.getElementById('c').removeAttribute('tabindex'); // begin() gives it the focus, which has to stay in the guide
   silence();
   try {
+    ENEMIES[DUMMY_KIND] = { ...ENEMIES[0], m: DUMMY };
     initSettings();
     await build((share) => {
       tell('progress', share);
       return breath();
     }, SEED);
     gfxLevel();
+    foeFar[DUMMY_KIND] = null; // the simple model for far away has no target on its chest
     at = findSpots();
     tell('progress', 0.8);
     await breath();

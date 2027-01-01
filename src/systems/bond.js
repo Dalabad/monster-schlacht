@@ -1,5 +1,5 @@
 import { snd } from '../audio/playback.js';
-import { BOND, DUOS } from '../config/team.js';
+import { BOND, DUOS, bondDamage } from '../config/team.js';
 import { clamp } from '../core/math.js';
 import { G, me, now } from '../core/state.js';
 import { burnBond, drawBonds, flashBond, holdBond, onBond, tintBond } from '../effects/bond.js';
@@ -45,8 +45,9 @@ function hiss(burning) {
 export function bondStep(dt) {
   G.tether -= dt;
   const hot = G.tether <= 0,
-    d = BOND.dmg + G.lvl * BOND.grow;
-  if (hot) G.tether = BOND.every;
+    d = bondDamage(G.lvl) * BOND.every;
+  /* what the last frame was late counts for the next hit, otherwise the damage per second would be too low */
+  if (hot) G.tether = Math.max(0, G.tether + BOND.every);
   const burning = [];
   for (const [a, b] of pairsOf(G.players, nearTo)) {
     const o = holdBond(a, b);
