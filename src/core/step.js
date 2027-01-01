@@ -16,6 +16,7 @@ import { steerCam } from '../render/camera.js';
 import { free } from '../render/pool.js';
 import { duoStep } from '../systems/duo.js';
 import { moveFoes } from '../systems/foeStep.js';
+import { hazards } from '../systems/hazards.js';
 import { logStep } from '../systems/gameLog.js';
 import { gemStep } from '../systems/gems.js';
 import { carries, nutStep } from '../systems/giantAcorn.js';
@@ -158,6 +159,7 @@ export function step(dt) {
     gemStep(dt);
   }
   moveFoes(dt);
+  hazards(dt);
   if (G.over) return;
   huntCall();
   moveShots(dt);

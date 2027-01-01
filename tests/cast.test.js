@@ -14,11 +14,11 @@ test('each run has only some monsters, and every valley brings new ones', () => 
     const cast = kinds.filter((e) => castOf(run).has(e.id)),
       count = (fits) => cast.filter(fits).length;
     expect(castOf(run).has('stump')).toBe(true);
-    expect(count((e) => !isNew(e) && !e.boss && !e.elite)).toBe(3);
-    expect(count((e) => e.elite)).toBe(1);
+    expect(count((e) => !isNew(e) && !e.boss && !e.elite)).toBe(5);
+    expect(count((e) => e.elite)).toBe(2);
     expect(count((e) => isNew(e) === 1)).toBe(2);
     expect(count((e) => isNew(e) === 2)).toBe(2);
-    expect(count((e) => e.boss)).toBe(2);
+    expect(count((e) => e.boss)).toBe(kinds.filter((e) => e.boss).length);
   }
 });
 

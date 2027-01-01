@@ -26,7 +26,7 @@ const lost = (part) => [`${Math.round(part * 100)}%`, 'lost by a team attack', '
 
 function facts(e) {
   if (e.boss) {
-    const stage = e.bear ? 1 : 0; // the valley where it comes first
+    const stage = e.home; // the valley where it comes first
     return [
       [short(bossHp(stage, false, HEROES)), 'health', 'hp'],
       [short(e.a * bossHit(stage)), 'damage', 'dmg'],

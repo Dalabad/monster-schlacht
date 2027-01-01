@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { ENEMIES } from '../config/enemies.js';
 import { NEST_KINDS } from '../config/nests.js';
 import { M, PI, V, clamp } from '../core/math.js';
 import { hash, hash0, noise0 } from '../core/noise.js';
@@ -303,7 +302,7 @@ function growMap(diam, top, real, seed = 1, cast = null) {
       let b = 0,
         q = 1e9;
       NEST_KINDS.forEach((n, k) => {
-        if (o.t.d < n.out * R || (!i && k) || (cast && !cast.has(ENEMIES[n.foe].id))) return;
+        if (o.t.d < n.out * R || (!i && k) || (cast && !cast.has(n.foe))) return;
         let v = used[k] * 10 + hash(o.t.q + k * 7, o.t.r + 3) * 9;
         for (const u of places.nest.slice(0, i))
           if (u.breed === k) v += Math.max(0, 70 - Math.hypot(u.x - o.x, u.z - o.z)) * 0.4;

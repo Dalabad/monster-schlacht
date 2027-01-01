@@ -1,5 +1,6 @@
 import { snd } from '../audio/playback.js';
 import { DROPS } from '../config/drops.js';
+import { WARD } from '../config/skills.js';
 import { LEECH } from '../config/upgrades.js';
 import { R } from '../core/math.js';
 import { G, me } from '../core/state.js';
@@ -16,11 +17,12 @@ let armDuo = null; /* the duo that its shot took along */
 
 // all damage goes through here; on the guest's screen it only draws the number
 export function hurt(f, d, p, slow, by = p) {
-  if (f.dead) return;
+  if (f.dead || f.under) return;
   const with1 = arm,
     duo = armDuo,
     base = d;
   let crit = false;
+  if (f.warded) d *= WARD.part;
   if (p) {
     d *= (1 + 0.01 * st(p, 'dmg')) * (p.fury > 0 ? DROPS[2].dmg : 1);
     crit = R() < 0.05 + 0.01 * st(p, 'crit');
@@ -39,7 +41,7 @@ export function hurt(f, d, p, slow, by = p) {
         f.y + 0.6 * f.sc,
         f.z + (p.z - f.z) * 0.15,
         crit ? 5 : 1.4,
-        crit ? '#fff0b0' : '#ffd9a0',
+        f.warded ? '#b6f06a' : crit ? '#fff0b0' : '#ffd9a0',
         crit ? 7 : 4,
       );
     if ((p === me || (G.demo && p)) && G.nums.length < (crit ? 48 : 30))

@@ -56,6 +56,7 @@ export function moveShots(dt) {
           G.foes.some(
             (f) =>
               !f.dead &&
+              !f.under &&
               Math.hypot(f.x - q.x, f.z - q.z) < f.d.r + 0.4 &&
               Math.abs(f.y + 0.5 * f.sc - q.y) < f.sc * 0.8 + 0.5,
           );
@@ -107,6 +108,7 @@ export function moveShots(dt) {
       /* each bee keeps its own enemy and looks for a free one when that is gone */ if (
         !s.aim ||
         s.aim.dead ||
+        s.aim.under ||
         !G.foes.includes(s.aim)
       )
         s.aim =
@@ -198,6 +200,7 @@ export function moveShots(dt) {
     for (const f of G.foes)
       if (
         !f.dead &&
+        !f.under &&
         !s.hit.includes(f) &&
         Math.abs(f.y + 0.5 * f.sc - q.y) < 1.3 * f.sc + 0.5 &&
         Math.hypot(f.x - q.x, f.z - q.z) < f.d.r + s.rr

@@ -20,6 +20,8 @@ import { ABC, pack, packPos, unpack, unpackPos } from './pack.js';
 import { cleanBuild, cleanCard, num } from './validate.js';
 import { MAXF } from '../render/foeMesh.js';
 import { GEMS, gemTier } from '../render/gemMesh.js';
+import { readState, stateOf } from '../systems/foeSkills.js';
+import { packHazards, readHazards } from '../systems/hazards.js';
 import { addToBook } from '../systems/monsterBook.js';
 import { gotDrop } from '../systems/drops.js';
 import { gotXp } from '../systems/gems.js';
@@ -316,7 +318,19 @@ export function sync(dt) {
         : [packOf(p), buildOf(p), p.act || '', p.gotMine || null, p.nick || '', +(p.kind === 'bot'), +!!p.ag],
     );
     out.h = G.hunts || 0;
-    out.k = G.strikes.map((q) => [q.id, +q.x.toFixed(1), +q.z.toFixed(1), q.r, +Math.max(0, q.t).toFixed(2)]);
+    out.k = G.strikes.map((q) => [
+      q.id,
+      +q.x.toFixed(1),
+      +q.z.toFixed(1),
+      q.r,
+      +Math.max(0, q.t).toFixed(2),
+      q.kind || 0,
+    ]);
+    out.hz = packHazards();
+    out.fs = G.foes
+      .filter(stateOf)
+      .map((f) => pack(f.id) + ABC[stateOf(f)])
+      .join('');
     out.d = t
       ? { n: t.n, w: t.w, c: t.c, p: t.p, r: t.r || null, l: +Math.max(0, t.l).toFixed(3), q: G.queue.length }
       : null;
@@ -467,6 +481,10 @@ function readWorld(o) {
         if (Math.hypot(f.x - me.x, f.z - me.z) < 45) blowNest(f);
       } else if (!f.dead && Math.hypot(f.x - me.x, f.z - me.z) < 45) pop(f);
     G.foes = nextL;
+    const states = new Map();
+    if (typeof o.fs === 'string')
+      for (let i = 0; i + 2 < o.fs.length; i += 3) states.set(unpack(o.fs, i), ABC.indexOf(o.fs[i + 2]));
+    for (const f of nextL) readState(f, states.get(f.id) || 0);
     G.boss = nextL.find((f) => f.d.boss) || null;
   }
   if (G.boss) {
@@ -485,16 +503,17 @@ function readWorld(o) {
     }
   }
   if (Array.isArray(o.k))
-    for (const q of o.k.slice(0, 12))
+    for (const q of o.k.slice(0, 40))
       if (Array.isArray(q) && num(q[0], 0, 1e6) > (G.strikeSeen || 0)) {
         G.strikeSeen = num(q[0], 0, 1e6);
         const x = num(q[1], -200, 200),
           z = num(q[2], -200, 200),
           r = num(q[3], 1, 8),
           t = num(q[4], 0, 2);
-        G.strikes.push({ x, z, r, t });
+        G.strikes.push({ x, z, r, t, kind: Math.floor(num(q[5], 0, 9)) });
         warn(x, z, r, Math.max(0.05, t));
       }
+  readHazards(o.hz);
   if (o.tl && !G.over) readTally(o.tl);
   if (end && !G.over) finish(end === 2);
 }

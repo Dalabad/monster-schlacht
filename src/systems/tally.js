@@ -1,8 +1,9 @@
-import { ENEMIES, FIR, GRIM } from '../config/enemies.js';
+import { ENEMIES } from '../config/enemies.js';
 import { HERO_STATS } from '../config/heroes.js';
 import { WEAPONS } from '../config/weapons.js';
 import { G, me } from '../core/state.js';
 import { num } from '../net/validate.js';
+import { bossOf } from './cast.js';
 
 export let tot = {};
 
@@ -55,7 +56,7 @@ export const painOf = (p) => {
   if (p.pain) return p.pain;
   const l = {};
   for (const [k, [, d]] of Object.entries(p.hurtBy || {})) {
-    const id = isFoe(k) ? k : k.startsWith('boss') ? ENEMIES[G.stage % 2 ? GRIM : FIR].id : '';
+    const id = isFoe(k) ? k : k.startsWith('boss') ? bossOf(G.run, G.stage).id : '';
     if (id) l[id] = Math.round((l[id] || 0) + d);
   }
   return l;

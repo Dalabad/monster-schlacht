@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>A co-op monster survival game in 3D for 1–4 players that runs in your browser.</b><br>
-  Pick an animal hero, clear the monster nests and cut down the Hollow Fir. Play alone, with a computer partner, or online with friends.
+  Pick an animal hero, clear the monster nests and beat the boss of the valley. Play alone, with a computer partner, or online with friends.
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Monster Schlacht is heavily based on [Megabonk](https://store.steampowered.com/a
 - **12 animal heroes**, each with its own starting weapon and special strength
 - **15 weapons**, from an acorn bow to angry bees, and **14 stats** to improve with cards from common to legendary
 - **23 duo effects** that appear when two heroes with matching weapons stay close to each other
-- **13 kinds of monsters and 2 bosses**, other ones in every game, on a hilly forest island with nests, chests, shrines and traders
+- **19 kinds of monsters and 3 bosses**, other ones in every game, on a hilly forest island with nests, chests, shrines and traders
 - **Real teamwork**: revive each other, share XP, start team attacks and carry giant acorns
 - **A guide in the game** that shows every duo effect live beside the normal weapon, explains teamwork and the valley, and collects the monsters you have beaten
 - **Progress that stays**: golden acorns unlock weapon slots and let you switch off cards you do not want
