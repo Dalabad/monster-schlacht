@@ -308,11 +308,12 @@
     padding-block: 2px;
   }
 }
-/* the best runs, under the buttons at the top right */
+/* the best runs, under the buttons at the top right. Only where they leave the hero free: in a wide window they stand
+   beside the hero, in a high one above. Everywhere else the button "Leaderboard" is enough. */
 #topl {
   display: none;
 }
-@media (min-width: 1180px) and (min-height: 621px) {
+@media (min-width: 1800px) and (min-height: 621px), (min-width: 1180px) and (min-height: 1320px) {
   #topl:not([hidden]) {
     position: absolute;
     right: 14px;
